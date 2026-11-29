@@ -532,8 +532,8 @@
    ⚙️ НАСТРОЙКИ ОБЛАКА (SUPABASE)
    Замените на свои данные из Supabase → Settings → API
    ============================================================ */
-const SUPABASE_URL = https://flyiflyjtjbgxcmyunfo.supabase.co;
-const SUPABASE_ANON_KEY = sb_publishable_G9APCCvpCGD7gUD-5lwuPQ_9vBzNdJA;
+const SUPABASE_URL = 'https://flyiflyjtjbgxcmyunfo.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_G9APCCvpCGD7gUD-5lwuPQ_9vBzNdJA'
 
 /* ===================== КОНСТАНТЫ ===================== */
 const LS_KEY = 'estimates_v1';
