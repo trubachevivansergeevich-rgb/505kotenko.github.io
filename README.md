@@ -190,6 +190,9 @@
         <button type="button" class="btn btn-sm btn-outline-secondary" id="btnOpenSaved">
             <i class="fas fa-folder-open me-1"></i>Сохранённые сметы
         </button>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="btnSaveAsNew">
+            <i class="fas fa-file-circle-plus me-1"></i>Сохранить как новую
+        </button>
         <button type="button" class="btn btn-sm btn-brand" id="btnSave">
             <i class="far fa-save me-1"></i>Сохранить
         </button>
@@ -589,7 +592,7 @@
 const SUPABASE_URL = 'https://flyiflyjtjbgxcmyunfo.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_G9APCCvpCGD7gUD-5lwuPQ_9vBzNdJA';
 
-/* Ссылка на логотип (загрузите в Supabase Storage → получите public URL) */
+/* Ссылка на логотип (Supabase Storage) */
 const LOGO_URL = 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/Screenshot_2.jpg';
 
 const LS_KEY = 'estimates_v1';
@@ -1372,6 +1375,19 @@ async function saveCurrentEstimate() {
     }
 }
 
+async function saveAsNewEstimate() {
+    // Временно «забываем» id → saveCurrentEstimate создаст новую запись
+    state.currentEstimateId = null;
+
+    try {
+        await saveCurrentEstimate();          // создаст новую смету в облаке и локально
+        showToast('Создана новая смета (копия текущей)');
+    } catch (e) {
+        console.error(e);
+        showToast('Не удалось создать новую смету');
+    }
+}
+
 /* ===================== ОЧИСТКА ===================== */
 function clearAllFields() {
     if (!confirm('Очистить все поля текущей сметы? Сохранённые сметы останутся в списке.')) return;
@@ -1486,6 +1502,7 @@ document.getElementById('savedBody').addEventListener('click', async (e) => {
 });
 
 document.getElementById('btnSave').addEventListener('click', saveCurrentEstimate);
+document.getElementById('btnSaveAsNew').addEventListener('click', () => { saveAsNewEstimate(); });
 document.getElementById('btnOpenSaved').addEventListener('click', () => {
     renderSavedList();
     showModal(document.getElementById('savedModal'));
