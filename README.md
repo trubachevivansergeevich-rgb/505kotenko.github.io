@@ -1,1 +1,1050 @@
-# 505kotenko.github.io
+<!DOCTYPE html>
+<html lang="ru" data-bs-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>Редактор сметы</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --font-sans: "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --brand: #2A7BE4;
+            --brand-dark: #1f5fb5;
+        }
+        body { font-family: var(--font-sans); background: #f5f7fa; margin: 0; }
+
+        .app-topbar {
+            position: sticky; top: 0; z-index: 1030;
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 20px; background: #fff;
+            border-bottom: 1px solid #e3e6ed;
+        }
+
+        .estimate-wrap { padding: 20px; max-width: 1100px; margin: 0 auto; }
+        .card-soft {
+            background: #fff; border: 1px solid #e3e6ed;
+            border-radius: 10px; margin-bottom: 18px;
+        }
+        .card-soft .card-head {
+            display: flex; align-items: center; gap: 10px;
+            padding: 14px 18px; border-bottom: 1px solid #eef0f4;
+            font-weight: 600; color: #1a1d29;
+        }
+        .card-soft .card-body-soft { padding: 18px; }
+
+        .estimate-header-card { position: relative; overflow: hidden; }
+        .estimate-header-card::before {
+            content: ""; position: absolute; right: 0; top: 0; width: 260px; height: 100%;
+            background: linear-gradient(120deg, rgba(42,123,228,.08), rgba(42,123,228,.02));
+            pointer-events: none;
+        }
+        .estimate-meta { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #4a4f5c; flex-wrap: wrap; }
+        .estimate-meta input { border: 1px solid #d5dae3; border-radius: 6px; padding: 4px 8px; font-size: 14px; }
+        .estimate-meta input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(42,123,228,.15); }
+        .estimate-title-input {
+            width: 100%; border: none; font-size: 24px; font-weight: 700; color: #1a1d29;
+            padding: 6px 0; background: transparent;
+        }
+        .estimate-title-input:focus { outline: none; }
+
+        .estimate-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .estimate-table th {
+            background: #f5f7fa; color: #4a4f5c; font-weight: 600;
+            font-size: 12px; text-transform: uppercase; letter-spacing: .03em;
+            padding: 10px 12px; text-align: left; border-bottom: 1px solid #e3e6ed;
+        }
+        .estimate-table td { padding: 10px 12px; border-bottom: 1px solid #eef0f4; vertical-align: middle; }
+        .estimate-table .num { text-align: right; white-space: nowrap; }
+        .estimate-table .actions { text-align: right; width: 110px; }
+        .empty-row td { text-align: center; color: #9aa0ac; padding: 30px; font-style: italic; }
+
+        .block-row td {
+            background: #eef4fd;
+            border-top: 2px solid var(--brand);
+            border-bottom: 1px solid #dbe6f7;
+            padding: 12px;
+        }
+        .block-row .block-title {
+            display: flex; align-items: center; gap: 8px;
+            font-weight: 700; color: #1a1d29; font-size: 15px;
+            flex-wrap: wrap;
+        }
+        .block-row .block-title i { color: var(--brand); }
+        .block-row .block-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+        .block-row .block-actions .btn { white-space: nowrap; }
+
+        .item-in-block td:first-child { padding-left: 38px; position: relative; }
+        .item-in-block td:first-child::before {
+            content: "\2514";
+            position: absolute; left: 18px; color: #b8c0cf; font-size: 16px;
+        }
+        .item-index {
+            display: inline-block; min-width: 28px;
+            color: #9aa0ac; font-size: 12px; font-weight: 600; margin-right: 6px;
+        }
+
+        .toolbar {
+            display: flex; flex-wrap: wrap; gap: 8px;
+            padding: 12px 18px; background: #fff;
+            border: 1px solid #e3e6ed; border-radius: 10px; margin-bottom: 18px;
+            position: sticky; top: 58px; z-index: 1020;
+        }
+        .btn-brand { background: var(--brand); border-color: var(--brand); color: #fff; }
+        .btn-brand:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+
+        .totals-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; }
+        .totals-row.total-final {
+            border-top: 2px solid #1a1d29; margin-top: 8px; padding-top: 12px;
+            font-size: 18px; font-weight: 700;
+        }
+
+        .modal-header { border-bottom: 1px solid #eef0f4; }
+        .modal-footer { border-top: 1px solid #eef0f4; }
+        .form-divider {
+            display: flex; align-items: center; gap: 12px;
+            color: #9aa0ac; font-size: 12px; text-transform: uppercase;
+            letter-spacing: .05em; margin: 16px 0 12px;
+        }
+        .form-divider::before, .form-divider::after {
+            content: ""; flex: 1; height: 1px; background: #eef0f4;
+        }
+        .dropzone-box {
+            border: 2px dashed #d5dae3; border-radius: 10px;
+            padding: 22px; text-align: center; color: #6b7280;
+            cursor: pointer; transition: border-color .2s;
+        }
+        .dropzone-box:hover { border-color: var(--brand); }
+        .dropzone-box i { font-size: 26px; color: var(--brand); display: block; margin-bottom: 6px; }
+
+        .app-toast {
+            position: fixed; bottom: 20px; right: 20px; z-index: 2000;
+            background: #1a1d29; color: #fff; padding: 12px 18px;
+            border-radius: 8px; font-size: 14px; opacity: 0;
+            transform: translateY(12px); transition: all .25s;
+            pointer-events: none; max-width: calc(100% - 40px);
+        }
+        .app-toast.show { opacity: 1; transform: translateY(0); }
+
+        /* ===== Мобильная адаптация ===== */
+        @media (max-width: 767.98px) {
+            .app-topbar { padding: 8px 12px; }
+            .estimate-wrap { padding: 12px; }
+            .card-soft .card-head { padding: 12px 14px; font-size: 14px; }
+            .card-soft .card-body-soft { padding: 14px; }
+            .estimate-title-input { font-size: 20px; }
+            .estimate-meta { font-size: 13px; gap: 6px; }
+            .estimate-meta input { font-size: 13px; }
+            .toolbar {
+                position: static;
+                padding: 10px 14px;
+                gap: 6px;
+            }
+            .toolbar .btn { font-size: 13px; }
+            .estimate-table th, .estimate-table td {
+                padding: 8px 6px;
+                font-size: 13px;
+            }
+            .estimate-table .actions { width: 90px; }
+            .block-row .block-actions { justify-content: flex-start; }
+            .block-row .block-actions .btn { font-size: 12px; padding: 4px 8px; }
+            .item-in-block td:first-child { padding-left: 28px; }
+            .item-in-block td:first-child::before { left: 10px; }
+            .totals-row { font-size: 13px; }
+            .totals-row.total-final { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="app-topbar">
+    <span class="fw-bold" style="color:#1a1d29;">Редактор сметы</span>
+</header>
+
+<main class="estimate-wrap">
+
+    <section class="card-soft estimate-header-card">
+        <div class="card-body-soft position-relative">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                <div class="estimate-meta">
+                    <span>№</span>
+                    <input type="text" id="estimateNumber" value="712" style="width:70px" placeholder="Номер">
+                    <span>от</span>
+                    <input type="date" id="estimateDate" style="width:150px">
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="showToast('Предпросмотр КП')">
+                        <i class="far fa-eye me-1"></i>Предпросмотр
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#settingsModal">
+                        <i class="fas fa-cog me-1"></i>Настройки
+                    </button>
+                    <button type="button" class="btn btn-sm btn-brand" id="btnSave">
+                        <i class="far fa-save me-1"></i>Сохранить
+                    </button>
+                </div>
+            </div>
+            <input type="text" class="estimate-title-input mt-3" id="estimateTitle" value="Доп соглашение по договору" placeholder="Название расчёта">
+            <div class="text-muted mt-1" style="font-size:13px">Клиент: <span id="clientName">— не выбран —</span>
+                <button type="button" class="btn btn-link btn-sm p-0 ms-2" data-bs-toggle="modal" data-bs-target="#clientModal">Изменить</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="toolbar">
+        <button type="button" class="btn btn-sm btn-brand" id="btnAddItem">
+            <i class="fas fa-plus me-1"></i>Добавить позицию
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="btnAddBlock">
+            <i class="fas fa-folder-plus me-1"></i>Добавить блок
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#itemSelectModal">
+            <i class="fas fa-list me-1"></i>Из номенклатуры
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#groupModal">
+            <i class="fas fa-layer-group me-1"></i>Опциональный блок
+        </button>
+    </div>
+
+    <section class="card-soft">
+        <div class="card-head">
+            <i class="fas fa-layer-group text-primary"></i> Позиции сметы
+            <span class="badge bg-light text-dark ms-auto" id="itemsCount">0</span>
+        </div>
+        <div class="table-responsive">
+            <table class="estimate-table">
+                <thead>
+                    <tr>
+                        <th style="width:45%">Наименование</th>
+                        <th>Ед.</th>
+                        <th class="num">Кол-во</th>
+                        <th class="num">Цена</th>
+                        <th class="num">Сумма</th>
+                        <th class="actions"></th>
+                    </tr>
+                </thead>
+                <tbody id="itemsBody">
+                    <tr class="empty-row"><td colspan="6">Нет позиций. Нажмите «Добавить позицию» или «Добавить блок».</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card-soft">
+        <div class="card-head"><i class="fas fa-sigma text-primary"></i> Итого</div>
+        <div class="card-body-soft">
+            <div class="totals-row"><span>Сумма по позициям</span><span id="sumItems">0 ₽</span></div>
+            <div class="totals-row"><span>Скидка</span><span id="sumDiscount">0 ₽</span></div>
+            <div class="totals-row"><span id="taxLabel">Налог</span><span id="sumTax">0 ₽</span></div>
+            <div class="totals-row total-final"><span>Итого к оплате</span><span id="sumTotal">0 ₽</span></div>
+        </div>
+    </section>
+
+    <section class="card-soft">
+        <div class="card-head"><i class="fas fa-file-invoice-dollar text-primary"></i> Условия оплаты и сроки</div>
+        <div class="card-body-soft">
+            <label class="form-label small text-muted">Условия оплаты</label>
+            <textarea class="form-control mb-3" id="paymentTerms" rows="2" placeholder="Например: 50% предоплата, 50% по завершении работ"></textarea>
+            <label class="form-label small text-muted">Сроки выполнения</label>
+            <textarea class="form-control" id="deadlineTerms" rows="2" placeholder="Например: 30 рабочих дней с момента подписания"></textarea>
+        </div>
+    </section>
+
+</main>
+
+<!-- ==================== MODALS ==================== -->
+
+<div class="modal fade" id="blockModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="blockModalTitle">Новый блок</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label small">Название блока *</label>
+                <input class="form-control" id="blockName" placeholder="Например: Черновые работы">
+                <div class="invalid-feedback">Введите название блока</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link text-secondary" data-bs-dismiss="modal">Отменить</button>
+                <button type="button" class="btn btn-brand" id="blockCreate">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="itemModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="itemModalTitle">Позиция сметы</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="itemBlockInfo" class="alert alert-info d-none py-2 mb-3"></div>
+                <div class="mb-3">
+                    <label class="form-label small">Наименование *</label>
+                    <input class="form-control" id="itemName" placeholder="Товар, услуга или работа">
+                    <div class="invalid-feedback">Введите наименование</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small">Описание</label>
+                    <textarea class="form-control" id="itemDesc" rows="2"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small">Артикул</label>
+                    <input class="form-control" id="itemSku" placeholder="Укажите артикул">
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6"><label class="form-label small">Ед. изм.</label>
+                        <select class="form-select" id="itemUnit">
+                            <option>шт</option><option>м²</option><option>м³</option>
+                            <option>пог.м</option><option>кг</option><option>усл</option><option>час</option><option>рулон</option><option>комплект</option>
+                        </select>
+                    </div>
+                    <div class="col-6"><label class="form-label small">Количество</label>
+                        <input class="form-control" id="itemQty" type="number" value="1" min="0" step="0.01">
+                    </div>
+                </div>
+
+                <div class="form-divider"><span>Финансовая информация</span></div>
+                <div class="row g-2">
+                    <div class="col-6"><label class="form-label small">Цена</label><input class="form-control" id="itemPrice" type="number" value="0" min="0" step="0.01"></div>
+                    <div class="col-6"><label class="form-label small">Себестоимость</label><input class="form-control" id="itemCost" type="number" value="0" min="0" step="0.01"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link text-secondary" data-bs-dismiss="modal">Отменить</button>
+                <button type="button" class="btn btn-brand" id="itemCreate">Создать строку</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="clientModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Контрагент</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-divider"><span>Контактное лицо</span></div>
+                <div class="row g-2 mb-3">
+                    <div class="col-4"><label class="form-label small">Фамилия</label><input class="form-control" id="cLastName"></div>
+                    <div class="col-4"><label class="form-label small">Имя</label><input class="form-control" id="cFirstName"></div>
+                    <div class="col-4"><label class="form-label small">Отчество</label><input class="form-control" id="cMiddleName"></div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6"><label class="form-label small">Телефон</label><input class="form-control" id="cPhone" type="tel"></div>
+                    <div class="col-6"><label class="form-label small">E-mail</label><input class="form-control" id="cEmail" type="email"></div>
+                </div>
+
+                <div class="form-divider"><span>Организация</span></div>
+                <div class="mb-3"><label class="form-label small">Название</label><input class="form-control" id="orgName"></div>
+                <div class="mb-3"><label class="form-label small">Адрес</label><input class="form-control" id="orgAddress"></div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6"><label class="form-label small">Телефон</label><input class="form-control" id="orgPhone"></div>
+                    <div class="col-6"><label class="form-label small">E-mail</label><input class="form-control" id="orgEmail"></div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-4"><label class="form-label small">ИНН</label><input class="form-control" id="orgInn" maxlength="12"></div>
+                    <div class="col-4"><label class="form-label small">КПП</label><input class="form-control" id="orgKpp" maxlength="9"></div>
+                    <div class="col-4"><label class="form-label small">ОГРН</label><input class="form-control" id="orgOgrn" maxlength="15"></div>
+                </div>
+
+                <div class="form-divider"><span>Логотип</span></div>
+                <div class="dropzone-box mb-3" id="logoDropzone">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <div class="fw-semibold">Загрузите логотип организации</div>
+                    <small>jpg, png, webp до 5 МБ</small>
+                </div>
+                <div id="logoPreview" class="d-none position-relative">
+                    <img src="" alt="logo" class="img-fluid rounded border" style="max-height:80px">
+                    <button type="button" class="btn btn-sm btn-outline-danger mt-2" id="logoDelete"><i class="far fa-trash me-1"></i>Удалить</button>
+                </div>
+
+                <div class="form-divider"><span>Банк</span></div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6"><label class="form-label small">Счет</label><input class="form-control" id="bankAccount" maxlength="20"></div>
+                    <div class="col-6"><label class="form-label small">Банк</label><input class="form-control" id="bankName"></div>
+                </div>
+                <div class="row g-2">
+                    <div class="col-6"><label class="form-label small">Корр. счет</label><input class="form-control" id="bankCorr" maxlength="20"></div>
+                    <div class="col-6"><label class="form-label small">БИК</label><input class="form-control" id="bankBik" maxlength="9"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link text-secondary" data-bs-dismiss="modal">Отменить</button>
+                <button type="button" class="btn btn-brand" id="clientSave">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="settingsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Настройки</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-divider"><span>Налоги</span></div>
+                <div class="row g-2 align-items-end">
+                    <div class="col-7"><label class="form-label small">Название налога</label><input class="form-control" id="taxName" placeholder="УСН (6%)" value="УСН (6%)"></div>
+                    <div class="col-3"><label class="form-label small">Ставка, %</label><input class="form-control" id="taxRate" type="number" value="6"></div>
+                    <div class="col-2"><button type="button" class="btn btn-outline-success w-100" id="addTaxBtn"><i class="fas fa-check"></i></button></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-brand" data-bs-dismiss="modal">Готово</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="groupModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Опциональные блоки</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <p class="text-muted small">Выберите, как клиент сможет выбирать варианты:</p>
+                <div class="form-check mb-2"><input class="form-check-input" type="radio" name="groupOpt" value="single" id="gSingle" checked><label class="form-check-label" for="gSingle">Только один вариант</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="groupOpt" value="multi" id="gMulti"><label class="form-check-label" for="gMulti">Несколько или все варианты</label></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link text-secondary" data-bs-dismiss="modal">Отменить</button>
+                <button type="button" class="btn btn-brand" data-bs-dismiss="modal" onclick="showToast('Опциональный блок создан')">Создать</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="itemSelectModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Номенклатура</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="estimate-table">
+                        <thead><tr><th>Наименование</th><th>Артикул</th><th>Ед.</th><th class="num">Цена</th><th class="actions"></th></tr></thead>
+                        <tbody>
+                            <tr><td>Панорамное окно трапеция</td><td>WIN-01</td><td>шт</td><td class="num">73 000 ₽</td><td class="actions"><button type="button" class="btn btn-sm btn-brand" onclick="addFromCatalog('Панорамное окно трапеция','шт',73000)">+</button></td></tr>
+                            <tr><td>Наружная отделка</td><td>EXT-02</td><td>м²</td><td class="num">1 200 ₽</td><td class="actions"><button type="button" class="btn btn-sm btn-brand" onclick="addFromCatalog('Наружная отделка','м²',1200)">+</button></td></tr>
+                            <tr><td>Пиломатериалы</td><td>LM-03</td><td>м²</td><td class="num">20 000 ₽</td><td class="actions"><button type="button" class="btn btn-sm btn-brand" onclick="addFromCatalog('Пиломатериалы','м²',20000)">+</button></td></tr>
+                            <tr><td>Монтажные работы</td><td>SRV-04</td><td>усл</td><td class="num">210 000 ₽</td><td class="actions"><button type="button" class="btn btn-sm btn-brand" onclick="addFromCatalog('Монтажные работы','усл',210000)">+</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-brand" data-bs-dismiss="modal">Закрыть</button></div>
+        </div>
+    </div>
+</div>
+
+<div class="app-toast" id="appToast"></div>
+
+<!-- Библиотеки -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+
+<script>
+/* ===================== СОСТОЯНИЕ ===================== */
+const state = {
+    structure: [],
+    taxRate: 6,
+    taxName: 'УСН (6%)',
+    currency: '₽',
+    blockSeq: 0,
+    editing: { mode: 'create', blockId: null, itemIndex: null }
+};
+
+/* ---------- Toast ---------- */
+function showToast(msg) {
+    const t = document.getElementById('appToast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ---------- Формат ---------- */
+const fmtNum = n => new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+const fmt = n => fmtNum(n) + ' ' + state.currency;
+
+/* ---------- Экранирование ---------- */
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ---------- Все позиции ---------- */
+function allItems() {
+    const out = [];
+    state.structure.forEach(n => {
+        if (n.type === 'item') out.push(n.data);
+        else out.push(...n.items);
+    });
+    return out;
+}
+
+/* ---------- Модалки ---------- */
+const itemModalEl  = document.getElementById('itemModal');
+const blockModalEl = document.getElementById('blockModal');
+function showModal(el) { bootstrap.Modal.getOrCreateInstance(el).show(); }
+function hideModal(el) { const i = bootstrap.Modal.getInstance(el); if (i) i.hide(); }
+
+/* ---------- Рендер ---------- */
+function renderItems() {
+    const body = document.getElementById('itemsBody');
+    document.getElementById('itemsCount').textContent = allItems().length;
+
+    if (!state.structure.length) {
+        body.innerHTML = '<tr class="empty-row"><td colspan="6">Нет позиций. Нажмите «Добавить позицию» или «Добавить блок».</td></tr>';
+        updateTotals();
+        return;
+    }
+
+    let html = '';
+    let blockNum = 0;
+    let topItemNum = 0;
+
+    state.structure.forEach((node, nodeIdx) => {
+        if (node.type === 'item') {
+            topItemNum++;
+            html += renderItemRow(node.data, String(topItemNum), { inBlock: false, nodeIdx });
+        } else {
+            blockNum++;
+            const blockSum = node.items.reduce((a, it) => a + it.qty * it.price, 0);
+            html += `
+                <tr class="block-row">
+                    <td colspan="6">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div class="block-title">
+                                <i class="fas fa-folder"></i>
+                                ${blockNum}. ${escapeHtml(node.name)}
+                                <span class="badge bg-white text-primary ms-2">${node.items.length} поз.</span>
+                                <span class="badge bg-primary ms-1">${fmt(blockSum)}</span>
+                            </div>
+                            <div class="block-actions">
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-action="add-to-block" data-block-id="${node.id}">
+                                    <i class="fas fa-plus me-1"></i>Добавить позицию
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="rename-block" data-block-id="${node.id}" title="Переименовать">
+                                    <i class="fas fa-pen"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger" data-action="remove-block" data-block-id="${node.id}" title="Удалить блок">
+                                    <i class="far fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            if (!node.items.length) {
+                html += `<tr class="item-in-block"><td colspan="6" class="text-muted small fst-italic">— в блоке пока нет позиций —</td></tr>`;
+            } else {
+                node.items.forEach((it, idx) => {
+                    html += renderItemRow(it, `${blockNum}.${idx + 1}`, { inBlock: true, blockId: node.id, itemIndex: idx });
+                });
+            }
+        }
+    });
+
+    body.innerHTML = html;
+    updateTotals();
+}
+
+function renderItemRow(it, index, ctx) {
+    const editBtn = ctx.inBlock
+        ? `<button type="button" class="btn btn-sm btn-outline-secondary me-1" data-action="edit-item" data-block-id="${ctx.blockId}" data-item-index="${ctx.itemIndex}"><i class="fas fa-pen"></i></button>`
+        : `<button type="button" class="btn btn-sm btn-outline-secondary me-1" data-action="edit-item" data-node="${ctx.nodeIdx}"><i class="fas fa-pen"></i></button>`;
+    const delBtn = ctx.inBlock
+        ? `<button type="button" class="btn btn-sm btn-outline-danger" data-action="del-item" data-block-id="${ctx.blockId}" data-item-index="${ctx.itemIndex}"><i class="far fa-trash"></i></button>`
+        : `<button type="button" class="btn btn-sm btn-outline-danger" data-action="del-item" data-node="${ctx.nodeIdx}"><i class="far fa-trash"></i></button>`;
+
+    return `
+        <tr class="${ctx.inBlock ? 'item-in-block' : ''}">
+            <td>
+                <span class="item-index">${index}</span>
+                <span class="fw-semibold">${escapeHtml(it.name)}</span>
+                ${it.desc ? `<small class="text-muted d-block">${escapeHtml(it.desc)}</small>` : ''}
+                ${it.sku ? `<small class="text-muted d-block">Арт: ${escapeHtml(it.sku)}</small>` : ''}
+            </td>
+            <td>${escapeHtml(it.unit)}</td>
+            <td class="num">${it.qty}</td>
+            <td class="num">${fmt(it.price)}</td>
+            <td class="num fw-semibold">${fmt(it.qty * it.price)}</td>
+            <td class="actions">${editBtn}${delBtn}</td>
+        </tr>
+    `;
+}
+
+/* ---------- Итоги ---------- */
+function updateTotals() {
+    const sum = allItems().reduce((a, it) => a + it.qty * it.price, 0);
+    const tax = sum * state.taxRate / 100;
+    document.getElementById('sumItems').textContent = fmt(sum);
+    document.getElementById('sumDiscount').textContent = fmt(0);
+    document.getElementById('sumTax').textContent = fmt(tax);
+    document.getElementById('sumTotal').textContent = fmt(sum + tax);
+    document.getElementById('taxLabel').textContent = state.taxName || 'Налог';
+}
+
+/* ---------- Открыть модалку позиции ---------- */
+function openItemModal(opts = {}) {
+    const { mode = 'create', blockId = null, itemIndex = null } = opts;
+    state.editing = { mode, blockId, itemIndex };
+
+    const info = document.getElementById('itemBlockInfo');
+    const title = document.getElementById('itemModalTitle');
+    const btn = document.getElementById('itemCreate');
+    let data = { name: '', desc: '', sku: '', unit: 'шт', qty: 1, price: 0, cost: 0 };
+
+    if (mode === 'edit') {
+        if (blockId != null) {
+            const block = state.structure.find(n => n.type === 'block' && n.id === blockId);
+            data = { ...block.items[itemIndex] };
+            info.classList.remove('d-none');
+            info.innerHTML = `<i class="fas fa-folder me-1"></i>Блок: <strong>${escapeHtml(block.name)}</strong> — редактирование`;
+        } else {
+            data = { ...state.structure[itemIndex].data };
+            info.classList.add('d-none');
+        }
+        title.textContent = 'Редактировать позицию';
+        btn.textContent = 'Сохранить';
+    } else {
+        if (blockId != null) {
+            const block = state.structure.find(n => n.type === 'block' && n.id === blockId);
+            info.classList.remove('d-none');
+            info.innerHTML = `<i class="fas fa-folder me-1"></i>Добавление в блок: <strong>${escapeHtml(block.name)}</strong>`;
+            title.textContent = 'Позиция в блоке';
+        } else {
+            info.classList.add('d-none');
+            title.textContent = 'Позиция сметы';
+        }
+        btn.textContent = 'Создать строку';
+    }
+
+    document.getElementById('itemName').value = data.name;
+    document.getElementById('itemDesc').value = data.desc;
+    document.getElementById('itemSku').value = data.sku;
+    document.getElementById('itemUnit').value = data.unit;
+    document.getElementById('itemQty').value = data.qty;
+    document.getElementById('itemPrice').value = data.price;
+    document.getElementById('itemCost').value = data.cost;
+    document.getElementById('itemName').classList.remove('is-invalid');
+    showModal(itemModalEl);
+}
+
+/* ---------- Сохранить позицию ---------- */
+function saveItem() {
+    const nameEl = document.getElementById('itemName');
+    const name = nameEl.value.trim();
+    if (!name) { nameEl.classList.add('is-invalid'); nameEl.focus(); showToast('Введите наименование'); return; }
+    nameEl.classList.remove('is-invalid');
+
+    const item = {
+        name,
+        desc: document.getElementById('itemDesc').value.trim(),
+        sku: document.getElementById('itemSku').value.trim(),
+        unit: document.getElementById('itemUnit').value,
+        qty: parseFloat(document.getElementById('itemQty').value) || 0,
+        price: parseFloat(document.getElementById('itemPrice').value) || 0,
+        cost: parseFloat(document.getElementById('itemCost').value) || 0
+    };
+
+    const { mode, blockId, itemIndex } = state.editing;
+
+    if (mode === 'edit') {
+        if (blockId != null) state.structure.find(n => n.type === 'block' && n.id === blockId).items[itemIndex] = item;
+        else state.structure[itemIndex].data = item;
+        showToast('Позиция обновлена');
+    } else {
+        if (blockId != null) state.structure.find(n => n.type === 'block' && n.id === blockId).items.push(item);
+        else state.structure.push({ type: 'item', data: item });
+        showToast('Позиция добавлена');
+    }
+    hideModal(itemModalEl);
+    renderItems();
+}
+
+/* ---------- Блок ---------- */
+function saveBlock() {
+    const nameEl = document.getElementById('blockName');
+    const name = nameEl.value.trim();
+    if (!name) { nameEl.classList.add('is-invalid'); nameEl.focus(); showToast('Введите название'); return; }
+    nameEl.classList.remove('is-invalid');
+
+    if (state.editing.mode === 'editBlock') {
+        const block = state.structure.find(n => n.type === 'block' && n.id === state.editing.blockId);
+        if (block) block.name = name;
+        showToast('Блок переименован');
+    } else {
+        state.blockSeq++;
+        state.structure.push({ type: 'block', id: state.blockSeq, name, items: [] });
+        showToast('Блок создан');
+    }
+    hideModal(blockModalEl);
+    renderItems();
+}
+
+/* ---------- Делегирование кликов ---------- */
+document.getElementById('itemsBody').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.dataset.action;
+
+    if (action === 'add-to-block') {
+        openItemModal({ mode: 'create', blockId: parseInt(btn.dataset.blockId, 10) });
+    } else if (action === 'remove-block') {
+        const id = parseInt(btn.dataset.blockId, 10);
+        state.structure = state.structure.filter(n => !(n.type === 'block' && n.id === id));
+        renderItems(); showToast('Блок удалён');
+    } else if (action === 'rename-block') {
+        const id = parseInt(btn.dataset.blockId, 10);
+        const block = state.structure.find(n => n.type === 'block' && n.id === id);
+        if (!block) return;
+        state.editing = { mode: 'editBlock', blockId: id, itemIndex: null };
+        document.getElementById('blockModalTitle').textContent = 'Переименовать блок';
+        document.getElementById('blockCreate').textContent = 'Сохранить';
+        document.getElementById('blockName').value = block.name;
+        document.getElementById('blockName').classList.remove('is-invalid');
+        showModal(blockModalEl);
+    } else if (action === 'edit-item') {
+        const blockId = btn.dataset.blockId !== undefined ? parseInt(btn.dataset.blockId, 10) : null;
+        const itemIndex = btn.dataset.itemIndex !== undefined ? parseInt(btn.dataset.itemIndex, 10) : parseInt(btn.dataset.node, 10);
+        openItemModal({ mode: 'edit', blockId, itemIndex });
+    } else if (action === 'del-item') {
+        const blockId = btn.dataset.blockId !== undefined ? parseInt(btn.dataset.blockId, 10) : null;
+        if (blockId != null) {
+            const block = state.structure.find(n => n.type === 'block' && n.id === blockId);
+            if (block) block.items.splice(parseInt(btn.dataset.itemIndex, 10), 1);
+        } else {
+            state.structure.splice(parseInt(btn.dataset.node, 10), 1);
+        }
+        renderItems(); showToast('Позиция удалена');
+    }
+});
+
+/* ---------- Номенклатура ---------- */
+function addFromCatalog(name, unit, price) {
+    state.structure.push({ type: 'item', data: { name, desc: '', sku: '', unit, qty: 1, price, cost: 0 } });
+    renderItems(); showToast(`«${name}» добавлено в смету`);
+}
+
+/* ---------- Клиент ---------- */
+document.getElementById('clientSave').addEventListener('click', () => {
+    const parts = ['cLastName','cFirstName','cMiddleName'].map(id => document.getElementById(id).value.trim()).filter(Boolean);
+    const org = document.getElementById('orgName').value.trim();
+    let label = parts.join(' ');
+    if (org) label = org + (label ? ` (${label})` : '');
+    document.getElementById('clientName').textContent = label || '— не выбран —';
+    hideModal(document.getElementById('clientModal'));
+    showToast('Контрагент сохранён');
+});
+
+/* ---------- Налог ---------- */
+document.getElementById('addTaxBtn').addEventListener('click', () => {
+    state.taxRate = parseFloat(document.getElementById('taxRate').value) || 0;
+    state.taxName = document.getElementById('taxName').value.trim() || 'Налог';
+    updateTotals();
+    showToast(`Налог «${state.taxName}» ${state.taxRate}% применён`);
+});
+
+/* ---------- Логотип ---------- */
+(function setupLogo() {
+    const dz = document.getElementById('logoDropzone');
+    const preview = document.getElementById('logoPreview');
+    const img = preview.querySelector('img');
+    const del = document.getElementById('logoDelete');
+    dz.addEventListener('click', () => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/jpeg,image/png,image/webp';
+        input.onchange = () => {
+            const file = input.files[0]; if (!file) return;
+            if (file.size > 5 * 1024 * 1024) { showToast('Файл больше 5 МБ'); return; }
+            const r = new FileReader();
+            r.onload = e => { img.src = e.target.result; preview.classList.remove('d-none'); dz.classList.add('d-none'); };
+            r.readAsDataURL(file);
+        };
+        input.click();
+    });
+    del.addEventListener('click', () => { img.src = ''; preview.classList.add('d-none'); dz.classList.remove('d-none'); });
+})();
+
+/* ---------- Кнопки ---------- */
+document.getElementById('btnAddItem').addEventListener('click', () => openItemModal({ mode: 'create', blockId: null }));
+document.getElementById('btnAddBlock').addEventListener('click', () => {
+    state.editing = { mode: 'createBlock', blockId: null, itemIndex: null };
+    document.getElementById('blockModalTitle').textContent = 'Новый блок';
+    document.getElementById('blockCreate').textContent = 'Создать блок';
+    document.getElementById('blockName').value = '';
+    document.getElementById('blockName').classList.remove('is-invalid');
+    showModal(blockModalEl);
+});
+document.getElementById('itemCreate').addEventListener('click', saveItem);
+document.getElementById('blockCreate').addEventListener('click', saveBlock);
+document.getElementById('itemName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveItem(); } });
+document.getElementById('blockName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveBlock(); } });
+
+/* ============================================================
+   ЭКСПОРТ: СБОР ДАННЫХ
+   ============================================================ */
+function collectEstimateData() {
+    const number = document.getElementById('estimateNumber').value.trim() || '—';
+    const dateVal = document.getElementById('estimateDate').value;
+    const dateStr = dateVal ? new Date(dateVal).toLocaleDateString('ru-RU') : new Date().toLocaleDateString('ru-RU');
+    const title = document.getElementById('estimateTitle').value.trim() || 'Смета';
+    const client = document.getElementById('clientName').textContent.trim();
+    const payment = document.getElementById('paymentTerms').value.trim();
+    const deadline = document.getElementById('deadlineTerms').value.trim();
+
+    const subtotal = allItems().reduce((a, it) => a + it.qty * it.price, 0);
+    const tax = subtotal * state.taxRate / 100;
+    const total = subtotal + tax;
+
+    return { number, dateStr, title, client, payment, deadline, subtotal, tax, total,
+             taxName: state.taxName, taxRate: state.taxRate, structure: state.structure };
+}
+
+/* ============================================================
+   ЗАГРУЗКА КИРИЛЛИЧЕСКОГО ШРИФТА С CDN
+   ============================================================ */
+let fontCache = null;
+
+async function loadFontPair() {
+    if (fontCache) return fontCache;
+
+    const sources = [
+        {
+            regular: 'https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans.ttf',
+            bold:    'https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans-Bold.ttf'
+        }
+    ];
+
+    for (const src of sources) {
+        try {
+            const [regBuf, boldBuf] = await Promise.all([
+                fetchFont(src.regular),
+                fetchFont(src.bold)
+            ]);
+            if (regBuf && boldBuf) {
+                fontCache = { regular: regBuf, bold: boldBuf };
+                return fontCache;
+            }
+        } catch (e) {
+            console.warn('Не удалось загрузить шрифт из', src, e);
+        }
+    }
+    throw new Error('Не удалось загрузить шрифт с CDN. Проверьте интернет-соединение.');
+}
+
+async function fetchFont(url) {
+    const r = await fetch(url, { mode: 'cors' });
+    if (!r.ok) throw new Error('HTTP ' + r.status + ' для ' + url);
+    const buf = await r.arrayBuffer();
+    if (buf.byteLength < 1000) throw new Error('Файл шрифта слишком маленький: ' + buf.byteLength);
+    return buf;
+}
+
+function bufToB64(buf) {
+    const bytes = new Uint8Array(buf);
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+}
+
+/* ============================================================
+   ЭКСПОРТ В PDF
+   ============================================================ */
+async function exportPDF() {
+    const d = collectEstimateData();
+    const { jsPDF } = window.jspdf;
+
+    showToast('Готовим PDF…');
+
+    const fonts = await loadFontPair();
+
+    const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+
+    doc.addFileToVFS('DejaVuSans.ttf', bufToB64(fonts.regular));
+    doc.addFont('DejaVuSans.ttf', 'DejaVuSans', 'normal');
+
+    doc.addFileToVFS('DejaVuSans-Bold.ttf', bufToB64(fonts.bold));
+    doc.addFont('DejaVuSans-Bold.ttf', 'DejaVuSans', 'bold');
+
+    const pageW = doc.internal.pageSize.getWidth();
+    const pageH = doc.internal.pageSize.getHeight();
+    const marginX = 15;
+    const fontName = 'DejaVuSans';
+
+    let y = 15;
+
+    // Шапка: CONWOOD + телефон
+    doc.setFont(fontName, 'bold');
+    doc.setFontSize(16);
+    doc.text('CONWOOD', marginX, y);
+    doc.setFont(fontName, 'normal');
+    doc.setFontSize(10);
+    doc.text('+7 999 634 04 29', pageW - marginX, y, { align: 'right' });
+
+    y += 10;
+
+    // Заголовок
+    doc.setFont(fontName, 'bold');
+    doc.setFontSize(14);
+    doc.text(`${d.title} №${d.number}`, marginX, y);
+    y += 6;
+    doc.setFont(fontName, 'normal');
+    doc.setFontSize(10);
+    doc.text(`от ${d.dateStr}`, marginX, y);
+    y += 8;
+
+    // Таблица
+    const body = [];
+    let blockNum = 0;
+    let topItemNum = 0;
+
+    d.structure.forEach(node => {
+        if (node.type === 'item') {
+            topItemNum++;
+            body.push([
+                String(topItemNum),
+                node.data.name + (node.data.desc ? '\n' + node.data.desc : ''),
+                String(node.data.qty),
+                node.data.unit,
+                fmtNum(node.data.price) + ' ₽',
+                fmtNum(node.data.qty * node.data.price) + ' ₽'
+            ]);
+        } else {
+            blockNum++;
+            const blockSum = node.items.reduce((a, it) => a + it.qty * it.price, 0);
+            body.push([
+                { content: String(blockNum), styles: { fontStyle: 'bold', fillColor: [238, 244, 253] } },
+                { content: 'БЛОК: ' + node.name, styles: { fontStyle: 'bold', fillColor: [238, 244, 253] } },
+                { content: '', styles: { fillColor: [238, 244, 253] } },
+                { content: '', styles: { fillColor: [238, 244, 253] } },
+                { content: '', styles: { fillColor: [238, 244, 253] } },
+                { content: fmtNum(blockSum) + ' ₽', styles: { fontStyle: 'bold', fillColor: [238, 244, 253] } }
+            ]);
+            node.items.forEach((it, idx) => {
+                body.push([
+                    `${blockNum}.${idx + 1}`,
+                    '    ' + it.name + (it.desc ? '\n' + it.desc : ''),
+                    String(it.qty),
+                    it.unit,
+                    fmtNum(it.price) + ' ₽',
+                    fmtNum(it.qty * it.price) + ' ₽'
+                ]);
+            });
+        }
+    });
+
+    doc.autoTable({
+        startY: y,
+        head: [['№', 'Наименование', 'Кол-во', 'Ед.', 'Стоимость', 'Сумма']],
+        body,
+        theme: 'grid',
+        styles: { font: fontName, fontSize: 9, cellPadding: 2, valign: 'middle' },
+        headStyles: { font: fontName, fontStyle: 'bold', fillColor: [240, 240, 240], textColor: 20 },
+        columnStyles: {
+            0: { cellWidth: 12, halign: 'center' },
+            1: { cellWidth: 'auto' },
+            2: { cellWidth: 18, halign: 'center' },
+            3: { cellWidth: 18, halign: 'center' },
+            4: { cellWidth: 30, halign: 'right' },
+            5: { cellWidth: 30, halign: 'right' }
+        },
+        margin: { left: marginX, right: marginX }
+    });
+
+    y = doc.lastAutoTable.finalY + 8;
+
+    // Итого
+    const totalsX = pageW - marginX - 80;
+    doc.setFont(fontName, 'normal');
+    doc.setFontSize(10);
+    doc.text('Подытог:', totalsX, y);
+    doc.text(fmtNum(d.subtotal) + ' ₽', pageW - marginX, y, { align: 'right' });
+    y += 5;
+    doc.text(`${d.taxName}:`, totalsX, y);
+    doc.text(fmtNum(d.tax) + ' ₽', pageW - marginX, y, { align: 'right' });
+    y += 6;
+    doc.setFont(fontName, 'bold');
+    doc.setFontSize(12);
+    doc.text('Итого:', totalsX, y);
+    doc.text(fmtNum(d.total) + ' ₽', pageW - marginX, y, { align: 'right' });
+
+    y += 12;
+
+    // Условия
+    if (d.payment) {
+        doc.setFont(fontName, 'normal');
+        doc.setFontSize(10);
+        doc.text('Условия оплаты: ' + d.payment, marginX, y);
+        y += 5;
+    }
+    if (d.deadline) {
+        doc.text('Сроки выполнения: ' + d.deadline, marginX, y);
+        y += 5;
+    }
+
+    // Низ страницы
+    const bottomY = pageH - 25;
+
+    doc.setFont(fontName, 'normal');
+    doc.setFontSize(10);
+    doc.text('Руководитель', marginX, bottomY);
+    doc.text('Котенко Яков', marginX, bottomY + 5);
+    doc.text('+7 999 634 04 29', marginX, bottomY + 10);
+
+    doc.text(d.dateStr, pageW - marginX, bottomY + 10, { align: 'right' });
+
+    // === Сохранение с учётом iPhone ===
+    const fileName = `Смета_${d.number}_${d.dateStr.replace(/\./g, '-')}.pdf`;
+    const blobUrl = doc.output('bloburl');
+    const w = window.open(blobUrl, '_blank');
+    if (!w) {
+        // Safari заблокировал popup — делаем <a download>
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = fileName;
+        a.target = '_blank';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    }
+    showToast('PDF готов. На iPhone: «Поделиться» → «Сохранить в Файлы»');
+}
+
+/* ---------- Кнопка «Сохранить» ---------- */
+document.getElementById('btnSave').addEventListener('click', async () => {
+    const btn = document.getElementById('btnSave');
+    btn.disabled = true;
+    try {
+        await exportPDF();
+    } catch (err) {
+        console.error(err);
+        showToast('Ошибка: ' + err.message);
+    } finally {
+        btn.disabled = false;
+    }
+});
+
+/* ---------- Старт ---------- */
+renderItems();
+</script>
+</body>
+</html>
