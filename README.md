@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="ru" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
@@ -23,6 +24,10 @@
             display: flex; align-items: center; gap: 12px;
             padding: 10px 20px; background: #fff;
             border-bottom: 1px solid #e3e6ed;
+            flex-wrap: wrap;
+        }
+        .app-topbar .topbar-actions {
+            display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap;
         }
 
         .estimate-wrap { padding: 20px; max-width: 1100px; margin: 0 auto; }
@@ -130,25 +135,31 @@
         }
         .app-toast.show { opacity: 1; transform: translateY(0); }
 
-        /* ===== Мобильная адаптация ===== */
+        /* Таблица сохранённых смет */
+        .saved-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .saved-table th {
+            background: #f5f7fa; color: #4a4f5c; font-weight: 600;
+            font-size: 12px; text-transform: uppercase; letter-spacing: .03em;
+            padding: 10px 12px; text-align: left; border-bottom: 1px solid #e3e6ed;
+        }
+        .saved-table td { padding: 10px 12px; border-bottom: 1px solid #eef0f4; }
+        .saved-table tr:hover td { background: #fafbfd; }
+        .saved-table .actions { text-align: right; white-space: nowrap; }
+        .saved-empty { text-align: center; color: #9aa0ac; padding: 30px; font-style: italic; }
+
         @media (max-width: 767.98px) {
             .app-topbar { padding: 8px 12px; }
+            .app-topbar .topbar-actions { width: 100%; margin-left: 0; }
+            .app-topbar .topbar-actions .btn { flex: 1; }
             .estimate-wrap { padding: 12px; }
             .card-soft .card-head { padding: 12px 14px; font-size: 14px; }
             .card-soft .card-body-soft { padding: 14px; }
             .estimate-title-input { font-size: 20px; }
             .estimate-meta { font-size: 13px; gap: 6px; }
             .estimate-meta input { font-size: 13px; }
-            .toolbar {
-                position: static;
-                padding: 10px 14px;
-                gap: 6px;
-            }
+            .toolbar { position: static; padding: 10px 14px; gap: 6px; }
             .toolbar .btn { font-size: 13px; }
-            .estimate-table th, .estimate-table td {
-                padding: 8px 6px;
-                font-size: 13px;
-            }
+            .estimate-table th, .estimate-table td { padding: 8px 6px; font-size: 13px; }
             .estimate-table .actions { width: 90px; }
             .block-row .block-actions { justify-content: flex-start; }
             .block-row .block-actions .btn { font-size: 12px; padding: 4px 8px; }
@@ -156,6 +167,7 @@
             .item-in-block td:first-child::before { left: 10px; }
             .totals-row { font-size: 13px; }
             .totals-row.total-final { font-size: 16px; }
+            .saved-table th, .saved-table td { padding: 8px 6px; font-size: 13px; }
         }
     </style>
 </head>
@@ -163,6 +175,17 @@
 
 <header class="app-topbar">
     <span class="fw-bold" style="color:#1a1d29;">Редактор сметы</span>
+    <div class="topbar-actions">
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnOpenSaved">
+            <i class="fas fa-folder-open me-1"></i>Сохранённые сметы
+        </button>
+        <button type="button" class="btn btn-sm btn-brand" id="btnSave">
+            <i class="far fa-save me-1"></i>Сохранить
+        </button>
+        <button type="button" class="btn btn-sm btn-brand" id="btnExportPdf">
+            <i class="fas fa-file-pdf me-1"></i>Выгрузить PDF
+        </button>
+    </div>
 </header>
 
 <main class="estimate-wrap">
@@ -182,9 +205,6 @@
                     </button>
                     <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#settingsModal">
                         <i class="fas fa-cog me-1"></i>Настройки
-                    </button>
-                    <button type="button" class="btn btn-sm btn-brand" id="btnSave">
-                        <i class="far fa-save me-1"></i>Сохранить
                     </button>
                 </div>
             </div>
@@ -257,6 +277,36 @@
 </main>
 
 <!-- ==================== MODALS ==================== -->
+
+<!-- Сохранённые сметы -->
+<div class="modal fade" id="savedModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Сохранённые сметы</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="saved-table">
+                        <thead>
+                            <tr>
+                                <th>Название</th>
+                                <th>№</th>
+                                <th>Дата изменения</th>
+                                <th class="actions">Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="savedBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-brand" data-bs-dismiss="modal">Закрыть</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <div class="modal fade" id="blockModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-fullscreen-sm-down">
@@ -456,6 +506,10 @@
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 
 <script>
+/* ===================== КОНСТАНТЫ ХРАНИЛИЩА ===================== */
+const LS_KEY = 'estimates_v1';
+const LS_CURRENT = 'estimates_current_id';
+
 /* ===================== СОСТОЯНИЕ ===================== */
 const state = {
     structure: [],
@@ -463,8 +517,26 @@ const state = {
     taxName: 'УСН (6%)',
     currency: '₽',
     blockSeq: 0,
-    editing: { mode: 'create', blockId: null, itemIndex: null }
+    editing: { mode: 'create', blockId: null, itemIndex: null },
+    currentId: null
 };
+
+/* ===================== localStorage helpers ===================== */
+function loadAllSaved() {
+    try {
+        const raw = localStorage.getItem(LS_KEY);
+        return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+        console.warn('Ошибка чтения localStorage', e);
+        return [];
+    }
+}
+function saveAllSaved(list) {
+    localStorage.setItem(LS_KEY, JSON.stringify(list));
+}
+function getSavedById(id) {
+    return loadAllSaved().find(x => x.id === id) || null;
+}
 
 /* ---------- Toast ---------- */
 function showToast(msg) {
@@ -500,7 +572,7 @@ const blockModalEl = document.getElementById('blockModal');
 function showModal(el) { bootstrap.Modal.getOrCreateInstance(el).show(); }
 function hideModal(el) { const i = bootstrap.Modal.getInstance(el); if (i) i.hide(); }
 
-/* ---------- Рендер ---------- */
+/* ---------- Рендер сметы ---------- */
 function renderItems() {
     const body = document.getElementById('itemsBody');
     document.getElementById('itemsCount').textContent = allItems().length;
@@ -796,6 +868,148 @@ document.getElementById('itemName').addEventListener('keydown', e => { if (e.key
 document.getElementById('blockName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveBlock(); } });
 
 /* ============================================================
+   СОХРАНЕНИЕ В localStorage
+   ============================================================ */
+function collectStateForStorage() {
+    return {
+        estimateNumber: document.getElementById('estimateNumber').value,
+        estimateDate:   document.getElementById('estimateDate').value,
+        estimateTitle:  document.getElementById('estimateTitle').value,
+        clientName:     document.getElementById('clientName').textContent,
+        paymentTerms:   document.getElementById('paymentTerms').value,
+        deadlineTerms:  document.getElementById('deadlineTerms').value,
+        structure:      JSON.parse(JSON.stringify(state.structure)),
+        taxRate:        state.taxRate,
+        taxName:        state.taxName,
+        blockSeq:       state.blockSeq
+    };
+}
+
+function applyStateFromStorage(payload) {
+    document.getElementById('estimateNumber').value = payload.estimateNumber || '';
+    document.getElementById('estimateDate').value   = payload.estimateDate || '';
+    document.getElementById('estimateTitle').value  = payload.estimateTitle || '';
+    document.getElementById('clientName').textContent = payload.clientName || '— не выбран —';
+    document.getElementById('paymentTerms').value   = payload.paymentTerms || '';
+    document.getElementById('deadlineTerms').value  = payload.deadlineTerms || '';
+
+    state.structure = payload.structure || [];
+    state.taxRate = payload.taxRate ?? 6;
+    state.taxName = payload.taxName || 'УСН (6%)';
+    state.blockSeq = payload.blockSeq || 0;
+
+    document.getElementById('taxRate').value = state.taxRate;
+    document.getElementById('taxName').value = state.taxName;
+
+    renderItems();
+}
+
+function saveCurrentEstimate() {
+    const title = document.getElementById('estimateTitle').value.trim() || 'Без названия';
+    const number = document.getElementById('estimateNumber').value.trim() || '—';
+
+    const payload = collectStateForStorage();
+    const now = new Date().toISOString();
+
+    const list = loadAllSaved();
+    let id = state.currentId;
+
+    if (id && list.find(x => x.id === id)) {
+        const idx = list.findIndex(x => x.id === id);
+        list[idx] = {
+            ...list[idx],
+            title, number,
+            updatedAt: now,
+            payload
+        };
+    } else {
+        id = 'est_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+        list.unshift({
+            id, title, number,
+            createdAt: now,
+            updatedAt: now,
+            payload
+        });
+    }
+
+    saveAllSaved(list);
+    localStorage.setItem(LS_CURRENT, id);
+    state.currentId = id;
+
+    showToast('Смета сохранена: «' + title + '»');
+}
+
+/* ---------- Таблица сохранённых смет ---------- */
+function renderSavedList() {
+    const body = document.getElementById('savedBody');
+    const list = loadAllSaved().sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+
+    if (!list.length) {
+        body.innerHTML = '<tr><td colspan="4" class="saved-empty">Пока нет сохранённых смет. Нажмите «Сохранить», чтобы создать первую.</td></tr>';
+        return;
+    }
+
+    body.innerHTML = list.map(item => {
+        const dt = item.updatedAt ? new Date(item.updatedAt).toLocaleString('ru-RU') : '—';
+        return `
+            <tr>
+                <td>${escapeHtml(item.title)}</td>
+                <td>${escapeHtml(item.number)}</td>
+                <td>${dt}</td>
+                <td class="actions">
+                    <button type="button" class="btn btn-sm btn-outline-primary me-1" data-saved-open="${item.id}">
+                        <i class="fas fa-folder-open me-1"></i>Открыть
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" data-saved-delete="${item.id}" title="Удалить">
+                        <i class="far fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+/* ---------- Делегирование кликов в модалке «Сохранённые» ---------- */
+document.getElementById('savedBody').addEventListener('click', (e) => {
+    const openBtn = e.target.closest('[data-saved-open]');
+    if (openBtn) {
+        const id = openBtn.dataset.savedOpen;
+        const item = getSavedById(id);
+        if (!item) { showToast('Смета не найдена'); return; }
+        applyStateFromStorage(item.payload);
+        state.currentId = id;
+        localStorage.setItem(LS_CURRENT, id);
+        hideModal(document.getElementById('savedModal'));
+        showToast('Загружена смета: «' + item.title + '»');
+        return;
+    }
+
+    const delBtn = e.target.closest('[data-saved-delete]');
+    if (delBtn) {
+        const id = delBtn.dataset.savedDelete;
+        if (!confirm('Удалить сохранённую смету?')) return;
+        const list = loadAllSaved().filter(x => x.id !== id);
+        saveAllSaved(list);
+        if (state.currentId === id) {
+            state.currentId = null;
+            localStorage.removeItem(LS_CURRENT);
+        }
+        renderSavedList();
+        showToast('Смета удалена');
+    }
+});
+
+/* ---------- Кнопки «Сохранить» / «Выгрузить PDF» / «Сохранённые» ---------- */
+document.getElementById('btnSave').addEventListener('click', () => {
+    saveCurrentEstimate();
+});
+
+document.getElementById('btnOpenSaved').addEventListener('click', () => {
+    renderSavedList();
+    showModal(document.getElementById('savedModal'));
+});
+
+/* ============================================================
    ЭКСПОРТ: СБОР ДАННЫХ
    ============================================================ */
 function collectEstimateData() {
@@ -823,28 +1037,18 @@ let fontCache = null;
 async function loadFontPair() {
     if (fontCache) return fontCache;
 
-    const sources = [
-        {
-            regular: 'https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans.ttf',
-            bold:    'https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans-Bold.ttf'
-        }
-    ];
+    const src = {
+        regular: 'https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans.ttf',
+        bold:    'https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans-Bold.ttf'
+    };
 
-    for (const src of sources) {
-        try {
-            const [regBuf, boldBuf] = await Promise.all([
-                fetchFont(src.regular),
-                fetchFont(src.bold)
-            ]);
-            if (regBuf && boldBuf) {
-                fontCache = { regular: regBuf, bold: boldBuf };
-                return fontCache;
-            }
-        } catch (e) {
-            console.warn('Не удалось загрузить шрифт из', src, e);
-        }
-    }
-    throw new Error('Не удалось загрузить шрифт с CDN. Проверьте интернет-соединение.');
+    const [regBuf, boldBuf] = await Promise.all([
+        fetchFont(src.regular),
+        fetchFont(src.bold)
+    ]);
+    if (!regBuf || !boldBuf) throw new Error('Не удалось загрузить шрифт.');
+    fontCache = { regular: regBuf, bold: boldBuf };
+    return fontCache;
 }
 
 async function fetchFont(url) {
@@ -891,7 +1095,6 @@ async function exportPDF() {
 
     let y = 15;
 
-    // Шапка: CONWOOD + телефон
     doc.setFont(fontName, 'bold');
     doc.setFontSize(16);
     doc.text('CONWOOD', marginX, y);
@@ -901,7 +1104,6 @@ async function exportPDF() {
 
     y += 10;
 
-    // Заголовок
     doc.setFont(fontName, 'bold');
     doc.setFontSize(14);
     doc.text(`${d.title} №${d.number}`, marginX, y);
@@ -911,7 +1113,6 @@ async function exportPDF() {
     doc.text(`от ${d.dateStr}`, marginX, y);
     y += 8;
 
-    // Таблица
     const body = [];
     let blockNum = 0;
     let topItemNum = 0;
@@ -971,7 +1172,6 @@ async function exportPDF() {
 
     y = doc.lastAutoTable.finalY + 8;
 
-    // Итого
     const totalsX = pageW - marginX - 80;
     doc.setFont(fontName, 'normal');
     doc.setFontSize(10);
@@ -988,7 +1188,6 @@ async function exportPDF() {
 
     y += 12;
 
-    // Условия
     if (d.payment) {
         doc.setFont(fontName, 'normal');
         doc.setFontSize(10);
@@ -1000,7 +1199,6 @@ async function exportPDF() {
         y += 5;
     }
 
-    // Низ страницы
     const bottomY = pageH - 25;
 
     doc.setFont(fontName, 'normal');
@@ -1011,12 +1209,10 @@ async function exportPDF() {
 
     doc.text(d.dateStr, pageW - marginX, bottomY + 10, { align: 'right' });
 
-    // === Сохранение с учётом iPhone ===
     const fileName = `Смета_${d.number}_${d.dateStr.replace(/\./g, '-')}.pdf`;
     const blobUrl = doc.output('bloburl');
     const w = window.open(blobUrl, '_blank');
     if (!w) {
-        // Safari заблокировал popup — делаем <a download>
         const a = document.createElement('a');
         a.href = blobUrl;
         a.download = fileName;
@@ -1028,9 +1224,9 @@ async function exportPDF() {
     showToast('PDF готов. На iPhone: «Поделиться» → «Сохранить в Файлы»');
 }
 
-/* ---------- Кнопка «Сохранить» ---------- */
-document.getElementById('btnSave').addEventListener('click', async () => {
-    const btn = document.getElementById('btnSave');
+/* ---------- Кнопка «Выгрузить PDF» ---------- */
+document.getElementById('btnExportPdf').addEventListener('click', async () => {
+    const btn = document.getElementById('btnExportPdf');
     btn.disabled = true;
     try {
         await exportPDF();
@@ -1044,6 +1240,16 @@ document.getElementById('btnSave').addEventListener('click', async () => {
 
 /* ---------- Старт ---------- */
 renderItems();
+
+// Если была открыта смета в прошлой сессии — подгрузить её
+(function restoreLastOpened() {
+    const lastId = localStorage.getItem(LS_CURRENT);
+    if (!lastId) return;
+    const item = getSavedById(lastId);
+    if (!item) { localStorage.removeItem(LS_CURRENT); return; }
+    applyStateFromStorage(item.payload);
+    state.currentId = lastId;
+})();
 </script>
 </body>
 </html>
