@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="ru" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
@@ -147,6 +146,15 @@
         .saved-table .actions { text-align: right; white-space: nowrap; }
         .saved-empty { text-align: center; color: #9aa0ac; padding: 30px; font-style: italic; }
 
+        /* Предпросмотр PDF */
+        #previewFrame {
+            width: 100%;
+            height: calc(100vh - 180px);
+            border: 1px solid #e3e6ed;
+            border-radius: 8px;
+            background: #f5f7fa;
+        }
+
         @media (max-width: 767.98px) {
             .app-topbar { padding: 8px 12px; }
             .app-topbar .topbar-actions { width: 100%; margin-left: 0; }
@@ -168,6 +176,7 @@
             .totals-row { font-size: 13px; }
             .totals-row.total-final { font-size: 16px; }
             .saved-table th, .saved-table td { padding: 8px 6px; font-size: 13px; }
+            #previewFrame { height: calc(100vh - 160px); }
         }
     </style>
 </head>
@@ -200,7 +209,7 @@
                     <input type="date" id="estimateDate" style="width:150px">
                 </div>
                 <div class="d-flex gap-2 flex-wrap">
-                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="showToast('Предпросмотр КП')">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnPreview">
                         <i class="far fa-eye me-1"></i>Предпросмотр
                     </button>
                     <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#settingsModal">
@@ -225,8 +234,8 @@
         <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#itemSelectModal">
             <i class="fas fa-list me-1"></i>Из номенклатуры
         </button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#groupModal">
-            <i class="fas fa-layer-group me-1"></i>Опциональный блок
+        <button type="button" class="btn btn-sm btn-outline-danger" id="btnClearAll">
+            <i class="far fa-trash-alt me-1"></i>Очистить все поля
         </button>
     </div>
 
@@ -293,7 +302,7 @@
                             <tr>
                                 <th>Название</th>
                                 <th>№</th>
-                                <th>Дата изменения</th>
+                                <th>Дата сохранения</th>
                                 <th class="actions">Действия</th>
                             </tr>
                         </thead>
@@ -303,6 +312,27 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-brand" data-bs-dismiss="modal">Закрыть</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Предпросмотр PDF -->
+<div class="modal fade" id="previewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Предпросмотр сметы</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-2">
+                <iframe id="previewFrame" title="Предпросмотр PDF"></iframe>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link text-secondary" data-bs-dismiss="modal">Закрыть</button>
+                <button type="button" class="btn btn-brand" id="previewDownload">
+                    <i class="fas fa-download me-1"></i>Скачать PDF
+                </button>
             </div>
         </div>
     </div>
@@ -459,23 +489,6 @@
     </div>
 </div>
 
-<div class="modal fade" id="groupModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-fullscreen-sm-down">
-        <div class="modal-content">
-            <div class="modal-header"><h5 class="modal-title">Опциональные блоки</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-            <div class="modal-body">
-                <p class="text-muted small">Выберите, как клиент сможет выбирать варианты:</p>
-                <div class="form-check mb-2"><input class="form-check-input" type="radio" name="groupOpt" value="single" id="gSingle" checked><label class="form-check-label" for="gSingle">Только один вариант</label></div>
-                <div class="form-check"><input class="form-check-input" type="radio" name="groupOpt" value="multi" id="gMulti"><label class="form-check-label" for="gMulti">Несколько или все варианты</label></div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-link text-secondary" data-bs-dismiss="modal">Отменить</button>
-                <button type="button" class="btn btn-brand" data-bs-dismiss="modal" onclick="showToast('Опциональный блок создан')">Создать</button>
-            </div>
-        </div>
-    </div>
-</div>
-
 <div class="modal fade" id="itemSelectModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
@@ -507,8 +520,8 @@
 
 <script>
 /* ===================== КОНСТАНТЫ ХРАНИЛИЩА ===================== */
-const LS_KEY = 'estimates_v1';
-const LS_CURRENT = 'estimates_current_id';
+const LS_KEY = 'estimates_v1';          // массив сохранённых смет
+const LS_DRAFT = 'estimates_draft_v1';  // текущий черновик
 
 /* ===================== СОСТОЯНИЕ ===================== */
 const state = {
@@ -517,8 +530,7 @@ const state = {
     taxName: 'УСН (6%)',
     currency: '₽',
     blockSeq: 0,
-    editing: { mode: 'create', blockId: null, itemIndex: null },
-    currentId: null
+    editing: { mode: 'create', blockId: null, itemIndex: null }
 };
 
 /* ===================== localStorage helpers ===================== */
@@ -526,17 +538,24 @@ function loadAllSaved() {
     try {
         const raw = localStorage.getItem(LS_KEY);
         return raw ? JSON.parse(raw) : [];
-    } catch (e) {
-        console.warn('Ошибка чтения localStorage', e);
-        return [];
-    }
+    } catch (e) { console.warn('Ошибка чтения localStorage', e); return []; }
 }
-function saveAllSaved(list) {
-    localStorage.setItem(LS_KEY, JSON.stringify(list));
+function saveAllSaved(list) { localStorage.setItem(LS_KEY, JSON.stringify(list)); }
+function getSavedById(id) { return loadAllSaved().find(x => x.id === id) || null; }
+
+function saveDraft() {
+    try {
+        const draft = collectStateForStorage();
+        localStorage.setItem(LS_DRAFT, JSON.stringify(draft));
+    } catch (e) { console.warn('Не удалось сохранить черновик', e); }
 }
-function getSavedById(id) {
-    return loadAllSaved().find(x => x.id === id) || null;
+function loadDraft() {
+    try {
+        const raw = localStorage.getItem(LS_DRAFT);
+        return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
 }
+function clearDraft() { localStorage.removeItem(LS_DRAFT); }
 
 /* ---------- Toast ---------- */
 function showToast(msg) {
@@ -745,6 +764,7 @@ function saveItem() {
     }
     hideModal(itemModalEl);
     renderItems();
+    saveDraft();
 }
 
 /* ---------- Блок ---------- */
@@ -765,6 +785,7 @@ function saveBlock() {
     }
     hideModal(blockModalEl);
     renderItems();
+    saveDraft();
 }
 
 /* ---------- Делегирование кликов ---------- */
@@ -778,7 +799,7 @@ document.getElementById('itemsBody').addEventListener('click', (e) => {
     } else if (action === 'remove-block') {
         const id = parseInt(btn.dataset.blockId, 10);
         state.structure = state.structure.filter(n => !(n.type === 'block' && n.id === id));
-        renderItems(); showToast('Блок удалён');
+        renderItems(); saveDraft(); showToast('Блок удалён');
     } else if (action === 'rename-block') {
         const id = parseInt(btn.dataset.blockId, 10);
         const block = state.structure.find(n => n.type === 'block' && n.id === id);
@@ -801,14 +822,14 @@ document.getElementById('itemsBody').addEventListener('click', (e) => {
         } else {
             state.structure.splice(parseInt(btn.dataset.node, 10), 1);
         }
-        renderItems(); showToast('Позиция удалена');
+        renderItems(); saveDraft(); showToast('Позиция удалена');
     }
 });
 
 /* ---------- Номенклатура ---------- */
 function addFromCatalog(name, unit, price) {
     state.structure.push({ type: 'item', data: { name, desc: '', sku: '', unit, qty: 1, price, cost: 0 } });
-    renderItems(); showToast(`«${name}» добавлено в смету`);
+    renderItems(); saveDraft(); showToast(`«${name}» добавлено в смету`);
 }
 
 /* ---------- Клиент ---------- */
@@ -819,6 +840,7 @@ document.getElementById('clientSave').addEventListener('click', () => {
     if (org) label = org + (label ? ` (${label})` : '');
     document.getElementById('clientName').textContent = label || '— не выбран —';
     hideModal(document.getElementById('clientModal'));
+    saveDraft();
     showToast('Контрагент сохранён');
 });
 
@@ -827,6 +849,7 @@ document.getElementById('addTaxBtn').addEventListener('click', () => {
     state.taxRate = parseFloat(document.getElementById('taxRate').value) || 0;
     state.taxName = document.getElementById('taxName').value.trim() || 'Налог';
     updateTotals();
+    saveDraft();
     showToast(`Налог «${state.taxName}» ${state.taxRate}% применён`);
 });
 
@@ -852,7 +875,7 @@ document.getElementById('addTaxBtn').addEventListener('click', () => {
     del.addEventListener('click', () => { img.src = ''; preview.classList.add('d-none'); dz.classList.remove('d-none'); });
 })();
 
-/* ---------- Кнопки ---------- */
+/* ---------- Кнопки добавления ---------- */
 document.getElementById('btnAddItem').addEventListener('click', () => openItemModal({ mode: 'create', blockId: null }));
 document.getElementById('btnAddBlock').addEventListener('click', () => {
     state.editing = { mode: 'createBlock', blockId: null, itemIndex: null };
@@ -868,7 +891,15 @@ document.getElementById('itemName').addEventListener('keydown', e => { if (e.key
 document.getElementById('blockName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveBlock(); } });
 
 /* ============================================================
-   СОХРАНЕНИЕ В localStorage
+   АВТОСОХРАНЕНИЕ ЧЕРНОВИКА
+   ============================================================ */
+['estimateNumber','estimateDate','estimateTitle','paymentTerms','deadlineTerms'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', saveDraft);
+});
+
+/* ============================================================
+   СБОР/ВОССТАНОВЛЕНИЕ СОСТОЯНИЯ
    ============================================================ */
 function collectStateForStorage() {
     return {
@@ -904,6 +935,7 @@ function applyStateFromStorage(payload) {
     renderItems();
 }
 
+/* ---------- СОХРАНЕНИЕ (всегда новая запись) ---------- */
 function saveCurrentEstimate() {
     const title = document.getElementById('estimateTitle').value.trim() || 'Без названия';
     const number = document.getElementById('estimateNumber').value.trim() || '—';
@@ -912,31 +944,49 @@ function saveCurrentEstimate() {
     const now = new Date().toISOString();
 
     const list = loadAllSaved();
-    let id = state.currentId;
+    const id = 'est_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
 
-    if (id && list.find(x => x.id === id)) {
-        const idx = list.findIndex(x => x.id === id);
-        list[idx] = {
-            ...list[idx],
-            title, number,
-            updatedAt: now,
-            payload
-        };
-    } else {
-        id = 'est_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-        list.unshift({
-            id, title, number,
-            createdAt: now,
-            updatedAt: now,
-            payload
-        });
-    }
+    list.unshift({
+        id, title, number,
+        createdAt: now,
+        updatedAt: now,
+        payload
+    });
 
     saveAllSaved(list);
-    localStorage.setItem(LS_CURRENT, id);
-    state.currentId = id;
-
     showToast('Смета сохранена: «' + title + '»');
+}
+
+/* ---------- ОЧИСТКА ВСЕХ ПОЛЕЙ ---------- */
+function clearAllFields() {
+    if (!confirm('Очистить все поля текущей сметы? Сохранённые сметы останутся в списке.')) return;
+
+    document.getElementById('estimateNumber').value = '';
+    document.getElementById('estimateDate').value = '';
+    document.getElementById('estimateTitle').value = '';
+    document.getElementById('clientName').textContent = '— не выбран —';
+    document.getElementById('paymentTerms').value = '';
+    document.getElementById('deadlineTerms').value = '';
+
+    state.structure = [];
+    state.taxRate = 6;
+    state.taxName = 'УСН (6%)';
+    state.blockSeq = 0;
+
+    document.getElementById('taxRate').value = 6;
+    document.getElementById('taxName').value = 'УСН (6%)';
+
+    // Очистка полей клиента в модалке (чтобы при следующем открытии не было старых данных)
+    ['cLastName','cFirstName','cMiddleName','cPhone','cEmail',
+     'orgName','orgAddress','orgPhone','orgEmail','orgInn','orgKpp','orgOgrn',
+     'bankAccount','bankName','bankCorr','bankBik'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+
+    renderItems();
+    clearDraft();
+    showToast('Все поля очищены');
 }
 
 /* ---------- Таблица сохранённых смет ---------- */
@@ -977,8 +1027,7 @@ document.getElementById('savedBody').addEventListener('click', (e) => {
         const item = getSavedById(id);
         if (!item) { showToast('Смета не найдена'); return; }
         applyStateFromStorage(item.payload);
-        state.currentId = id;
-        localStorage.setItem(LS_CURRENT, id);
+        saveDraft();
         hideModal(document.getElementById('savedModal'));
         showToast('Загружена смета: «' + item.title + '»');
         return;
@@ -990,16 +1039,12 @@ document.getElementById('savedBody').addEventListener('click', (e) => {
         if (!confirm('Удалить сохранённую смету?')) return;
         const list = loadAllSaved().filter(x => x.id !== id);
         saveAllSaved(list);
-        if (state.currentId === id) {
-            state.currentId = null;
-            localStorage.removeItem(LS_CURRENT);
-        }
         renderSavedList();
         showToast('Смета удалена');
     }
 });
 
-/* ---------- Кнопки «Сохранить» / «Выгрузить PDF» / «Сохранённые» ---------- */
+/* ---------- Кнопки «Сохранить» / «Открыть сохранённые» / «Очистить» ---------- */
 document.getElementById('btnSave').addEventListener('click', () => {
     saveCurrentEstimate();
 });
@@ -1007,6 +1052,10 @@ document.getElementById('btnSave').addEventListener('click', () => {
 document.getElementById('btnOpenSaved').addEventListener('click', () => {
     renderSavedList();
     showModal(document.getElementById('savedModal'));
+});
+
+document.getElementById('btnClearAll').addEventListener('click', () => {
+    clearAllFields();
 });
 
 /* ============================================================
@@ -1070,13 +1119,11 @@ function bufToB64(buf) {
 }
 
 /* ============================================================
-   ЭКСПОРТ В PDF
+   ГЕНЕРАЦИЯ PDF (общая для предпросмотра и скачивания)
    ============================================================ */
-async function exportPDF() {
+async function buildPDFDoc() {
     const d = collectEstimateData();
     const { jsPDF } = window.jspdf;
-
-    showToast('Готовим PDF…');
 
     const fonts = await loadFontPair();
 
@@ -1209,46 +1256,71 @@ async function exportPDF() {
 
     doc.text(d.dateStr, pageW - marginX, bottomY + 10, { align: 'right' });
 
-    const fileName = `Смета_${d.number}_${d.dateStr.replace(/\./g, '-')}.pdf`;
-    const blobUrl = doc.output('bloburl');
-    const w = window.open(blobUrl, '_blank');
-    if (!w) {
-        const a = document.createElement('a');
-        a.href = blobUrl;
-        a.download = fileName;
-        a.target = '_blank';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-    }
-    showToast('PDF готов. На iPhone: «Поделиться» → «Сохранить в Файлы»');
+    return { doc, fileName: `Смета_${d.number}_${d.dateStr.replace(/\./g, '-')}.pdf` };
 }
 
-/* ---------- Кнопка «Выгрузить PDF» ---------- */
-document.getElementById('btnExportPdf').addEventListener('click', async () => {
-    const btn = document.getElementById('btnExportPdf');
-    btn.disabled = true;
+/* ---------- Предпросмотр PDF ---------- */
+async function openPreview() {
+    showToast('Готовим предпросмотр…');
     try {
-        await exportPDF();
+        const { doc } = await buildPDFDoc();
+        const blobUrl = doc.output('bloburl');
+        const iframe = document.getElementById('previewFrame');
+        iframe.src = blobUrl;
+        showModal(document.getElementById('previewModal'));
+        // запоминаем blobUrl для кнопки «Скачать»
+        document.getElementById('previewDownload').onclick = () => {
+            const a = document.createElement('a');
+            a.href = blobUrl;
+            a.download = 'Смета.pdf';
+            a.target = '_blank';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        };
+    } catch (err) {
+        console.error(err);
+        showToast('Ошибка предпросмотра: ' + err.message);
+    }
+}
+
+/* ---------- Скачивание PDF ---------- */
+async function downloadPDF() {
+    showToast('Готовим PDF…');
+    try {
+        const { doc, fileName } = await buildPDFDoc();
+        const blobUrl = doc.output('bloburl');
+        const w = window.open(blobUrl, '_blank');
+        if (!w) {
+            const a = document.createElement('a');
+            a.href = blobUrl;
+            a.download = fileName;
+            a.target = '_blank';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        }
+        showToast('PDF готов. На iPhone: «Поделиться» → «Сохранить в Файлы»');
     } catch (err) {
         console.error(err);
         showToast('Ошибка: ' + err.message);
-    } finally {
-        btn.disabled = false;
     }
+}
+
+/* ---------- Кнопки «Предпросмотр» и «Выгрузить PDF» ---------- */
+document.getElementById('btnPreview').addEventListener('click', openPreview);
+document.getElementById('btnExportPdf').addEventListener('click', async () => {
+    const btn = document.getElementById('btnExportPdf');
+    btn.disabled = true;
+    try { await downloadPDF(); }
+    finally { btn.disabled = false; }
 });
 
-/* ---------- Старт ---------- */
-renderItems();
-
-// Если была открыта смета в прошлой сессии — подгрузить её
-(function restoreLastOpened() {
-    const lastId = localStorage.getItem(LS_CURRENT);
-    if (!lastId) return;
-    const item = getSavedById(lastId);
-    if (!item) { localStorage.removeItem(LS_CURRENT); return; }
-    applyStateFromStorage(item.payload);
-    state.currentId = lastId;
+/* ---------- Восстановление черновика при загрузке страницы ---------- */
+(function restoreDraft() {
+    const draft = loadDraft();
+    if (draft) applyStateFromStorage(draft);
+    renderItems();
 })();
 </script>
 </body>
