@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="ru" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
@@ -590,9 +589,8 @@
 const SUPABASE_URL = 'https://flyiflyjtjbgxcmyunfo.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_G9APCCvpCGD7gUD-5lwuPQ_9vBzNdJA';
 
-/* Логотип: укажите прямую ссылку на ваш файл (например, GitHub raw / ваш сервер).
-   По умолчанию — простая SVG-заглушка с надписью CONWOOD. */
-const LOGO_URL = 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/Screenshot_2.jpg'; // ЗАМЕНИТЕ на ссылку на ваш логотип
+/* Ссылка на логотип (загрузите в Supabase Storage → получите public URL) */
+const LOGO_URL = 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/Screenshot_2.jpg';
 
 const LS_KEY = 'estimates_v1';
 const LS_DRAFT = 'estimates_draft_v1';
@@ -613,7 +611,8 @@ const state = {
     currency: '₽',
     blockSeq: 0,
     editing: { mode: 'create', blockId: null, itemIndex: null },
-    client: null
+    client: null,
+    currentEstimateId: null
 };
 
 /* ===================== ОБЛАКО ===================== */
@@ -654,6 +653,18 @@ async function cloudInsert(item) {
     return await sbFetch('estimates', {
         method: 'POST',
         body: JSON.stringify({ title: item.title, number: item.number, payload: item.payload })
+    });
+}
+async function cloudUpdate(id, item) {
+    if (!SUPABASE_READY) throw new Error('Supabase не настроен');
+    return await sbFetch('estimates?id=eq.' + encodeURIComponent(id), {
+        method: 'PATCH',
+        body: JSON.stringify({
+            title: item.title,
+            number: item.number,
+            payload: item.payload,
+            updated_at: new Date().toISOString()
+        })
     });
 }
 async function cloudDelete(id) {
@@ -809,7 +820,6 @@ function deleteCatalogItem(idx) {
     showToast('Позиция удалена из номенклатуры');
 }
 
-/* Сохранение позиции сметы в номенклатуру */
 function saveItemToCatalog(item) {
     if (!item || !item.name) { showToast('Нет данных для сохранения'); return; }
     const list = loadCatalog();
@@ -1153,7 +1163,6 @@ function saveBlock() {
     saveDraft();
 }
 
-/* Обработчик строк таблицы сметы */
 document.getElementById('itemsBody').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
@@ -1215,7 +1224,6 @@ document.getElementById('blockCreate').addEventListener('click', saveBlock);
 document.getElementById('itemName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveItem(); } });
 document.getElementById('blockName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveBlock(); } });
 
-/* Кнопка «Из номенклатуры» внутри модалки позиции */
 document.getElementById('itemFromCatalog').addEventListener('click', () => {
     hideModal(itemModalEl);
     const blockId = state.editing.blockId;
@@ -1274,7 +1282,8 @@ function collectStateForStorage() {
         taxName:        state.taxName,
         taxEnabled:     state.taxEnabled,
         blockSeq:       state.blockSeq,
-        client:         state.client ? { ...state.client } : null
+        client:         state.client ? { ...state.client } : null,
+        currentEstimateId: state.currentEstimateId
     };
 }
 
@@ -1291,6 +1300,7 @@ function applyStateFromStorage(payload) {
     state.taxEnabled = payload.taxEnabled !== false;
     state.blockSeq = payload.blockSeq || 0;
     state.client = payload.client || null;
+    state.currentEstimateId = payload.currentEstimateId || null;
 
     document.getElementById('taxRate').value = state.taxRate;
     document.getElementById('taxName').value = state.taxName;
@@ -1307,28 +1317,58 @@ async function saveCurrentEstimate() {
     const number = document.getElementById('estimateNumber').value.trim() || '—';
     const payload = collectStateForStorage();
 
+    const isUpdate = !!state.currentEstimateId;
+    const isLocalId = isUpdate && state.currentEstimateId.startsWith('local_');
+
     const localItem = {
-        id: 'local_' + Date.now(),
-        title, number,
+        id: isUpdate ? state.currentEstimateId : ('local_' + Date.now()),
+        title,
+        number,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         payload
     };
 
     const list = loadAllSaved();
-    list.unshift(localItem);
+    if (isUpdate) {
+        const idx = list.findIndex(x => x.id === localItem.id);
+        if (idx !== -1) {
+            localItem.createdAt = list[idx].createdAt || localItem.createdAt;
+            list[idx] = { ...list[idx], ...localItem };
+        } else {
+            list.unshift(localItem);
+        }
+    } else {
+        list.unshift(localItem);
+        state.currentEstimateId = localItem.id;
+    }
     saveAllSaved(list);
 
     if (SUPABASE_READY) {
         try {
-            await cloudInsert(localItem);
-            showToast('Смета сохранена в облако');
+            if (isUpdate && !isLocalId) {
+                await cloudUpdate(state.currentEstimateId, localItem);
+                showToast('Смета обновлена в облаке');
+            } else {
+                const saved = await cloudInsert(localItem);
+                if (saved && saved[0] && saved[0].id) {
+                    state.currentEstimateId = saved[0].id;
+                    const lst = loadAllSaved();
+                    const i = lst.findIndex(x => x.id === localItem.id);
+                    if (i !== -1) {
+                        lst[i].id = saved[0].id;
+                        lst[i].payload = { ...lst[i].payload, currentEstimateId: saved[0].id };
+                        saveAllSaved(lst);
+                    }
+                }
+                showToast('Смета сохранена в облако');
+            }
         } catch (e) {
             console.error(e);
             showToast('Сохранено локально (нет связи с облаком)');
         }
     } else {
-        showToast('Смета сохранена локально (облако не настроено)');
+        showToast(isUpdate ? 'Смета обновлена локально' : 'Смета сохранена локально');
     }
 }
 
@@ -1349,6 +1389,7 @@ function clearAllFields() {
     state.taxEnabled = true;
     state.blockSeq = 0;
     state.client = null;
+    state.currentEstimateId = null;
 
     document.getElementById('taxRate').value = 6;
     document.getElementById('taxName').value = 'УСН (6%)';
@@ -1422,6 +1463,8 @@ document.getElementById('savedBody').addEventListener('click', async (e) => {
         const item = await cloudGetById(id);
         if (!item) { showToast('Смета не найдена'); return; }
         applyStateFromStorage(item.payload);
+        state.currentEstimateId = item.id;
+        if (item.payload) item.payload.currentEstimateId = item.id;
         saveDraft();
         hideModal(document.getElementById('savedModal'));
         showToast('Загружена смета: «' + item.title + '»');
@@ -1436,6 +1479,7 @@ document.getElementById('savedBody').addEventListener('click', async (e) => {
         if (SUPABASE_READY && !id.startsWith('local_')) {
             try { await cloudDelete(id); } catch (e) { console.warn(e); }
         }
+        if (state.currentEstimateId === id) state.currentEstimateId = null;
         renderSavedList();
         showToast('Смета удалена');
     }
@@ -1494,7 +1538,6 @@ function bufToB64(buf) {
     return btoa(binary);
 }
 
-/* Простая загрузка картинки с сервера */
 async function loadLogoAsDataURL(url) {
     if (logoCache) return logoCache;
     try {
@@ -1533,17 +1576,17 @@ async function buildPDFDoc() {
     const fontName = 'DejaVuSans';
     let y = 15;
 
-    /* ---- Шапка: логотип только на 1-м листе (увеличен в 1,5 раза) ---- */
+    /* ---- Шапка: логотип 1,5× ---- */
     if (logoData) {
         try {
             const imgProps = doc.getImageProperties(logoData);
-            const maxW = 60;   // было 40
-            const maxH = 30;   // было 20
+            const maxW = 60;
+            const maxH = 30;
             let w = maxW;
             let h = (imgProps.height * w) / imgProps.width;
             if (h > maxH) { h = maxH; w = (imgProps.width * h) / imgProps.height; }
             doc.addImage(logoData, 'PNG', marginX, y - 4, w, h);
-            y += h + 10; // гарантированно уходим под логотип
+            y += h + 10;
         } catch (e) {
             doc.setFont(fontName, 'bold');
             doc.setFontSize(16);
@@ -1565,9 +1608,6 @@ async function buildPDFDoc() {
     doc.setFontSize(10);
     doc.text(`от ${d.dateStr}`, marginX, y);
     y += 8;
-
-    /* ---- Клиент ---- */
-    // ... остальной код без изменений
 
     /* ---- Клиент ---- */
     if (d.client) {
@@ -1745,7 +1785,7 @@ async function buildPDFDoc() {
         y += 5;
     }
 
-    /* ---- Подпись руководителя на последнем листе ---- */
+    /* ---- Подпись на последнем листе ---- */
     const signBlockHeight = 25;
     if (y > pageH - signBlockHeight) { doc.addPage(); y = 20; }
     const bottomY = pageH - 25;
