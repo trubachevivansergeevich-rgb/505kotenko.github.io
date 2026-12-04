@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="ru" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
@@ -2064,16 +2063,31 @@ async function downloadPDF() {
     showToast('Готовим PDF…');
     try {
         const { doc, fileName } = await buildPDFDoc();
-        const blobUrl = doc.output('bloburl');
-        const w = window.open(blobUrl, '_blank');
-        if (!w) {
-            const a = document.createElement('a');
-            a.href = blobUrl;
-            a.download = fileName;
-            a.target = '_blank';
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
+        
+        // ПРОВЕРКА: если мы в мобильном приложении (есть мост)
+        if (window.FlutterPDFBridge) {
+            // Получаем PDF в виде Base64 строки (без префикса data:application/pdf;base64,)
+            const dataUri = doc.output('datauristring');
+            const base64String = dataUri.split(',')[1];
+            
+            // Отправляем в Flutter
+            window.FlutterPDFBridge.postMessage(JSON.stringify({
+                base64: base64String,
+                filename: fileName
+            }));
+        } else {
+            // Обычное поведение для браузера (компьютер)
+            const blobUrl = doc.output('bloburl');
+            const w = window.open(blobUrl, '_blank');
+            if (!w) {
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = fileName;
+                a.target = '_blank';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            }
         }
         showToast('PDF готов');
     } catch (err) {
