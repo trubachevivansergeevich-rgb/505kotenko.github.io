@@ -2040,18 +2040,29 @@ async function buildPDFDoc() {
 async function openPreview() {
     showToast('Готовим предпросмотр…');
     try {
-        const { doc } = await buildPDFDoc();
+        const { doc, fileName } = await buildPDFDoc();
         const blobUrl = doc.output('bloburl');
         document.getElementById('previewFrame').src = blobUrl;
         showModal(document.getElementById('previewModal'));
+        
+        // Новая логика для кнопки "Скачать PDF" внутри предпросмотра
         document.getElementById('previewDownload').onclick = () => {
-            const a = document.createElement('a');
-            a.href = blobUrl;
-            a.download = 'Смета.pdf';
-            a.target = '_blank';
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
+            if (window.FlutterPDFBridge) {
+                const dataUri = doc.output('datauristring');
+                const base64String = dataUri.split(',')[1];
+                window.FlutterPDFBridge.postMessage(JSON.stringify({
+                    base64: base64String,
+                    filename: fileName
+                }));
+            } else {
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = fileName;
+                a.target = '_blank';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            }
         };
     } catch (err) {
         console.error(err);
