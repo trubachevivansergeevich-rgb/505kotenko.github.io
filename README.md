@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="ru" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
@@ -26,8 +27,19 @@
             flex-wrap: wrap;
         }
         .app-topbar .topbar-actions {
-            display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap;
+            display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; align-items: center;
         }
+
+        .user-chip {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: #f0f4fa; border: 1px solid #dbe6f7;
+            border-radius: 20px; padding: 3px 10px; font-size: 13px; color: #2A7BE4;
+            max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .sub-badge { font-size: 12px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+        .sub-badge.trial { background: #fff3cd; color: #856404; }
+        .sub-badge.active { background: #d1e7dd; color: #0f5132; }
+        .sub-badge.expired { background: #f8d7da; color: #842029; }
 
         .estimate-wrap { padding: 20px; max-width: 1100px; margin: 0 auto; }
         .card-soft {
@@ -162,6 +174,15 @@
 
         .switch-lg { transform: scale(1.2); margin-right: 10px; }
 
+        .setting-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 0; border-bottom: 1px solid #eef0f4;
+        }
+        .setting-row:last-child { border-bottom: none; }
+        .setting-row .form-label { margin: 0; font-weight: 500; }
+        .setting-row .form-check { margin: 0; }
+        .form-switch .form-check-input { width: 3em; height: 1.5em; cursor: pointer; }
+
         @media (max-width: 767.98px) {
             .app-topbar { padding: 8px 12px; }
             .app-topbar .topbar-actions { width: 100%; margin-left: 0; }
@@ -179,6 +200,7 @@
             .saved-table th, .saved-table td { padding: 8px 6px; font-size: 13px; }
             #previewFrame { height: calc(100vh - 160px); }
             .client-card-table th, .client-card-table td { padding: 6px 8px; font-size: 12px; }
+            .user-chip { max-width: 120px; font-size: 12px; }
         }
     </style>
 </head>
@@ -187,6 +209,17 @@
 <header class="app-topbar">
     <span class="fw-bold" style="color:#1a1d29;">Редактор сметы</span>
     <div class="topbar-actions">
+        <span class="sub-badge d-none" id="subBadge"></span>
+        <span class="user-chip d-none" id="userChip">
+            <i class="fas fa-user-circle"></i>
+            <span id="userEmail">—</span>
+        </span>
+        <button type="button" class="btn btn-sm btn-outline-primary d-none" id="btnProfile" data-bs-toggle="modal" data-bs-target="#profileModal">
+            <i class="fas fa-user-cog me-1"></i>Профиль
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="btnLogout">
+            <i class="fas fa-sign-out-alt me-1"></i>Выйти
+        </button>
         <button type="button" class="btn btn-sm btn-outline-secondary" id="btnOpenSaved">
             <i class="fas fa-folder-open me-1"></i>Сохранённые сметы
         </button>
@@ -472,6 +505,7 @@
     </div>
 </div>
 
+<!-- Настройки (налоги + PDF) -->
 <div class="modal fade" id="settingsModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
@@ -480,17 +514,45 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
+                <!-- Блок: Налоги -->
                 <div class="form-divider"><span>Налоги</span></div>
-                <div class="d-flex align-items-center mb-3">
-                    <div class="form-check form-switch m-0">
-                        <input class="form-check-input switch-lg" type="checkbox" id="taxToggle" checked>
+                <div class="setting-row">
+                    <label class="form-label" for="taxToggleSwitch">Учитывать налог</label>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="taxToggleSwitch" checked>
                     </div>
-                    <label class="form-check-label fw-semibold" for="taxToggle">Учитывать налог</label>
                 </div>
-                <div class="row g-2 align-items-end" id="taxFields">
+                <div class="row g-2 align-items-end mt-2" id="taxFields">
                     <div class="col-7"><label class="form-label small">Название налога</label><input class="form-control" id="taxName" placeholder="УСН (6%)" value="УСН (6%)"></div>
                     <div class="col-3"><label class="form-label small">Ставка, %</label><input class="form-control" id="taxRate" type="number" value="6"></div>
                     <div class="col-2"><button type="button" class="btn btn-outline-success w-100" id="addTaxBtn"><i class="fas fa-check"></i></button></div>
+                </div>
+
+                <!-- Блок: Формирование PDF -->
+                <div class="form-divider mt-4"><span>Формирование PDF</span></div>
+                <div class="setting-row">
+                    <label class="form-label" for="pdfShowDirector">Выводить ФИО руководителя</label>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="pdfShowDirector" checked>
+                    </div>
+                </div>
+                <div class="setting-row">
+                    <label class="form-label" for="pdfShowEmail">Выводить почту компании</label>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="pdfShowEmail" checked>
+                    </div>
+                </div>
+                <div class="setting-row">
+                    <label class="form-label" for="pdfShowPhone">Выводить телефон компании</label>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="pdfShowPhone" checked>
+                    </div>
+                </div>
+                <div class="setting-row">
+                    <label class="form-label" for="pdfShowBlocks">Выводить сумму по блокам</label>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="pdfShowBlocks" checked>
+                    </div>
                 </div>
             </div>
             <div class="modal-footer">
@@ -579,8 +641,85 @@
     </div>
 </div>
 
+<div class="modal fade" id="authModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="authTitle">Вход</h5>
+            </div>
+            <div class="modal-body">
+                <div id="authError" class="alert alert-danger d-none py-2"></div>
+                <div id="authInfo" class="alert alert-info d-none py-2"></div>
+                <div class="mb-3">
+                    <label class="form-label small">E-mail</label>
+                    <input type="email" class="form-control" id="authEmail" autocomplete="email" placeholder="you@example.com">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small">Пароль</label>
+                    <input type="password" class="form-control" id="authPassword" autocomplete="current-password" placeholder="Минимум 8 символов">
+                </div>
+                <div class="d-flex justify-content-between align-items-center small">
+                    <button type="button" class="btn btn-link p-0" id="authSwitchMode">Регистрация</button>
+                    <button type="button" class="btn btn-link p-0 text-secondary" id="authForgot">Забыли пароль?</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-brand w-100" id="authSubmit">Войти</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно профиля -->
+<div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Настройки профиля</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="profileError" class="alert alert-danger d-none py-2"></div>
+                <div id="profileSuccess" class="alert alert-success d-none py-2"></div>
+
+                <div class="form-divider"><span>Руководитель</span></div>
+                <div class="mb-3">
+                    <label class="form-label small">ФИО руководителя (как в PDF)</label>
+                    <input class="form-control" id="profDirector" placeholder="Иванов Иван Иванович">
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label small">Телефон</label>
+                        <input class="form-control" id="profPhone" type="tel" placeholder="+7 (999) 999-99-99" maxlength="18" inputmode="tel">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small">E-mail</label>
+                        <input class="form-control" id="profEmail" type="email" placeholder="info@company.ru" autocomplete="email">
+                    </div>
+                </div>
+
+                <div class="form-divider"><span>Логотип</span></div>
+                <div class="mb-3">
+                    <label class="form-label small">Загрузить логотип (PNG/JPG, до 2 МБ)</label>
+                    <input type="file" class="form-control" id="profLogoFile" accept="image/png, image/jpeg">
+                    <div class="form-text">Логотип будет отображаться в шапке PDF-сметы.</div>
+                </div>
+                <div class="mb-3 d-none" id="profLogoPreviewWrap">
+                    <label class="form-label small">Текущий логотип:</label><br>
+                    <img id="profLogoPreview" src="" alt="Логотип" style="max-height:80px; border:1px solid #e3e6ed; border-radius:8px; padding:4px;">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link text-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-brand" id="profSaveBtn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="app-toast" id="appToast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
@@ -590,14 +729,33 @@
    ⚙️ НАСТРОЙКИ
    ============================================================ */
 const SUPABASE_URL = 'https://flyiflyjtjbgxcmyunfo.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_G9APCCvpCGD7gUD-5lwuPQ_9vBzNdJA';
-
-/* Ссылка на логотип (Supabase Storage) */
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_G9APCCvpCGD7gUD-5lwuPQ_9vBzNdJA';
 const LOGO_URL = 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/Screenshot_2.jpg';
 
 const LS_KEY = 'estimates_v1';
 const LS_DRAFT = 'estimates_draft_v1';
 const LS_CATALOG = 'estimates_catalog_v1';
+const LS_SETTINGS = 'estimates_settings_v1';
+
+function loadGlobalSettings() {
+    try {
+        const raw = localStorage.getItem(LS_SETTINGS);
+        return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+}
+function saveGlobalSettings() {
+    try {
+        localStorage.setItem(LS_SETTINGS, JSON.stringify({
+            taxEnabled: state.taxEnabled,
+            taxRate: state.taxRate,
+            taxName: state.taxName,
+            pdfShowDirector: state.pdfShowDirector,
+            pdfShowEmail: state.pdfShowEmail,
+            pdfShowPhone: state.pdfShowPhone,
+            pdfShowBlocks: state.pdfShowBlocks
+        }));
+    } catch (e) {}
+}
 
 const CATALOG_SEED = [
     { name: 'Панорамное окно трапеция', sku: 'WIN-01', unit: 'шт', price: 73000 },
@@ -615,18 +773,35 @@ const state = {
     blockSeq: 0,
     editing: { mode: 'create', blockId: null, itemIndex: null },
     client: null,
-    currentEstimateId: null
+    currentEstimateId: null,
+    pdfShowDirector: true,
+    pdfShowEmail: true,
+    pdfShowPhone: true,
+    pdfShowBlocks: true
 };
 
-/* ===================== ОБЛАКО ===================== */
-const SUPABASE_READY = SUPABASE_URL.indexOf('ВАШ-ПРОЕКТ') === -1;
+const SUPABASE_READY = true;
+
+/* ===================== SUPABASE CLIENT + AUTH ===================== */
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+});
+
+let currentUser = null;
+let currentSubscription = null;
+let userProfile = null;
+
+async function getAuthToken() {
+    const { data: { session } } = await sb.auth.getSession();
+    return session ? session.access_token : SUPABASE_PUBLISHABLE_KEY;
+}
 
 async function sbFetch(path, opts = {}) {
-    if (!SUPABASE_READY) throw new Error('Supabase не настроен');
+    const token = await getAuthToken();
     const url = SUPABASE_URL + '/rest/v1/' + path;
     const headers = {
-        'apikey': SUPABASE_ANON_KEY,
-        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+        'apikey': SUPABASE_PUBLISHABLE_KEY,
+        'Authorization': 'Bearer ' + token,
         'Content-Type': 'application/json',
         'Prefer': 'return=representation',
         ...(opts.headers || {})
@@ -634,6 +809,9 @@ async function sbFetch(path, opts = {}) {
     const r = await fetch(url, { ...opts, headers });
     if (!r.ok) {
         const txt = await r.text();
+        if (r.status === 401 || txt.includes('row-level security')) {
+            throw new Error('Нет доступа. Войдите в аккаунт.');
+        }
         throw new Error('Supabase ' + r.status + ': ' + txt);
     }
     const text = await r.text();
@@ -645,33 +823,33 @@ async function cloudListAll() {
     catch (e) { console.warn(e); return loadAllSaved(); }
 }
 async function cloudGetById(id) {
-    if (!SUPABASE_READY) return getSavedById(id);
     try {
         const rows = await sbFetch('estimates?id=eq.' + encodeURIComponent(id) + '&select=*');
         return rows && rows[0] ? rows[0] : null;
     } catch (e) { return getSavedById(id); }
 }
 async function cloudInsert(item) {
-    if (!SUPABASE_READY) throw new Error('Supabase не настроен');
+    if (!currentUser) throw new Error('Не авторизован');
     return await sbFetch('estimates', {
         method: 'POST',
-        body: JSON.stringify({ title: item.title, number: item.number, payload: item.payload })
+        body: JSON.stringify({
+            title: item.title, number: item.number,
+            payload: item.payload, user_id: currentUser.id
+        })
     });
 }
 async function cloudUpdate(id, item) {
-    if (!SUPABASE_READY) throw new Error('Supabase не настроен');
+    if (!currentUser) throw new Error('Не авторизован');
     return await sbFetch('estimates?id=eq.' + encodeURIComponent(id), {
         method: 'PATCH',
         body: JSON.stringify({
-            title: item.title,
-            number: item.number,
-            payload: item.payload,
+            title: item.title, number: item.number, payload: item.payload,
             updated_at: new Date().toISOString()
         })
     });
 }
 async function cloudDelete(id) {
-    if (!SUPABASE_READY) throw new Error('Supabase не настроен');
+    if (!currentUser) throw new Error('Не авторизован');
     return await sbFetch('estimates?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
 }
 
@@ -685,6 +863,7 @@ function getSavedById(id) { return loadAllSaved().find(x => x.id === id) || null
 
 function saveDraft() {
     try { localStorage.setItem(LS_DRAFT, JSON.stringify(collectStateForStorage())); } catch (e) {}
+    saveGlobalSettings();
 }
 function loadDraft() {
     try { const raw = localStorage.getItem(LS_DRAFT); return raw ? JSON.parse(raw) : null; }
@@ -1052,8 +1231,8 @@ document.querySelector('[data-bs-target="#clientModal"]').addEventListener('clic
     openClientModal();
 });
 
-/* ===================== НАЛОГ ===================== */
-document.getElementById('taxToggle').addEventListener('change', (e) => {
+/* ===================== НАСТРОЙКИ (налоги + PDF) ===================== */
+document.getElementById('taxToggleSwitch').addEventListener('change', (e) => {
     state.taxEnabled = e.target.checked;
     updateTotals();
     saveDraft();
@@ -1066,6 +1245,37 @@ document.getElementById('addTaxBtn').addEventListener('click', () => {
     updateTotals();
     saveDraft();
     showToast(`Налог «${state.taxName}» ${state.taxRate}% применён`);
+});
+
+document.getElementById('pdfShowDirector').addEventListener('change', (e) => {
+    state.pdfShowDirector = e.target.checked;
+    saveDraft();
+    showToast(e.target.checked ? 'ФИО руководителя будет в PDF' : 'ФИО руководителя скрыто в PDF');
+});
+document.getElementById('pdfShowEmail').addEventListener('change', (e) => {
+    state.pdfShowEmail = e.target.checked;
+    saveDraft();
+    showToast(e.target.checked ? 'Почта компании будет в PDF' : 'Почта компании скрыта в PDF');
+});
+document.getElementById('pdfShowPhone').addEventListener('change', (e) => {
+    state.pdfShowPhone = e.target.checked;
+    saveDraft();
+    showToast(e.target.checked ? 'Телефон компании будет в PDF' : 'Телефон компании скрыт в PDF');
+});
+document.getElementById('pdfShowBlocks').addEventListener('change', (e) => {
+    state.pdfShowBlocks = e.target.checked;
+    saveDraft();
+    showToast(e.target.checked ? 'Сумма по блокам будет в PDF' : 'Сумма по блокам скрыта в PDF');
+});
+
+document.getElementById('settingsModal').addEventListener('show.bs.modal', () => {
+    document.getElementById('taxToggleSwitch').checked = state.taxEnabled;
+    document.getElementById('taxRate').value = state.taxRate;
+    document.getElementById('taxName').value = state.taxName;
+    document.getElementById('pdfShowDirector').checked = state.pdfShowDirector !== false;
+    document.getElementById('pdfShowEmail').checked = state.pdfShowEmail !== false;
+    document.getElementById('pdfShowPhone').checked = state.pdfShowPhone !== false;
+    document.getElementById('pdfShowBlocks').checked = state.pdfShowBlocks !== false;
 });
 
 /* ===================== ПОЗИЦИИ / БЛОКИ ===================== */
@@ -1281,12 +1491,9 @@ function collectStateForStorage() {
         paymentTerms:   document.getElementById('paymentTerms').value,
         deadlineTerms:  document.getElementById('deadlineTerms').value,
         structure:      JSON.parse(JSON.stringify(state.structure)),
-        taxRate:        state.taxRate,
-        taxName:        state.taxName,
-        taxEnabled:     state.taxEnabled,
         blockSeq:       state.blockSeq,
         client:         state.client ? { ...state.client } : null,
-        currentEstimateId: state.currentEstimateId
+        currentEstimateId: state.currentEstimateId,
     };
 }
 
@@ -1298,16 +1505,9 @@ function applyStateFromStorage(payload) {
     document.getElementById('deadlineTerms').value  = payload.deadlineTerms || '';
 
     state.structure = payload.structure || [];
-    state.taxRate = payload.taxRate ?? 6;
-    state.taxName = payload.taxName || 'УСН (6%)';
-    state.taxEnabled = payload.taxEnabled !== false;
     state.blockSeq = payload.blockSeq || 0;
     state.client = payload.client || null;
     state.currentEstimateId = payload.currentEstimateId || null;
-
-    document.getElementById('taxRate').value = state.taxRate;
-    document.getElementById('taxName').value = state.taxName;
-    document.getElementById('taxToggle').checked = state.taxEnabled;
 
     renderItems();
     renderClientCard();
@@ -1316,6 +1516,8 @@ function applyStateFromStorage(payload) {
 
 /* ===================== СОХРАНЕНИЕ В ОБЛАКО ===================== */
 async function saveCurrentEstimate() {
+    if (!currentUser) { showToast('Войдите в аккаунт'); showModal(authModalEl); return; }
+
     const title = document.getElementById('estimateTitle').value.trim() || 'Без названия';
     const number = document.getElementById('estimateNumber').value.trim() || '—';
     const payload = collectStateForStorage();
@@ -1347,44 +1549,40 @@ async function saveCurrentEstimate() {
     }
     saveAllSaved(list);
 
-    if (SUPABASE_READY) {
-        try {
-            if (isUpdate && !isLocalId) {
-                await cloudUpdate(state.currentEstimateId, localItem);
-                showToast('Смета обновлена в облаке');
-            } else {
-                const saved = await cloudInsert(localItem);
-                if (saved && saved[0] && saved[0].id) {
-                    state.currentEstimateId = saved[0].id;
-                    const lst = loadAllSaved();
-                    const i = lst.findIndex(x => x.id === localItem.id);
-                    if (i !== -1) {
-                        lst[i].id = saved[0].id;
-                        lst[i].payload = { ...lst[i].payload, currentEstimateId: saved[0].id };
-                        saveAllSaved(lst);
-                    }
+    try {
+        if (isUpdate && !isLocalId) {
+            await cloudUpdate(state.currentEstimateId, localItem);
+            showToast('Смета обновлена в облаке');
+        } else {
+            const saved = await cloudInsert(localItem);
+            if (saved && saved[0] && saved[0].id) {
+                state.currentEstimateId = saved[0].id;
+                const lst = loadAllSaved();
+                const i = lst.findIndex(x => x.id === localItem.id);
+                if (i !== -1) {
+                    lst[i].id = saved[0].id;
+                    lst[i].payload = { ...lst[i].payload, currentEstimateId: saved[0].id };
+                    saveAllSaved(lst);
                 }
-                showToast('Смета сохранена в облако');
             }
-        } catch (e) {
-            console.error(e);
-            showToast('Сохранено локально (нет связи с облаком)');
+            showToast('Смета сохранена в облако');
         }
-    } else {
-        showToast(isUpdate ? 'Смета обновлена локально' : 'Смета сохранена локально');
+    } catch (e) {
+        console.error(e);
+        showToast('Сохранено локально (нет связи с облаком)');
+    } finally {
+        saveGlobalSettings();
     }
 }
 
 async function saveAsNewEstimate() {
-    // Временно «забываем» id → saveCurrentEstimate создаст новую запись
+    if (!currentUser) { showToast('Войдите в аккаунт'); showModal(authModalEl); return; }
     state.currentEstimateId = null;
-
     try {
-        await saveCurrentEstimate();          // создаст новую смету в облаке и локально
+        await saveCurrentEstimate();
         showToast('Создана новая смета (копия текущей)');
     } catch (e) {
-        console.error(e);
-        showToast('Не удалось создать новую смету');
+        console.error(e); showToast('Не удалось создать новую смету');
     }
 }
 
@@ -1400,16 +1598,10 @@ function clearAllFields() {
     document.getElementById('deadlineTerms').value = '';
 
     state.structure = [];
-    state.taxRate = 6;
-    state.taxName = 'УСН (6%)';
-    state.taxEnabled = true;
     state.blockSeq = 0;
     state.client = null;
     state.currentEstimateId = null;
-
-    document.getElementById('taxRate').value = 6;
-    document.getElementById('taxName').value = 'УСН (6%)';
-    document.getElementById('taxToggle').checked = true;
+    // Налоги и PDF-настройки НЕ сбрасываем
 
     ['cLastName','cFirstName','cMiddleName','cPhone','cEmail',
      'orgName','orgAddress','orgPhone','orgEmail','orgInn','orgKpp','orgOgrn',
@@ -1504,6 +1696,7 @@ document.getElementById('savedBody').addEventListener('click', async (e) => {
 document.getElementById('btnSave').addEventListener('click', saveCurrentEstimate);
 document.getElementById('btnSaveAsNew').addEventListener('click', () => { saveAsNewEstimate(); });
 document.getElementById('btnOpenSaved').addEventListener('click', () => {
+    if (!currentUser) { showToast('Войдите в аккаунт'); showModal(authModalEl); return; }
     renderSavedList();
     showModal(document.getElementById('savedModal'));
 });
@@ -1524,7 +1717,11 @@ function collectEstimateData() {
 
     return { number, dateStr, title, payment, deadline, subtotal, tax, total,
              taxName: state.taxName, taxEnabled: state.taxEnabled, structure: state.structure,
-             client: state.client };
+             client: state.client,
+             pdfShowDirector: state.pdfShowDirector,
+             pdfShowEmail: state.pdfShowEmail,
+             pdfShowPhone: state.pdfShowPhone,
+             pdfShowBlocks: state.pdfShowBlocks };
 }
 
 let fontCache = null;
@@ -1556,7 +1753,8 @@ function bufToB64(buf) {
 }
 
 async function loadLogoAsDataURL(url) {
-    if (logoCache) return logoCache;
+    if (!url) return null;
+    if (logoCache && logoCache.url === url) return logoCache.dataUrl;
     try {
         const res = await fetch(url, { mode: 'cors' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -1567,7 +1765,7 @@ async function loadLogoAsDataURL(url) {
             reader.onerror = reject;
             reader.readAsDataURL(blob);
         });
-        logoCache = dataUrl;
+        logoCache = { url, dataUrl };
         return dataUrl;
     } catch (e) {
         console.warn('Логотип не загружен', e);
@@ -1579,7 +1777,14 @@ async function buildPDFDoc() {
     const d = collectEstimateData();
     const { jsPDF } = window.jspdf;
     const fonts = await loadFontPair();
-    const logoData = await loadLogoAsDataURL(LOGO_URL);
+
+    let logoData = null;
+    if (userProfile?.logo_url) {
+        logoData = await loadLogoAsDataURL(userProfile.logo_url);
+    }
+    if (!logoData) {
+        logoData = await loadLogoAsDataURL(LOGO_URL);
+    }
 
     const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
     doc.addFileToVFS('DejaVuSans.ttf', bufToB64(fonts.regular));
@@ -1593,7 +1798,6 @@ async function buildPDFDoc() {
     const fontName = 'DejaVuSans';
     let y = 15;
 
-    /* ---- Шапка: логотип 1,5× ---- */
     if (logoData) {
         try {
             const imgProps = doc.getImageProperties(logoData);
@@ -1626,7 +1830,6 @@ async function buildPDFDoc() {
     doc.text(`от ${d.dateStr}`, marginX, y);
     y += 8;
 
-    /* ---- Клиент ---- */
     if (d.client) {
         const c = d.client;
         const rows = [];
@@ -1662,7 +1865,6 @@ async function buildPDFDoc() {
         }
     }
 
-    /* ---- Позиции ---- */
     const body = [];
     let blockNum = 0;
     let topItemNum = 0;
@@ -1722,50 +1924,50 @@ async function buildPDFDoc() {
 
     y = doc.lastAutoTable.finalY + 10;
 
-    /* ---- Краткая таблица по блокам ---- */
-    const blockRows = [];
-    let bNum = 0;
-    d.structure.forEach(node => {
-        if (node.type === 'block') {
-            bNum++;
-            const blockSum = node.items.reduce((a, it) => a + it.qty * it.price, 0);
-            blockRows.push([String(bNum), node.name, fmtNum(blockSum) + ' ₽']);
-        }
-    });
-    const topItemsSum = d.structure
-        .filter(n => n.type === 'item')
-        .reduce((a, n) => a + n.data.qty * n.data.price, 0);
-
-    if (blockRows.length || topItemsSum > 0) {
-        if (y > pageH - 60) { doc.addPage(); y = 20; }
-        doc.setFont(fontName, 'bold');
-        doc.setFontSize(11);
-        doc.text('Краткая смета по блокам', marginX, y);
-        y += 4;
-
-        const summaryBody = [...blockRows];
-        if (topItemsSum > 0) {
-            summaryBody.push(['', 'Позиции вне блоков', fmtNum(topItemsSum) + ' ₽']);
-        }
-
-        doc.autoTable({
-            startY: y,
-            head: [['№', 'Блок', 'Сумма']],
-            body: summaryBody,
-            theme: 'grid',
-            styles: { font: fontName, fontSize: 9, cellPadding: 2 },
-            headStyles: { font: fontName, fontStyle: 'bold', fillColor: [240, 240, 240], textColor: 20 },
-            columnStyles: {
-                0: { cellWidth: 12, halign: 'center' },
-                1: { cellWidth: 'auto' },
-                2: { cellWidth: 40, halign: 'right' }
-            },
-            margin: { left: marginX, right: marginX }
+    if (d.pdfShowBlocks !== false) {
+        const blockRows = [];
+        let bNum = 0;
+        d.structure.forEach(node => {
+            if (node.type === 'block') {
+                bNum++;
+                const blockSum = node.items.reduce((a, it) => a + it.qty * it.price, 0);
+                blockRows.push([String(bNum), node.name, fmtNum(blockSum) + ' ₽']);
+            }
         });
-        y = doc.lastAutoTable.finalY + 8;
+        const topItemsSum = d.structure
+            .filter(n => n.type === 'item')
+            .reduce((a, n) => a + n.data.qty * n.data.price, 0);
+
+        if (blockRows.length || topItemsSum > 0) {
+            if (y > pageH - 60) { doc.addPage(); y = 20; }
+            doc.setFont(fontName, 'bold');
+            doc.setFontSize(11);
+            doc.text('Краткая смета по блокам', marginX, y);
+            y += 4;
+
+            const summaryBody = [...blockRows];
+            if (topItemsSum > 0) {
+                summaryBody.push(['', 'Позиции вне блоков', fmtNum(topItemsSum) + ' ₽']);
+            }
+
+            doc.autoTable({
+                startY: y,
+                head: [['№', 'Блок', 'Сумма']],
+                body: summaryBody,
+                theme: 'grid',
+                styles: { font: fontName, fontSize: 9, cellPadding: 2 },
+                headStyles: { font: fontName, fontStyle: 'bold', fillColor: [240, 240, 240], textColor: 20 },
+                columnStyles: {
+                    0: { cellWidth: 12, halign: 'center' },
+                    1: { cellWidth: 'auto' },
+                    2: { cellWidth: 40, halign: 'right' }
+                },
+                margin: { left: marginX, right: marginX }
+            });
+            y = doc.lastAutoTable.finalY + 8;
+        }
     }
 
-    /* ---- Итого ---- */
     if (y > pageH - 45) { doc.addPage(); y = 20; }
     const totalsX = pageW - marginX - 80;
     doc.setFont(fontName, 'normal');
@@ -1802,15 +2004,35 @@ async function buildPDFDoc() {
         y += 5;
     }
 
-    /* ---- Подпись на последнем листе ---- */
     const signBlockHeight = 25;
     if (y > pageH - signBlockHeight) { doc.addPage(); y = 20; }
     const bottomY = pageH - 25;
+
+    let signLine = bottomY;
     doc.setFont(fontName, 'normal');
     doc.setFontSize(10);
-    doc.text('Руководитель', marginX, bottomY);
-    doc.text('Котенко Яков', marginX, bottomY + 5);
-    doc.text('+7 999 634 04 29', marginX, bottomY + 10);
+
+    if (d.pdfShowDirector !== false) {
+        doc.text('Руководитель', marginX, signLine);
+        const directorName = userProfile?.director_name?.trim() || 'Котенко Яков';
+        doc.text(directorName, marginX, signLine + 5);
+        signLine += 10;
+    }
+
+    if (d.pdfShowPhone !== false) {
+        const contactPhone = userProfile?.contact_phone?.trim() || '+7 999 634 04 29';
+        doc.text(contactPhone, marginX, signLine);
+        signLine += 5;
+    }
+
+    if (d.pdfShowEmail !== false) {
+        const contactEmail = userProfile?.contact_email?.trim();
+        if (contactEmail) {
+            doc.text(contactEmail, marginX, signLine);
+            signLine += 5;
+        }
+    }
+
     doc.text(d.dateStr, pageW - marginX, bottomY + 10, { align: 'right' });
 
     return { doc, fileName: `Смета_${d.number}_${d.dateStr.replace(/\./g, '-')}.pdf` };
@@ -1868,12 +2090,388 @@ document.getElementById('btnExportPdf').addEventListener('click', async () => {
     finally { btn.disabled = false; }
 });
 
+/* ===================== AUTH ===================== */
+const authModalEl = document.getElementById('authModal');
+let authMode = 'login';
+
+function showAuthError(msg) {
+    const el = document.getElementById('authError');
+    el.textContent = msg; el.classList.remove('d-none');
+}
+function clearAuthMessages() {
+    document.getElementById('authError').classList.add('d-none');
+    document.getElementById('authInfo').classList.add('d-none');
+}
+function setAuthMode(mode) {
+    authMode = mode;
+    const isLogin = mode === 'login';
+    document.getElementById('authTitle').textContent = isLogin ? 'Вход' : 'Регистрация';
+    document.getElementById('authSubmit').textContent = isLogin ? 'Войти' : 'Зарегистрироваться';
+    document.getElementById('authSwitchMode').textContent = isLogin ? 'Регистрация' : 'У меня уже есть аккаунт';
+    clearAuthMessages();
+}
+document.getElementById('authSwitchMode').addEventListener('click', () => {
+    setAuthMode(authMode === 'login' ? 'signup' : 'login');
+});
+document.getElementById('authForgot').addEventListener('click', async () => {
+    const email = document.getElementById('authEmail').value.trim();
+    if (!email) { showAuthError('Введите e-mail'); return; }
+    const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname
+    });
+    if (error) { showAuthError(error.message); return; }
+    const info = document.getElementById('authInfo');
+    info.textContent = 'Письмо для сброса пароля отправлено на ' + email;
+    info.classList.remove('d-none');
+});
+document.getElementById('authSubmit').addEventListener('click', async () => {
+    clearAuthMessages();
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPassword').value;
+    if (!email || !password) { showAuthError('Заполните e-mail и пароль'); return; }
+    if (password.length < 8) { showAuthError('Пароль минимум 8 символов'); return; }
+    const btn = document.getElementById('authSubmit');
+    btn.disabled = true;
+    try {
+        if (authMode === 'login') {
+            const { error } = await sb.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+        } else {
+            const { data, error } = await sb.auth.signUp({ email, password });
+            if (error) throw error;
+            if (data.user && !data.session) {
+                const info = document.getElementById('authInfo');
+                info.textContent = 'Аккаунт создан. Подтвердите e-mail, затем войдите.';
+                info.classList.remove('d-none');
+                setAuthMode('login'); btn.disabled = false; return;
+            }
+        }
+    } catch (e) { showAuthError(e.message || 'Ошибка авторизации'); }
+    finally { btn.disabled = false; }
+});
+document.getElementById('authPassword').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); document.getElementById('authSubmit').click(); }
+});
+
+async function loadSubscription() {
+    if (!currentUser) { 
+        currentSubscription = null; 
+        renderSubBanner(); 
+        return; 
+    }
+    
+    try {
+        const { data, error } = await sb
+            .from('subscriptions')
+            .select('*')
+            .eq('user_id', currentUser.id)
+            .limit(1);
+
+        if (error) {
+            console.error('❌ Ошибка загрузки подписки:', error);
+            currentSubscription = null;
+        } else if (data && data.length > 0) {
+            currentSubscription = data[0];
+            console.log('✅ Подписка загружена:', currentSubscription);
+        } else {
+            console.warn('⚠️ Подписка не найдена для user_id:', currentUser.id);
+            currentSubscription = null;
+        }
+    } catch (e) {
+        console.error('💥 Критическая ошибка loadSubscription:', e);
+        currentSubscription = null;
+    }
+    
+    renderSubBanner();
+}
+
+function renderSubBanner() {
+    const badge = document.getElementById('subBadge');
+    if (!currentUser) { 
+        badge.classList.add('d-none'); 
+        return; 
+    }
+    
+    if (!currentSubscription) {
+        badge.className = 'sub-badge expired';
+        badge.textContent = 'Нет подписки';
+        badge.classList.remove('d-none');
+        return;
+    }
+    
+    const s = currentSubscription;
+    const now = new Date();
+    const expires = s.expires_at ? new Date(s.expires_at) : null;
+    const active = s.status === 'active' && (!expires || expires > now);
+    
+    badge.classList.remove('d-none');
+    
+    if (!active) { 
+        badge.className = 'sub-badge expired'; 
+        badge.textContent = 'Подписка истекла'; 
+    } else if (s.plan === 'trial' && expires) {
+        const daysLeft = Math.max(0, Math.ceil((expires - now) / (1000 * 60 * 60 * 24)));
+        badge.className = 'sub-badge trial'; 
+        badge.textContent = `Триал: ${daysLeft} дн.`;
+    } else { 
+        badge.className = 'sub-badge active'; 
+        badge.textContent = 'Подписка активна'; 
+    }
+}
+
+/* ===================== ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ ===================== */
+async function loadProfile() {
+    if (!currentUser) { userProfile = null; return; }
+    
+    try {
+        const { data, error } = await sb
+            .from('profiles')
+            .select('*')
+            .eq('id', currentUser.id)
+            .single();
+        
+        if (error && error.code !== 'PGRST116') {
+            console.warn('Профиль не загружен:', error);
+            userProfile = null;
+        } else {
+            userProfile = data || null;
+        }
+    } catch (e) {
+        console.error('Ошибка загрузки профиля:', e);
+        userProfile = null;
+    }
+}
+
+function formatPhone(value) {
+    let digits = value.replace(/\D/g, '');
+    if (digits.startsWith('8')) digits = '7' + digits.slice(1);
+    if (!digits.startsWith('7')) digits = '7' + digits;
+    digits = digits.slice(0, 11);
+
+    const p1 = digits.slice(1, 4);
+    const p2 = digits.slice(4, 7);
+    const p3 = digits.slice(7, 9);
+    const p4 = digits.slice(9, 11);
+
+    let out = '+7';
+    if (p1) out += ' (' + p1;
+    if (p1.length === 3) out += ')';
+    if (p2) out += ' ' + p2;
+    if (p3) out += '-' + p3;
+    if (p4) out += '-' + p4;
+    return out;
+}
+
+function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+}
+
+function checkFileSize(file, maxMb = 2) {
+    if (!file) return { ok: true };
+    if (file.size > maxMb * 1024 * 1024) {
+        return {
+            ok: false,
+            message: `Файл «${file.name}» весит ${(file.size / (1024 * 1024)).toFixed(2)} МБ — максимум ${maxMb} МБ.`
+        };
+    }
+    return { ok: true };
+}
+
+function openProfileModal() {
+    document.getElementById('profileError').classList.add('d-none');
+    document.getElementById('profileSuccess').classList.add('d-none');
+    
+    const p = userProfile || {};
+    document.getElementById('profDirector').value = p.director_name || '';
+    document.getElementById('profPhone').value = p.contact_phone || '';
+    document.getElementById('profEmail').value = p.contact_email || '';
+    
+    const previewWrap = document.getElementById('profLogoPreviewWrap');
+    const previewImg = document.getElementById('profLogoPreview');
+    if (p.logo_url) {
+        previewImg.src = p.logo_url;
+        previewWrap.classList.remove('d-none');
+    } else {
+        previewWrap.classList.add('d-none');
+    }
+    document.getElementById('profLogoFile').value = '';
+    
+    showModal(document.getElementById('profileModal'));
+}
+
+async function uploadLogoFile(file) {
+    if (!currentUser) throw new Error('Нет пользователя');
+    const sizeCheck = checkFileSize(file, 2);
+    if (!sizeCheck.ok) throw new Error(sizeCheck.message);
+    
+    const ext = file.name.split('.').pop().toLowerCase();
+    const path = `${currentUser.id}/logo_${Date.now()}.${ext}`;
+    
+    const { error: upErr } = await sb.storage
+        .from('logos')
+        .upload(path, file, { upsert: true, contentType: file.type });
+    
+    if (upErr) throw upErr;
+    
+    const { data: urlData } = sb.storage.from('logos').getPublicUrl(path);
+    return urlData.publicUrl;
+}
+
+document.getElementById('profPhone').addEventListener('input', (e) => {
+    const pos = e.target.selectionStart;
+    const before = e.target.value;
+    e.target.value = formatPhone(e.target.value);
+    if (before.length === pos) {
+        e.target.setSelectionRange(e.target.value.length, e.target.value.length);
+    }
+});
+
+document.getElementById('profLogoFile').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    const errEl = document.getElementById('profileError');
+    if (!file) return;
+    const check = checkFileSize(file, 2);
+    if (!check.ok) {
+        errEl.textContent = check.message;
+        errEl.classList.remove('d-none');
+        e.target.value = '';
+        showToast('Файл слишком большой (макс. 2 МБ)');
+        document.querySelector('#profileModal .modal-body').scrollTop = 0;
+    } else {
+        errEl.classList.add('d-none');
+    }
+});
+
+document.getElementById('profSaveBtn').addEventListener('click', async () => {
+    if (!currentUser) { showToast('Войдите в аккаунт'); return; }
+    
+    const btn = document.getElementById('profSaveBtn');
+    const errEl = document.getElementById('profileError');
+    const succEl = document.getElementById('profileSuccess');
+    errEl.classList.add('d-none');
+    succEl.classList.add('d-none');
+    
+    btn.disabled = true;
+    btn.textContent = 'Сохраняем...';
+    
+    try {
+        const director = document.getElementById('profDirector').value.trim();
+        const phone = document.getElementById('profPhone').value.trim();
+        const email = document.getElementById('profEmail').value.trim();
+        const fileInput = document.getElementById('profLogoFile');
+        
+        if (email && !isValidEmail(email)) {
+            throw new Error('Введите корректный e-mail (например, info@company.ru)');
+        }
+        
+        let logoUrl = userProfile?.logo_url || null;
+        
+        if (fileInput.files && fileInput.files[0]) {
+            logoUrl = await uploadLogoFile(fileInput.files[0]);
+        }
+        
+        const update = {
+            director_name: director,
+            contact_phone: phone,
+            contact_email: email,
+            logo_url: logoUrl
+        };
+        
+        if (userProfile) {
+            const { error } = await sb.from('profiles').update(update).eq('id', currentUser.id);
+            if (error) throw error;
+        } else {
+            const { error } = await sb.from('profiles').insert({ id: currentUser.id, ...update });
+            if (error) throw error;
+        }
+        
+        userProfile = { ...(userProfile || {}), ...update };
+        succEl.textContent = 'Профиль сохранён!';
+        succEl.classList.remove('d-none');
+        showToast('Профиль сохранён');
+        await loadProfile();
+        setTimeout(() => hideModal(document.getElementById('profileModal')), 800);
+    } catch (e) {
+        console.error(e);
+        const msg = e.message || 'Ошибка сохранения профиля';
+        errEl.textContent = msg;
+        errEl.classList.remove('d-none');
+        showToast(msg);
+        document.querySelector('#profileModal .modal-body').scrollTop = 0;
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Сохранить';
+    }
+});
+
+document.getElementById('btnProfile').addEventListener('click', (e) => {
+    e.preventDefault();
+    openProfileModal();
+});
+
+function updateAuthUI() {
+    const loggedIn = !!currentUser;
+    document.getElementById('userChip').classList.toggle('d-none', !loggedIn);
+    document.getElementById('btnLogout').classList.toggle('d-none', !loggedIn);
+    document.getElementById('btnProfile').classList.toggle('d-none', !loggedIn);
+    if (loggedIn) document.getElementById('userEmail').textContent = currentUser.email || '—';
+    if (!loggedIn) {
+        setTimeout(() => showModal(authModalEl), 100);
+    } else {
+        hideModal(authModalEl);
+    }
+}
+
+sb.auth.onAuthStateChange(async (event, session) => {
+    currentUser = session?.user || null;
+    updateAuthUI();
+    if (currentUser) {
+        await loadSubscription();
+        await loadProfile();
+    } else {
+        currentSubscription = null;
+        userProfile = null;
+        renderSubBanner();
+    }
+});
+
+document.getElementById('btnLogout').addEventListener('click', async () => {
+    await sb.auth.signOut(); showToast('Вы вышли из аккаунта');
+});
+
 /* ===================== СТАРТ ===================== */
-(function restoreDraft() {
+(async function init() {
+    // 1. Загружаем глобальные настройки (налоги + PDF)
+    const settings = loadGlobalSettings();
+    if (settings) {
+        if (typeof settings.taxEnabled === 'boolean') state.taxEnabled = settings.taxEnabled;
+        if (typeof settings.taxRate === 'number') state.taxRate = settings.taxRate;
+        if (typeof settings.taxName === 'string') state.taxName = settings.taxName;
+        if (typeof settings.pdfShowDirector === 'boolean') state.pdfShowDirector = settings.pdfShowDirector;
+        if (typeof settings.pdfShowEmail === 'boolean') state.pdfShowEmail = settings.pdfShowEmail;
+        if (typeof settings.pdfShowPhone === 'boolean') state.pdfShowPhone = settings.pdfShowPhone;
+        if (typeof settings.pdfShowBlocks === 'boolean') state.pdfShowBlocks = settings.pdfShowBlocks;
+    }
+
+    // 2. Загружаем черновик сметы (настройки он больше не трогает)
     const draft = loadDraft();
     if (draft) applyStateFromStorage(draft);
+
     renderItems();
     renderClientCard();
+
+    // Синхронизируем UI настроек
+    document.getElementById('taxToggleSwitch').checked = state.taxEnabled;
+    document.getElementById('taxRate').value = state.taxRate;
+    document.getElementById('taxName').value = state.taxName;
+
+    const { data: { session } } = await sb.auth.getSession();
+    currentUser = session?.user || null;
+    updateAuthUI();
+    if (currentUser) {
+        await loadSubscription();
+        await loadProfile();
+    }
 })();
 </script>
 </body>
