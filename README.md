@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="ru" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
@@ -18,6 +19,9 @@
         }
         body { font-family: var(--font-sans); background: #f5f7fa; margin: 0; }
 
+        /* Скрываем стандартный заголовок GitHub Pages */
+        .site-title, .project-title, header h1 { display: none !important; }
+
         .app-topbar {
             position: sticky; top: 0; z-index: 1030;
             display: flex; align-items: center; gap: 12px;
@@ -29,12 +33,6 @@
             display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; align-items: center;
         }
 
-        .user-chip {
-            display: inline-flex; align-items: center; gap: 6px;
-            background: #f0f4fa; border: 1px solid #dbe6f7;
-            border-radius: 20px; padding: 3px 10px; font-size: 13px; color: #2A7BE4;
-            max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-        }
         .sub-badge { font-size: 12px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
         .sub-badge.trial { background: #fff3cd; color: #856404; }
         .sub-badge.active { background: #d1e7dd; color: #0f5132; }
@@ -182,10 +180,36 @@
         .setting-row .form-check { margin: 0; }
         .form-switch .form-check-input { width: 3em; height: 1.5em; cursor: pointer; }
 
+        /* --- НОВЫЕ ПРАВИЛА ДЛЯ МОБИЛЬНОЙ ВЕРСИИ --- */
         @media (max-width: 767.98px) {
-            .app-topbar { padding: 8px 12px; }
-            .app-topbar .topbar-actions { width: 100%; margin-left: 0; }
-            .app-topbar .topbar-actions .btn { flex: 1; }
+            .app-topbar { 
+                flex-direction: column; 
+                align-items: stretch; 
+                padding: 10px; 
+                gap: 10px; 
+            }
+            .app-topbar .topbar-actions { 
+                width: 100%; 
+                margin-left: 0; 
+                flex-direction: column; 
+                gap: 8px; 
+            }
+            .topbar-actions .d-flex { 
+                width: 100%; 
+            }
+            .w-100-mobile { 
+                width: 100% !important; 
+                margin-left: 0 !important; 
+            }
+            .sub-badge { 
+                text-align: center; 
+                display: block; 
+                margin-bottom: 5px; 
+            }
+            .flex-fill { 
+                flex: 1 1 auto; 
+            }
+            
             .estimate-wrap { padding: 12px; }
             .card-soft .card-head { padding: 12px 14px; font-size: 14px; }
             .card-soft .card-body-soft { padding: 14px; }
@@ -199,7 +223,6 @@
             .saved-table th, .saved-table td { padding: 8px 6px; font-size: 13px; }
             #previewFrame { height: calc(100vh - 160px); }
             .client-card-table th, .client-card-table td { padding: 6px 8px; font-size: 12px; }
-            .user-chip { max-width: 120px; font-size: 12px; }
         }
     </style>
 </head>
@@ -209,26 +232,29 @@
     <span class="fw-bold" style="color:#1a1d29;">Редактор сметы</span>
     <div class="topbar-actions">
         <span class="sub-badge d-none" id="subBadge"></span>
-        <span class="user-chip d-none" id="userChip">
-            <i class="fas fa-user-circle"></i>
-            <span id="userEmail">—</span>
-        </span>
+        
+        <!-- Кнопка Профиль -->
         <button type="button" class="btn btn-sm btn-outline-primary d-none" id="btnProfile" data-bs-toggle="modal" data-bs-target="#profileModal">
             <i class="fas fa-user-cog me-1"></i>Профиль
         </button>
-        <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="btnLogout">
-            <i class="fas fa-sign-out-alt me-1"></i>Выйти
-        </button>
+        
+        <!-- Кнопка Сохранённые сметы -->
         <button type="button" class="btn btn-sm btn-outline-secondary" id="btnOpenSaved">
             <i class="fas fa-folder-open me-1"></i>Сохранённые сметы
         </button>
-        <button type="button" class="btn btn-sm btn-outline-primary" id="btnSaveAsNew">
-            <i class="fas fa-file-circle-plus me-1"></i>Сохранить как новую
-        </button>
-        <button type="button" class="btn btn-sm btn-brand" id="btnSave">
-            <i class="far fa-save me-1"></i>Сохранить
-        </button>
-        <button type="button" class="btn btn-sm btn-brand" id="btnExportPdf">
+        
+        <!-- Группа кнопок сохранения -->
+        <div class="d-flex gap-2 w-100-mobile">
+            <button type="button" class="btn btn-sm btn-outline-primary flex-fill" id="btnSaveAsNew">
+                <i class="fas fa-file-circle-plus me-1"></i>Сохранить как новую
+            </button>
+            <button type="button" class="btn btn-sm btn-brand flex-fill" id="btnSave">
+                <i class="far fa-save me-1"></i>Сохранить
+            </button>
+        </div>
+        
+        <!-- Кнопка Выгрузить PDF -->
+        <button type="button" class="btn btn-sm btn-brand w-100-mobile" id="btnExportPdf">
             <i class="fas fa-file-pdf me-1"></i>Выгрузить PDF
         </button>
     </div>
@@ -513,7 +539,6 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <!-- Блок: Налоги -->
                 <div class="form-divider"><span>Налоги</span></div>
                 <div class="setting-row">
                     <label class="form-label" for="taxToggleSwitch">Учитывать налог</label>
@@ -527,7 +552,6 @@
                     <div class="col-2"><button type="button" class="btn btn-outline-success w-100" id="addTaxBtn"><i class="fas fa-check"></i></button></div>
                 </div>
 
-                <!-- Блок: Формирование PDF -->
                 <div class="form-divider mt-4"><span>Формирование PDF</span></div>
                 <div class="setting-row">
                     <label class="form-label" for="pdfShowDirector">Выводить ФИО руководителя</label>
@@ -680,6 +704,20 @@
             <div class="modal-body">
                 <div id="profileError" class="alert alert-danger d-none py-2"></div>
                 <div id="profileSuccess" class="alert alert-success d-none py-2"></div>
+
+                <!-- Блок с почтой и кнопкой Выйти -->
+                <div class="d-flex justify-content-between align-items-center mb-4 p-3 bg-light rounded border">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fas fa-user-circle fa-2x text-secondary"></i>
+                        <div>
+                            <div class="small text-muted">Вы вошли как:</div>
+                            <strong id="profileEmailDisplay">—</strong>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-danger" id="btnLogoutProfile">
+                        <i class="fas fa-sign-out-alt me-1"></i>Выйти
+                    </button>
+                </div>
 
                 <div class="form-divider"><span>Руководитель</span></div>
                 <div class="mb-3">
@@ -2045,7 +2083,6 @@ async function openPreview() {
         document.getElementById('previewFrame').src = blobUrl;
         showModal(document.getElementById('previewModal'));
         
-        // Новая логика для кнопки "Скачать PDF" внутри предпросмотра
         document.getElementById('previewDownload').onclick = () => {
             if (window.FlutterPDFBridge) {
                 const dataUri = doc.output('datauristring');
@@ -2075,19 +2112,15 @@ async function downloadPDF() {
     try {
         const { doc, fileName } = await buildPDFDoc();
         
-        // ПРОВЕРКА: если мы в мобильном приложении (есть мост)
         if (window.FlutterPDFBridge) {
-            // Получаем PDF в виде Base64 строки (без префикса data:application/pdf;base64,)
             const dataUri = doc.output('datauristring');
             const base64String = dataUri.split(',')[1];
             
-            // Отправляем в Flutter
             window.FlutterPDFBridge.postMessage(JSON.stringify({
                 base64: base64String,
                 filename: fileName
             }));
         } else {
-            // Обычное поведение для браузера (компьютер)
             const blobUrl = doc.output('bloburl');
             const w = window.open(blobUrl, '_blank');
             if (!w) {
@@ -2311,6 +2344,8 @@ function openProfileModal() {
     document.getElementById('profPhone').value = p.contact_phone || '';
     document.getElementById('profEmail').value = p.contact_email || '';
     
+    document.getElementById('profileEmailDisplay').textContent = currentUser ? currentUser.email : '—';
+
     const previewWrap = document.getElementById('profLogoPreviewWrap');
     const previewImg = document.getElementById('profLogoPreview');
     if (p.logo_url) {
@@ -2434,12 +2469,27 @@ document.getElementById('btnProfile').addEventListener('click', (e) => {
     openProfileModal();
 });
 
+document.getElementById('btnLogoutProfile').addEventListener('click', async () => {
+    if (!confirm('Вы уверены, что хотите выйти?')) return;
+    
+    await sb.auth.signOut();
+    hideModal(document.getElementById('profileModal'));
+    
+    currentUser = null;
+    currentSubscription = null;
+    userProfile = null;
+    
+    updateAuthUI();
+    showToast('Вы вышли из аккаунта');
+});
+
 function updateAuthUI() {
     const loggedIn = !!currentUser;
-    document.getElementById('userChip').classList.toggle('d-none', !loggedIn);
-    document.getElementById('btnLogout').classList.toggle('d-none', !loggedIn);
+    
+    // Скрываем кнопку профиля, если не авторизованы, показываем если да
     document.getElementById('btnProfile').classList.toggle('d-none', !loggedIn);
-    if (loggedIn) document.getElementById('userEmail').textContent = currentUser.email || '—';
+
+    // Если вошли - показываем модалку закрытой, если вышли - принудительно открываем
     if (!loggedIn) {
         setTimeout(() => showModal(authModalEl), 100);
     } else {
@@ -2460,13 +2510,8 @@ sb.auth.onAuthStateChange(async (event, session) => {
     }
 });
 
-document.getElementById('btnLogout').addEventListener('click', async () => {
-    await sb.auth.signOut(); showToast('Вы вышли из аккаунта');
-});
-
 /* ===================== СТАРТ ===================== */
 (async function init() {
-    // 1. Загружаем глобальные настройки (налоги + PDF)
     const settings = loadGlobalSettings();
     if (settings) {
         if (typeof settings.taxEnabled === 'boolean') state.taxEnabled = settings.taxEnabled;
@@ -2478,14 +2523,12 @@ document.getElementById('btnLogout').addEventListener('click', async () => {
         if (typeof settings.pdfShowBlocks === 'boolean') state.pdfShowBlocks = settings.pdfShowBlocks;
     }
 
-    // 2. Загружаем черновик сметы (настройки он больше не трогает)
     const draft = loadDraft();
     if (draft) applyStateFromStorage(draft);
 
     renderItems();
     renderClientCard();
 
-    // Синхронизируем UI настроек
     document.getElementById('taxToggleSwitch').checked = state.taxEnabled;
     document.getElementById('taxRate').value = state.taxRate;
     document.getElementById('taxName').value = state.taxName;
