@@ -298,10 +298,10 @@
             }
 
             /* Ширина колонок */
-            .estimate-table th.col-name, .estimate-table td.col-name { width: 44%; }
-            .estimate-table th.col-qty, .estimate-table td.col-qty { width: 12%; text-align: center; font-size: 10px; }
-            .estimate-table th.col-price-sum, .estimate-table td.col-price-sum { width: 24%; text-align: right; }
-            .estimate-table th.actions, .estimate-table td.actions { width: 20%; padding-right: 6px; }
+            .estimate-table th.col-name, .estimate-table td.col-name { width: 45%; }
+            .estimate-table th.col-qty, .estimate-table td.col-qty { width: 10%; text-align: center; font-size: 10px; }
+            .estimate-table th.col-price-sum, .estimate-table td.col-price-sum { width: 25%; text-align: right; padding-right: 4px; }
+            .estimate-table th.actions, .estimate-table td.actions { width: 20%; padding: 4px 0; }
 
             /* Шапка Цена/Сумма */
             .estimate-table th.col-price-sum {
@@ -320,10 +320,10 @@
             .estimate-table td.actions {
                 display: flex;
                 flex-direction: column;
-                align-items: flex-end; /* Выравнивание по правому краю */
+                align-items: flex-end; /* Прижаты вправо */
                 justify-content: center;
                 gap: 4px;
-                padding: 4px 6px 4px 0;
+                padding-right: 4px;
             }
             .estimate-table td.actions .btn {
                 width: 26px;
@@ -359,12 +359,24 @@
                 margin-top: 15px !important;
             }
             .block-title { font-size: 14px; }
+            
+            /* Уменьшаем кнопки блока (на 80%) */
             .block-actions { 
                 width: 100%; 
                 justify-content: space-between; 
                 margin-top: 8px;
+                gap: 4px;
             }
-            .block-actions .btn { flex: 1; font-size: 12px; }
+            .block-actions .btn { 
+                flex: 1; 
+                font-size: 9px; /* Было 12px */
+                padding: 3px 4px; /* Было 8px */
+                min-height: 24px; /* Компактная высота */
+            }
+            .block-actions .btn i {
+                font-size: 10px; /* Маленькие иконки */
+                margin-right: 2px !important;
+            }
 
             /* Прочее */
             .saved-table th, .saved-table td { padding: 8px 6px; font-size: 13px; }
@@ -1227,13 +1239,13 @@ function renderItems() {
     }
 
     let html = '';
-    let topLevelNodes = []; // Array of { data, nodeIdx }
+    let topLevelNodes = []; 
     let blockNum = 0;
     let topCounter = 0;
 
     // Вспомогательная функция для генерации таблицы
     const generateTableHTML = (nodes, isBlock, blockId = null, bNum = 0) => {
-        if (!nodes.length && !isBlock) return ''; // Не рендерим пустую таблицу для верхнего уровня
+        if (!nodes.length && !isBlock) return ''; 
 
         let tableHtml = `
             <div class="table-responsive">
@@ -1274,10 +1286,8 @@ function renderItems() {
 
     state.structure.forEach((node, nodeIdx) => {
         if (node.type === 'item') {
-            // Собираем позиции вне блоков
             topLevelNodes.push({ data: node.data, nodeIdx });
         } else if (node.type === 'block') {
-            // Если есть накопленные позиции вне блоков, рендерим их таблицу
             if (topLevelNodes.length > 0) {
                 html += `<div class="mb-4">${generateTableHTML(topLevelNodes, false)}</div>`;
                 topLevelNodes = [];
@@ -1286,7 +1296,7 @@ function renderItems() {
             blockNum++;
             const blockSum = node.items.reduce((a, it) => a + it.qty * it.price, 0);
 
-            // Рендерим заголовок блока (НАД таблицей)
+            // Заголовок блока
             html += `
                 <div class="block-header-container mx-2 mx-md-0 mt-4 mb-2">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -1311,12 +1321,11 @@ function renderItems() {
                 </div>
             `;
 
-            // Рендерим таблицу для позиций этого блока
+            // Таблица блока
             html += `<div class="mb-4 mx-2 mx-md-0">${generateTableHTML(node.items, true, node.id, blockNum)}</div>`;
         }
     });
 
-    // Если остались позиции вне блоков (в конце списка)
     if (topLevelNodes.length > 0) {
         html += `<div class="mb-4 mx-2 mx-md-0">${generateTableHTML(topLevelNodes, false)}</div>`;
     }
