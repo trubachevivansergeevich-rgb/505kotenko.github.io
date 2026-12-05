@@ -21,6 +21,15 @@
 
         .site-title, .project-title, header h1 { display: none !important; }
 
+        /* Экран загрузки */
+        #splashScreen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #fff; z-index: 10000; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; transition: opacity 0.3s ease;
+        }
+        #splashScreen img { max-width: 200px; margin-bottom: 20px; border-radius: 12px; }
+        #splashScreen.fade-out { opacity: 0; pointer-events: none; }
+
         .desktop-topbar {
             display: flex; gap: 8px; width: 100%; padding: 10px 15px; margin-bottom: 12px;
             max-width: 1100px; margin-left: auto; margin-right: auto; box-sizing: border-box;
@@ -256,6 +265,15 @@
     </style>
 </head>
 <body>
+
+<!-- Экран загрузки (Splash Screen) -->
+<div id="splashScreen">
+    <img src="https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/Screenshot_2.jpg" alt="Logo">
+    <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+        <span class="visually-hidden">Загрузка...</span>
+    </div>
+    <div class="mt-3 text-muted fw-semibold">Загружаем редактор смет...</div>
+</div>
 
 <div class="mobile-topbar">
     <button class="btn btn-sm btn-dark-gray" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar">
@@ -711,13 +729,35 @@
     </div>
 </div>
 
+<!-- Окно подтверждения очистки -->
+<div class="modal fade" id="clearConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Очистка</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <i class="fas fa-exclamation-triangle text-danger fa-3x mb-3"></i>
+                <h6>Вы уверены, что хотите очистить все поля?</h6>
+                <p class="text-muted small mb-0">Сохранённые сметы в облаке останутся, но текущие изменения будут удалены.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-danger" id="confirmClearBtn">Да, очистить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="modal fade" id="authModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="authTitle">Вход</h5>
+            <div class="modal-header justify-content-center border-0 pb-0">
+                <img src="https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/Screenshot_2.jpg" alt="Logo" style="max-height: 80px; border-radius: 8px;">
             </div>
-            <div class="modal-body">
+            <div class="modal-body pt-2">
+                <h5 class="modal-title text-center mb-4" id="authTitle">Вход</h5>
                 <div id="authError" class="alert alert-danger d-none py-2"></div>
                 <div id="authInfo" class="alert alert-info d-none py-2"></div>
                 <div class="mb-3">
@@ -729,12 +769,12 @@
                     <input type="password" class="form-control" id="authPassword" autocomplete="current-password" placeholder="Минимум 8 символов">
                 </div>
                 <div class="d-flex justify-content-between align-items-center small">
-                    <button type="button" class="btn btn-link p-0" id="authSwitchMode">Регистрация</button>
-                    <button type="button" class="btn btn-link p-0 text-secondary" id="authForgot">Забыли пароль?</button>
+                    <button type="button" class="btn btn-link p-0 text-decoration-none" id="authSwitchMode">Регистрация</button>
+                    <button type="button" class="btn btn-link p-0 text-secondary text-decoration-none" id="authForgot">Забыли пароль?</button>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-brand w-100" id="authSubmit">Войти</button>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-brand w-100 py-2" id="authSubmit">Войти</button>
             </div>
         </div>
     </div>
@@ -1711,8 +1751,6 @@ async function saveAsNewEstimate() {
 }
 
 function clearAllFields() {
-    // Убираем confirm, так как в iOS WebView он может блокироваться
-    // Очищаем поля сразу
     document.getElementById('estimateNumber').value = '';
     document.getElementById('estimateDate').value = '';
     document.getElementById('estimateTitle').value = '';
@@ -1830,7 +1868,16 @@ document.getElementById('btnOpenSavedMobile').addEventListener('click', () => {
     const offcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
     if (offcanvas) offcanvas.hide();
 });
-document.getElementById('btnClearAll').addEventListener('click', clearAllFields);
+
+// Измененная кнопка очистки - теперь вызывает модалку
+document.getElementById('btnClearAll').addEventListener('click', () => {
+    showModal(document.getElementById('clearConfirmModal'));
+});
+
+document.getElementById('confirmClearBtn').addEventListener('click', () => {
+    clearAllFields();
+    hideModal(document.getElementById('clearConfirmModal'));
+});
 
 function collectEstimateData() {
     const number = document.getElementById('estimateNumber').value.trim() || '—';
@@ -2286,24 +2333,38 @@ document.getElementById('authSubmit').addEventListener('click', async () => {
     const password = document.getElementById('authPassword').value;
     if (!email || !password) { showAuthError('Заполните e-mail и пароль'); return; }
     if (password.length < 8) { showAuthError('Пароль минимум 8 символов'); return; }
+    
     const btn = document.getElementById('authSubmit');
+    const originalText = btn.textContent;
     btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Подождите...';
+    
     try {
-        if (authMode === 'login') {
-            const { error } = await sb.auth.signInWithPassword({ email, password });
-            if (error) throw error;
-        } else {
-            const { data, error } = await sb.auth.signUp({ email, password });
-            if (error) throw error;
-            if (data.user && !data.session) {
-                const info = document.getElementById('authInfo');
-                info.textContent = 'Аккаунт создан. Подтвердите e-mail, затем войдите.';
-                info.classList.remove('d-none');
-                setAuthMode('login'); btn.disabled = false; return;
-            }
+        const loginPromise = authMode === 'login' 
+            ? sb.auth.signInWithPassword({ email, password })
+            : sb.auth.signUp({ email, password });
+
+        // 15 секунд таймаут для мобильного интернета
+        const timeoutPromise = new Promise((_, reject) => 
+            setTimeout(() => reject(new Error('Превышено время ожидания. Проверьте интернет.')), 15000)
+        );
+
+        const { data, error } = await Promise.race([loginPromise, timeoutPromise]);
+        
+        if (error) throw error;
+        
+        if (authMode === 'signup' && data.user && !data.session) {
+            const info = document.getElementById('authInfo');
+            info.textContent = 'Аккаунт создан. Подтвердите e-mail, затем войдите.';
+            info.classList.remove('d-none');
+            setAuthMode('login'); 
         }
-    } catch (e) { showAuthError(e.message || 'Ошибка авторизации'); }
-    finally { btn.disabled = false; }
+    } catch (e) { 
+        showAuthError(e.message || 'Ошибка авторизации'); 
+    } finally { 
+        btn.disabled = false; 
+        btn.textContent = originalText;
+    }
 });
 document.getElementById('authPassword').addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); document.getElementById('authSubmit').click(); }
@@ -2576,7 +2637,6 @@ document.getElementById('btnProfileMobile').addEventListener('click', (e) => {
     openProfileModal();
 });
 
-// Безопасное добавление слушателя
 const btnLogoutEl = document.getElementById('btnLogout');
 if (btnLogoutEl) {
     btnLogoutEl.addEventListener('click', async () => {
@@ -2593,12 +2653,10 @@ document.getElementById('btnLogoutProfile').addEventListener('click', async () =
     try {
         hideModal(document.getElementById('profileModal'));
         await new Promise(r => setTimeout(r, 400));
-        // Принудительный локальный выход, чтобы не зависать на мобильном интернете
         await sb.auth.signOut({ scope: 'local' });
         showToast('Вы вышли из аккаунта');
     } catch (e) {
         console.error('Ошибка выхода:', e);
-        // Если даже локальный выход дал сбой, чистим принудительно
         sb.auth.signOut({ scope: 'local' }).catch(console.warn);
         showToast('Вы вышли из аккаунта');
     }
@@ -2647,7 +2705,6 @@ sb.auth.onAuthStateChange(async (event, session) => {
     currentUser = session?.user || null;
     updateAuthUI();
     if (currentUser) {
-        // Загружаем данные, но не блокируем интерфейс
         loadSubscription().catch(console.warn);
         loadProfile().catch(console.warn);
     } else { 
@@ -2670,6 +2727,15 @@ sb.auth.onAuthStateChange(async (event, session) => {
         loadSubscription().catch(console.warn);
         loadProfile().catch(console.warn);
     }
+    
+    // Скрываем экран загрузки, когда всё готово
+    setTimeout(() => {
+        const splash = document.getElementById('splashScreen');
+        if (splash) {
+            splash.classList.add('fade-out');
+            setTimeout(() => splash.style.display = 'none', 300);
+        }
+    }, 1000);
 })();
 </script>
 </body>
