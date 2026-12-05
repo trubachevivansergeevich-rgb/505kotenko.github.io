@@ -19,54 +19,30 @@
         }
         body { font-family: var(--font-sans); background: #f5f7fa; margin: 0; }
 
-        /* Скрываем стандартный заголовок GitHub Pages */
         .site-title, .project-title, header h1 { display: none !important; }
 
-        /* Верхняя панель (Десктоп) */
         .desktop-topbar {
-            display: flex;
-            gap: 8px;
-            width: 100%;
-            padding: 10px 15px;
-            margin-bottom: 12px;
-            max-width: 1100px;
-            margin-left: auto;
-            margin-right: auto;
-            box-sizing: border-box;
-            flex-wrap: wrap;
-            align-items: center;
+            display: flex; gap: 8px; width: 100%; padding: 10px 15px; margin-bottom: 12px;
+            max-width: 1100px; margin-left: auto; margin-right: auto; box-sizing: border-box;
+            flex-wrap: wrap; align-items: center;
         }
 
-        /* Верхняя панель (Мобильная) - не закреплена */
         .mobile-topbar {
-            display: none;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 15px;
-            background: #fff;
-            border-bottom: 1px solid #e3e6ed;
-            position: relative;
-            gap: 15px; /* Отделяет гамбургер от кнопок */
+            display: none; justify-content: space-between; align-items: center;
+            padding: 10px 15px; background: #fff; border-bottom: 1px solid #e3e6ed;
+            position: relative; gap: 15px;
         }
-        .mobile-topbar .right-actions {
-            display: flex;
-            gap: 8px;
-        }
+        .mobile-topbar .right-actions { display: flex; gap: 8px; }
 
-        .btn-dark-gray {
-            background-color: #4a4f5c; border-color: #4a4f5c; color: #fff;
-        }
+        .btn-dark-gray { background-color: #4a4f5c; border-color: #4a4f5c; color: #fff; }
         .btn-dark-gray:hover { background-color: #3b3f4a; border-color: #3b3f4a; color: #fff; }
 
-        .btn-outline-green {
-            background-color: transparent; border-color: #198754; color: #198754;
-        }
+        .btn-outline-green { background-color: transparent; border-color: #198754; color: #198754; }
         .btn-outline-green:hover { background-color: #198754; color: #fff; }
 
         .btn-brand { background: var(--brand); border-color: var(--brand); color: #fff; }
         .btn-brand:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
 
-        /* Заголовки разделов */
         .section-title {
             font-size: 16px; font-weight: 600; color: #1a1d29;
             margin: 20px auto 12px; padding-bottom: 6px;
@@ -81,14 +57,10 @@
 
         .estimate-wrap { padding: 0 15px 20px; max-width: 1100px; margin: 0 auto; }
         
-        .card-soft {
-            background: #fff; border: 1px solid #e3e6ed;
-            border-radius: 10px; margin-bottom: 18px;
-        }
+        .card-soft { background: #fff; border: 1px solid #e3e6ed; border-radius: 10px; margin-bottom: 18px; }
         .card-soft .card-head {
             display: flex; align-items: center; gap: 10px;
-            padding: 14px 18px; border-bottom: 1px solid #eef0f4;
-            font-weight: 600; color: #1a1d29;
+            padding: 14px 18px; border-bottom: 1px solid #eef0f4; font-weight: 600; color: #1a1d29;
         }
         .card-soft .card-body-soft { padding: 18px; }
 
@@ -117,7 +89,6 @@
         .estimate-table .num { text-align: right; white-space: nowrap; }
         .estimate-table .actions { text-align: right; width: 110px; }
 
-        /* Контейнер для блока */
         .block-header-container {
             background-color: #f8fbff; border: 1px solid #e3e6ed;
             border-left: 4px solid var(--brand); border-radius: 8px; padding: 12px 16px;
@@ -206,7 +177,6 @@
         .setting-row .form-check { margin: 0; }
         .form-switch .form-check-input { width: 3em; height: 1.5em; cursor: pointer; }
 
-        /* --- МОБИЛЬНАЯ ВЕРСИЯ --- */
         @media (max-width: 767.98px) {
             .desktop-topbar { display: none !important; }
             .mobile-topbar { display: flex; }
@@ -221,7 +191,6 @@
             .toolbar { padding: 10px 14px; gap: 6px; }
             .toolbar .btn { font-size: 13px; flex: 1 1 45%; }
 
-            /* Таблица мобильная */
             .estimate-table { table-layout: fixed; width: 100%; font-size: 11px; }
             .estimate-table th, .estimate-table td { padding: 6px 2px; word-break: break-word; vertical-align: middle; }
 
@@ -230,17 +199,10 @@
             .estimate-table th.col-price-sum, .estimate-table td.col-price-sum { width: 27%; text-align: right; padding-right: 4px; }
             .estimate-table th.actions, .estimate-table td.actions { width: 20%; padding: 4px 0; text-align: center; }
 
-            .estimate-table th.col-price-sum {
-                font-size: 9px; line-height: 1.1; text-align: center;
-            }
-            .estimate-table th.col-price-sum .divider {
-                display: block; border-top: 1px solid #ccc; margin: 2px auto; width: 80%;
-            }
+            .estimate-table th.col-price-sum { font-size: 9px; line-height: 1.1; text-align: center; }
+            .estimate-table th.col-price-sum .divider { display: block; border-top: 1px solid #ccc; margin: 2px auto; width: 80%; }
 
-            /* Обертка для кнопок */
-            .actions-wrapper {
-                display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-            }
+            .actions-wrapper { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
             .actions-wrapper .btn {
                 width: 24px; height: 24px; padding: 0;
                 display: flex; align-items: center; justify-content: center;
@@ -249,9 +211,7 @@
             .actions-wrapper .btn i { margin: 0 !important; }
 
             .estimate-table td.col-price-sum div { text-align: right; }
-            .estimate-table td.col-price-sum .sum-val {
-                border-top: 1px solid #eee; margin-top: 2px; padding-top: 2px;
-            }
+            .estimate-table td.col-price-sum .sum-val { border-top: 1px solid #eee; margin-top: 2px; padding-top: 2px; }
 
             .estimate-table .item-in-block td.col-name { padding-left: 20px; }
             .estimate-table .item-in-block td.col-name::before { left: 4px; }
@@ -263,7 +223,6 @@
             .block-actions .btn { flex: 1; font-size: 9px; padding: 3px 4px; min-height: 24px; }
             .block-actions .btn i { font-size: 10px; margin-right: 2px !important; }
 
-            /* Настройка Saved Table для мобилок */
             .saved-table th, .saved-table td { padding: 6px 4px; font-size: 11px; }
             .saved-table .btn { font-size: 10px; padding: 2px 6px; }
             .saved-table .actions { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
@@ -271,7 +230,6 @@
             #previewFrame { height: calc(100vh - 160px); }
             .client-card-table th, .client-card-table td { padding: 6px 8px; font-size: 12px; }
 
-            /* Оффканвас */
             .offcanvas { max-width: 80vw; }
             .offcanvas-header { border-bottom: 1px solid #eef0f4; }
             .offcanvas-body { padding: 15px; }
@@ -281,7 +239,6 @@
 </head>
 <body>
 
-<!-- МОБИЛЬНАЯ ШАПКА (Не закреплена) -->
 <div class="mobile-topbar">
     <button class="btn btn-sm btn-dark-gray" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar">
         <i class="fas fa-bars"></i>
@@ -296,20 +253,17 @@
     </div>
 </div>
 
-<!-- БОКОВАЯ ПАНЕЛЬ (Мобильная) -->
 <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
     <div class="offcanvas-header">
         <h5 class="offcanvas-title fw-bold" id="mobileSidebarLabel">Меню</h5>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Закрыть"></button>
     </div>
     <div class="offcanvas-body">
-        <!-- Статус подписки -->
         <div class="mb-4">
             <div class="text-muted small mb-1">Статус подписки:</div>
             <span class="sub-badge d-none" id="subBadgeMobile"></span>
         </div>
 
-        <!-- Кнопки -->
         <div class="d-flex flex-column gap-2">
             <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#settingsModal">
                 <i class="fas fa-cog me-2"></i> Настройки
@@ -324,7 +278,6 @@
     </div>
 </div>
 
-<!-- ДЕСКТОПНАЯ ШАПКА -->
 <div class="desktop-topbar">
     <span class="sub-badge d-none" id="subBadge"></span>
     <button type="button" class="btn btn-sm btn-dark-gray d-none" id="btnProfile" data-bs-toggle="modal" data-bs-target="#profileModal">
@@ -344,7 +297,6 @@
     </button>
 </div>
 
-<!-- ЗАКРЕПЛЕННАЯ ПАНЕЛЬ ДЕЙСТВИЙ (Только эти кнопки закреплены) -->
 <div class="sticky-group d-flex gap-2 w-100 px-3 py-2" style="position: sticky; top: 0; z-index: 1030; background: #f5f7fa; border-bottom: 1px solid #e3e6ed; max-width: 1100px; margin: 0 auto;">
     <button type="button" class="btn btn-sm btn-brand flex-fill" id="btnPreview">
         <i class="far fa-eye"></i> Предпросмотр
@@ -434,8 +386,6 @@
     </section>
 
 </main>
-
-<!-- ==================== MODALS ==================== -->
 
 <div class="modal fade" id="savedModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
@@ -610,7 +560,6 @@
     </div>
 </div>
 
-<!-- Настройки (налоги + PDF) -->
 <div class="modal fade" id="settingsModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
@@ -773,7 +722,6 @@
     </div>
 </div>
 
-<!-- Модальное окно профиля -->
 <div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
@@ -898,7 +846,6 @@ const state = {
 
 const SUPABASE_READY = true;
 
-/* ===================== SUPABASE CLIENT + AUTH ===================== */
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
 });
@@ -969,7 +916,6 @@ async function cloudDelete(id) {
     return await sbFetch('estimates?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
 }
 
-/* ===================== ЛОКАЛЬНОЕ ХРАНИЛИЩЕ ===================== */
 function loadAllSaved() {
     try { const raw = localStorage.getItem(LS_KEY); return raw ? JSON.parse(raw) : []; }
     catch (e) { return []; }
@@ -987,7 +933,6 @@ function loadDraft() {
 }
 function clearDraft() { localStorage.removeItem(LS_DRAFT); }
 
-/* ===================== НОМЕНКЛАТУРА ===================== */
 function loadCatalog() {
     try {
         const raw = localStorage.getItem(LS_CATALOG);
@@ -1133,7 +1078,6 @@ function saveItemToCatalog(item) {
     showToast(`«${item.name}» сохранено в номенклатуру`);
 }
 
-/* ===================== TOAST / ФОРМАТ ===================== */
 function showToast(msg) {
     const t = document.getElementById('appToast');
     t.textContent = msg;
@@ -1163,12 +1107,10 @@ const blockModalEl = document.getElementById('blockModal');
 function showModal(el) { bootstrap.Modal.getOrCreateInstance(el).show(); }
 function hideModal(el) { const i = bootstrap.Modal.getInstance(el); if (i) i.hide(); }
 
-/* ===================== РЕНДЕР СМЕТЫ ===================== */
 function renderItems() {
     const container = document.getElementById('itemsContainer');
     document.getElementById('itemsCount').textContent = allItems().length;
     
-    // Подсчет блоков
     const blocksCount = state.structure.filter(n => n.type === 'block').length;
     document.getElementById('blocksCount').textContent = blocksCount;
 
@@ -1309,7 +1251,6 @@ function renderItemRow(it, displayIndex, isBlock, blockId, itemIndex, nodeIdx) {
     `;
 }
 
-/* ===================== ИТОГИ ===================== */
 function updateTotals() {
     const sum = allItems().reduce((a, it) => a + it.qty * it.price, 0);
     const tax = state.taxEnabled ? sum * state.taxRate / 100 : 0;
@@ -1321,7 +1262,6 @@ function updateTotals() {
     document.getElementById('taxRow').style.display = state.taxEnabled ? '' : 'none';
 }
 
-/* ===================== КЛИЕНТ ===================== */
 function renderClientCard() {
     const wrap = document.getElementById('clientCard');
     const tbl = document.getElementById('clientCardTable');
@@ -1402,7 +1342,6 @@ document.querySelector('[data-bs-target="#clientModal"]').addEventListener('clic
     openClientModal();
 });
 
-/* ===================== НАСТРОЙКИ (налоги + PDF) ===================== */
 document.getElementById('taxToggleSwitch').addEventListener('change', (e) => {
     state.taxEnabled = e.target.checked;
     updateTotals();
@@ -1449,7 +1388,6 @@ document.getElementById('settingsModal').addEventListener('show.bs.modal', () =>
     document.getElementById('pdfShowBlocks').checked = state.pdfShowBlocks !== false;
 });
 
-/* ===================== ПОЗИЦИИ / БЛОКИ ===================== */
 function openItemModal(opts = {}) {
     const { mode = 'create', blockId = null, itemIndex = null } = opts;
     state.editing = { mode, blockId, itemIndex };
@@ -1593,7 +1531,6 @@ document.getElementById('itemsContainer').addEventListener('click', (e) => {
     }
 });
 
-/* ===================== КНОПКИ ===================== */
 document.getElementById('btnAddItem').addEventListener('click', () => openItemModal({ mode: 'create', blockId: null }));
 document.getElementById('btnAddBlock').addEventListener('click', () => {
     state.editing = { mode: 'createBlock', blockId: null, itemIndex: null };
@@ -1616,7 +1553,6 @@ document.getElementById('itemFromCatalog').addEventListener('click', () => {
     showModal(document.getElementById('itemSelectModal'));
 });
 
-/* ===================== НОМЕНКЛАТУРА — обработчики ===================== */
 document.getElementById('btnCatalogAdd').addEventListener('click', () => openCatalogItemModal(null));
 document.getElementById('catalogItemSave').addEventListener('click', saveCatalogItem);
 document.getElementById('catName').addEventListener('keydown', e => {
@@ -1646,13 +1582,11 @@ document.querySelector('[data-bs-target="#itemSelectModal"]').addEventListener('
     document.getElementById('itemSelectModal').dataset.targetBlockId = '';
 });
 
-/* ===================== АВТОСОХРАНЕНИЕ ЧЕРНОВИКА ===================== */
 ['estimateNumber','estimateDate','estimateTitle','paymentTerms','deadlineTerms'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('input', saveDraft);
 });
 
-/* ===================== COLLECT / APPLY ===================== */
 function collectStateForStorage() {
     return {
         estimateNumber: document.getElementById('estimateNumber').value,
@@ -1685,7 +1619,6 @@ function applyStateFromStorage(payload) {
     if (!state.client) document.getElementById('clientName').textContent = '— не выбран —';
 }
 
-/* ===================== СОХРАНЕНИЕ В ОБЛАКО ===================== */
 async function saveCurrentEstimate() {
     if (!currentUser) { showToast('Войдите в аккаунт'); showModal(authModalEl); return; }
 
@@ -1757,7 +1690,6 @@ async function saveAsNewEstimate() {
     }
 }
 
-/* ===================== ОЧИСТКА ===================== */
 function clearAllFields() {
     if (!confirm('Очистить все поля текущей сметы? Сохранённые сметы останутся в списке.')) return;
 
@@ -1786,7 +1718,6 @@ function clearAllFields() {
     showToast('Все поля очищены');
 }
 
-/* ===================== СПИСОК СОХРАНЁННЫХ ===================== */
 async function renderSavedList() {
     const body = document.getElementById('savedBody');
     const loading = document.getElementById('savedLoading');
@@ -1875,14 +1806,12 @@ document.getElementById('btnOpenSavedMobile').addEventListener('click', () => {
     if (!currentUser) { showToast('Войдите в аккаунт'); showModal(authModalEl); return; }
     renderSavedList();
     showModal(document.getElementById('savedModal'));
-    // Правильное закрытие Offcanvas
     const offcanvasEl = document.getElementById('mobileSidebar');
     const offcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
     if (offcanvas) offcanvas.hide();
 });
 document.getElementById('btnClearAll').addEventListener('click', clearAllFields);
 
-/* ===================== PDF ===================== */
 function collectEstimateData() {
     const number = document.getElementById('estimateNumber').value.trim() || '—';
     const dateVal = document.getElementById('estimateDate').value;
@@ -2393,63 +2322,43 @@ async function loadSubscription() {
 }
 
 function renderSubBanner() {
-    const badgeDesk = document.getElementById('subBadge');
-    const badgeMob = document.getElementById('subBadgeMobile');
+    const badgeDesktop = document.getElementById('subBadge');
+    const badgeMobile = document.getElementById('subBadgeMobile');
     
     if (!currentUser) { 
-        if(badgeDesk) badgeDesk.classList.add('d-none'); 
-        if(badgeMob) badgeMob.classList.add('d-none');
+        if (badgeDesktop) badgeDesktop.classList.add('d-none'); 
+        if (badgeMobile) badgeMobile.classList.add('d-none');
         return; 
     }
     
-    if (!currentSubscription) {
-        if(badgeDesk) {
-            badgeDesk.className = 'sub-badge expired';
-            badgeDesk.textContent = 'Нет подписки';
-            badgeDesk.classList.remove('d-none');
+    let className = 'sub-badge expired';
+    let text = 'Нет подписки';
+    
+    if (currentSubscription) {
+        const s = currentSubscription;
+        const now = new Date();
+        const expires = s.expires_at ? new Date(s.expires_at) : null;
+        const active = s.status === 'active' && (!expires || expires > now);
+        
+        if (!active) {
+            className = 'sub-badge expired'; text = 'Подписка истекла';
+        } else if (s.plan === 'trial' && expires) {
+            const daysLeft = Math.max(0, Math.ceil((expires - now) / (1000 * 60 * 60 * 24)));
+            className = 'sub-badge trial'; text = `Триал: ${daysLeft} дн.`;
+        } else {
+            className = 'sub-badge active'; text = 'Подписка активна';
         }
-        if(badgeMob) {
-            badgeMob.className = 'sub-badge expired';
-            badgeMob.textContent = 'Нет подписки';
-            badgeMob.classList.remove('d-none');
+    }
+    
+    [badgeDesktop, badgeMobile].forEach(badge => {
+        if (badge) {
+            badge.className = className;
+            badge.textContent = text;
+            badge.classList.remove('d-none');
         }
-        return;
-    }
-    
-    const s = currentSubscription;
-    const now = new Date();
-    const expires = s.expires_at ? new Date(s.expires_at) : null;
-    const active = s.status === 'active' && (!expires || expires > now);
-    
-    let className = '';
-    let text = '';
-    
-    if (!active) { 
-        className = 'sub-badge expired'; 
-        text = 'Подписка истекла'; 
-    } else if (s.plan === 'trial' && expires) {
-        const daysLeft = Math.max(0, Math.ceil((expires - now) / (1000 * 60 * 60 * 24)));
-        className = 'sub-badge trial'; 
-        text = `Триал: ${daysLeft} дн.`;
-    } else { 
-        className = 'sub-badge active'; 
-        text = 'Подписка активна'; 
-    }
-    
-    if(badgeDesk) {
-        badgeDesk.className = className;
-        badgeDesk.textContent = text;
-        badgeDesk.classList.remove('d-none');
-    }
-    
-    if (badgeMob) {
-        badgeMob.className = className;
-        badgeMob.textContent = text;
-        badgeMob.classList.remove('d-none');
-    }
+    });
 }
 
-/* ===================== ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ ===================== */
 async function loadProfile() {
     if (!currentUser) { userProfile = null; return; }
     
@@ -2516,8 +2425,6 @@ function openProfileModal() {
     document.getElementById('profPhone').value = p.contact_phone || '';
     document.getElementById('profEmail').value = p.contact_email || '';
     
-    document.getElementById('profileEmailDisplay').textContent = currentUser ? currentUser.email : '—';
-
     const previewWrap = document.getElementById('profLogoPreviewWrap');
     const previewImg = document.getElementById('profLogoPreview');
     if (p.logo_url) {
@@ -2642,40 +2549,77 @@ document.getElementById('btnProfile').addEventListener('click', (e) => {
 });
 document.getElementById('btnProfileMobile').addEventListener('click', (e) => {
     e.preventDefault();
-    openProfileModal();
-    // Правильное закрытие Offcanvas
+    // Закрываем сайдбар
     const offcanvasEl = document.getElementById('mobileSidebar');
     const offcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
     if (offcanvas) offcanvas.hide();
+    
+    openProfileModal();
 });
 
+// ИСПРАВЛЕНИЕ: Безопасное добавление слушателя для btnLogout (кнопки может не быть в HTML)
+const btnLogoutEl = document.getElementById('btnLogout');
+if (btnLogoutEl) {
+    btnLogoutEl.addEventListener('click', async () => {
+        await sb.auth.signOut();
+        showToast('Вы вышли из аккаунта');
+    });
+}
+
+// ИСПРАВЛЕНИЕ: Обработчик кнопки "Выйти" внутри профиля
 document.getElementById('btnLogoutProfile').addEventListener('click', async () => {
-    if (!confirm('Вы уверены, что хотите выйти?')) return;
-    
-    await sb.auth.signOut();
-    hideModal(document.getElementById('profileModal'));
-    
-    currentUser = null;
-    currentSubscription = null;
-    userProfile = null;
-    
-    updateAuthUI();
-    showToast('Вы вышли из аккаунта');
+    try {
+        // 1. Закрываем модалку профиля
+        hideModal(document.getElementById('profileModal'));
+        
+        // 2. Ждем завершения анимации (400 мс)
+        await new Promise(r => setTimeout(r, 400));
+        
+        // 3. Выходим
+        await sb.auth.signOut();
+        showToast('Вы вышли из аккаунта');
+    } catch (e) {
+        console.error('Ошибка выхода:', e);
+        showToast('Ошибка выхода: ' + e.message);
+    }
 });
 
 function updateAuthUI() {
     const loggedIn = !!currentUser;
     
-    const btnProf = document.getElementById('btnProfile');
-    const btnProfMob = document.getElementById('btnProfileMobile');
+    const userChip = document.getElementById('userChip');
+    if (userChip) userChip.classList.toggle('d-none', !loggedIn);
     
-    if(btnProf) btnProf.classList.toggle('d-none', !loggedIn);
-    if(btnProfMob) btnProfMob.classList.toggle('d-none', !loggedIn);
-
+    const btnLogout = document.getElementById('btnLogout');
+    if (btnLogout) btnLogout.classList.toggle('d-none', !loggedIn);
+    
+    const btnProfile = document.getElementById('btnProfile');
+    if (btnProfile) btnProfile.classList.toggle('d-none', !loggedIn);
+    
+    const btnProfileMobile = document.getElementById('btnProfileMobile');
+    if (btnProfileMobile) btnProfileMobile.classList.toggle('d-none', !loggedIn);
+    
+    if (loggedIn) {
+        const userEmail = document.getElementById('userEmail');
+        if (userEmail) userEmail.textContent = currentUser.email || '—';
+        
+        const profileEmailDisplay = document.getElementById('profileEmailDisplay');
+        if (profileEmailDisplay) profileEmailDisplay.textContent = currentUser.email || '—';
+    }
+    
     if (!loggedIn) {
-        setTimeout(() => showModal(authModalEl), 100);
+        const profileModal = document.getElementById('profileModal');
+        if (profileModal) hideModal(profileModal);
+        
+        setTimeout(() => {
+            if (!currentUser) {
+                const authModalEl = document.getElementById('authModal');
+                if (authModalEl) showModal(authModalEl);
+            }
+        }, 500);
     } else {
-        hideModal(authModalEl);
+        const authModalEl = document.getElementById('authModal');
+        if (authModalEl) hideModal(authModalEl);
     }
 }
 
@@ -2685,35 +2629,18 @@ sb.auth.onAuthStateChange(async (event, session) => {
     if (currentUser) {
         await loadSubscription();
         await loadProfile();
-    } else {
-        currentSubscription = null;
+    } else { 
+        currentSubscription = null; 
         userProfile = null;
-        renderSubBanner();
+        renderSubBanner(); 
     }
 });
 
-/* ===================== СТАРТ ===================== */
 (async function init() {
-    const settings = loadGlobalSettings();
-    if (settings) {
-        if (typeof settings.taxEnabled === 'boolean') state.taxEnabled = settings.taxEnabled;
-        if (typeof settings.taxRate === 'number') state.taxRate = settings.taxRate;
-        if (typeof settings.taxName === 'string') state.taxName = settings.taxName;
-        if (typeof settings.pdfShowDirector === 'boolean') state.pdfShowDirector = settings.pdfShowDirector;
-        if (typeof settings.pdfShowEmail === 'boolean') state.pdfShowEmail = settings.pdfShowEmail;
-        if (typeof settings.pdfShowPhone === 'boolean') state.pdfShowPhone = settings.pdfShowPhone;
-        if (typeof settings.pdfShowBlocks === 'boolean') state.pdfShowBlocks = settings.pdfShowBlocks;
-    }
-
     const draft = loadDraft();
     if (draft) applyStateFromStorage(draft);
-
     renderItems();
     renderClientCard();
-
-    document.getElementById('taxToggleSwitch').checked = state.taxEnabled;
-    document.getElementById('taxRate').value = state.taxRate;
-    document.getElementById('taxName').value = state.taxName;
 
     const { data: { session } } = await sb.auth.getSession();
     currentUser = session?.user || null;
