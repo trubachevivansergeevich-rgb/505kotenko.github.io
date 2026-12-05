@@ -297,11 +297,11 @@
                 vertical-align: middle;
             }
 
-            /* Ширина колонок */
-            .estimate-table th.col-name, .estimate-table td.col-name { width: 45%; }
+            /* Перераспределение ширины колонок (в сумме 100%) */
+            .estimate-table th.col-name, .estimate-table td.col-name { width: 42%; }
             .estimate-table th.col-qty, .estimate-table td.col-qty { width: 10%; text-align: center; font-size: 10px; }
-            .estimate-table th.col-price-sum, .estimate-table td.col-price-sum { width: 25%; text-align: right; padding-right: 4px; }
-            .estimate-table th.actions, .estimate-table td.actions { width: 20%; padding: 4px 0; }
+            .estimate-table th.col-price-sum, .estimate-table td.col-price-sum { width: 26%; text-align: right; padding-right: 2px; }
+            .estimate-table th.actions, .estimate-table td.actions { width: 22%; padding: 4px 0; }
 
             /* Шапка Цена/Сумма */
             .estimate-table th.col-price-sum {
@@ -320,14 +320,13 @@
             .estimate-table td.actions {
                 display: flex;
                 flex-direction: column;
-                align-items: flex-end; /* Прижаты вправо */
+                align-items: center; /* Центрируем кнопки в своей ячейке */
                 justify-content: center;
-                gap: 4px;
-                padding-right: 4px;
+                gap: 3px;
             }
             .estimate-table td.actions .btn {
-                width: 26px;
-                height: 26px;
+                width: 22px; /* Уменьшили размер */
+                height: 22px;
                 padding: 0;
                 display: flex;
                 align-items: center;
@@ -369,12 +368,12 @@
             }
             .block-actions .btn { 
                 flex: 1; 
-                font-size: 9px; /* Было 12px */
-                padding: 3px 4px; /* Было 8px */
-                min-height: 24px; /* Компактная высота */
+                font-size: 9px; 
+                padding: 3px 4px; 
+                min-height: 24px; 
             }
             .block-actions .btn i {
-                font-size: 10px; /* Маленькие иконки */
+                font-size: 10px; 
                 margin-right: 2px !important;
             }
 
@@ -1243,7 +1242,6 @@ function renderItems() {
     let blockNum = 0;
     let topCounter = 0;
 
-    // Вспомогательная функция для генерации таблицы
     const generateTableHTML = (nodes, isBlock, blockId = null, bNum = 0) => {
         if (!nodes.length && !isBlock) return ''; 
 
@@ -1296,7 +1294,6 @@ function renderItems() {
             blockNum++;
             const blockSum = node.items.reduce((a, it) => a + it.qty * it.price, 0);
 
-            // Заголовок блока
             html += `
                 <div class="block-header-container mx-2 mx-md-0 mt-4 mb-2">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -1321,7 +1318,6 @@ function renderItems() {
                 </div>
             `;
 
-            // Таблица блока
             html += `<div class="mb-4 mx-2 mx-md-0">${generateTableHTML(node.items, true, node.id, blockNum)}</div>`;
         }
     });
@@ -1359,7 +1355,6 @@ function renderItemRow(it, displayIndex, isBlock, blockId, itemIndex, nodeIdx) {
             <td class="col-qty num">${it.qty}</td>
             <td class="col-price num d-none d-md-table-cell">${fmt(it.price)}</td>
             <td class="col-sum num fw-semibold d-none d-md-table-cell">${fmt(it.qty * it.price)}</td>
-            <!-- Мобильная колонка Цена/Сумма -->
             <td class="col-price-sum num d-md-none">
                 <div class="price-val">${fmt(it.price)}</div>
                 <div class="sum-val fw-semibold">${fmt(it.qty * it.price)}</div>
