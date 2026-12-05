@@ -297,11 +297,11 @@
                 vertical-align: middle;
             }
 
-            /* Перераспределение ширины колонок */
-            .estimate-table th.col-name, .estimate-table td.col-name { width: 40%; }
+            /* Ширина колонок */
+            .estimate-table th.col-name, .estimate-table td.col-name { width: 43%; }
             .estimate-table th.col-qty, .estimate-table td.col-qty { width: 10%; text-align: center; font-size: 10px; }
-            .estimate-table th.col-price-sum, .estimate-table td.col-price-sum { width: 28%; text-align: right; padding-right: 6px; }
-            .estimate-table th.actions, .estimate-table td.actions { width: 22%; padding: 4px 8px 4px 0; }
+            .estimate-table th.col-price-sum, .estimate-table td.col-price-sum { width: 27%; text-align: right; padding-right: 4px; }
+            .estimate-table th.actions, .estimate-table td.actions { width: 20%; padding: 4px 0; text-align: center; }
 
             /* Шапка Цена/Сумма */
             .estimate-table th.col-price-sum {
@@ -316,15 +316,16 @@
                 width: 80%;
             }
 
-            /* Кнопки в ячейке (вертикально, выровнены ВПРАВО) */
-            .estimate-table td.actions {
+            /* Кнопки в ячейке (вертикально) */
+            /* Важно: мы не ставим display: flex на td.actions, мы ставим его на внутренний div */
+            .actions-wrapper {
                 display: flex;
                 flex-direction: column;
-                align-items: flex-end; /* ВЫРАВНИВАНИЕ ПО ПРАВОМУ КРАЮ */
+                align-items: center; /* Центрируем кнопки внутри ячейки */
                 justify-content: center;
                 gap: 4px;
             }
-            .estimate-table td.actions .btn {
+            .actions-wrapper .btn {
                 width: 24px;
                 height: 24px;
                 padding: 0;
@@ -334,7 +335,7 @@
                 margin: 0 !important;
                 font-size: 10px;
             }
-            .estimate-table td.actions .btn i {
+            .actions-wrapper .btn i {
                 margin: 0 !important;
             }
 
@@ -359,7 +360,6 @@
             }
             .block-title { font-size: 14px; }
             
-            /* Уменьшаем кнопки блока (на 80%) */
             .block-actions { 
                 width: 100%; 
                 justify-content: space-between; 
@@ -1359,7 +1359,12 @@ function renderItemRow(it, displayIndex, isBlock, blockId, itemIndex, nodeIdx) {
                 <div class="price-val">${fmt(it.price)}</div>
                 <div class="sum-val fw-semibold">${fmt(it.qty * it.price)}</div>
             </td>
-            <td class="actions">${editBtn}${plusBtn}${delBtn}</td>
+            <td class="actions">
+                <!-- Обертка для выравнивания кнопок -->
+                <div class="actions-wrapper">
+                    ${editBtn}${plusBtn}${delBtn}
+                </div>
+            </td>
         </tr>
     `;
 }
