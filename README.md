@@ -37,7 +37,7 @@
             align-items: center;
         }
 
-        /* Верхняя панель (Мобильная) */
+        /* Верхняя панель (Мобильная) - больше НЕ закреплена */
         .mobile-topbar {
             display: none;
             justify-content: space-between;
@@ -45,13 +45,13 @@
             padding: 10px 15px;
             background: #fff;
             border-bottom: 1px solid #e3e6ed;
-            position: sticky;
-            top: 0;
-            z-index: 1020;
+            position: relative; /* Убрали sticky */
+            z-index: 1000;
         }
         .mobile-topbar .right-actions {
             display: flex;
             gap: 8px;
+            margin-left: auto; /* Прижимает кнопки вправо */
         }
 
         .btn-dark-gray {
@@ -212,9 +212,7 @@
             .desktop-topbar { display: none !important; }
             .mobile-topbar { display: flex; }
 
-            .section-title {
-                font-size: 14px; margin: 15px auto 8px;
-            }
+            .section-title { font-size: 14px; margin: 15px auto 8px; }
 
             .estimate-wrap { padding: 0 10px 15px; }
             .card-soft .card-head { padding: 12px 14px; font-size: 14px; }
@@ -266,7 +264,7 @@
             .block-actions .btn { flex: 1; font-size: 9px; padding: 3px 4px; min-height: 24px; }
             .block-actions .btn i { font-size: 10px; margin-right: 2px !important; }
 
-            /* Настройка Saved Table для мобилок (чтобы влезало) */
+            /* Настройка Saved Table для мобилок */
             .saved-table th, .saved-table td { padding: 6px 4px; font-size: 11px; }
             .saved-table .btn { font-size: 10px; padding: 2px 6px; }
             .saved-table .actions { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
@@ -284,9 +282,9 @@
 </head>
 <body>
 
-<!-- МОБИЛЬНАЯ ШАПКА -->
+<!-- МОБИЛЬНАЯ ШАПКА (Не закреплена) -->
 <div class="mobile-topbar">
-    <button class="btn btn-sm btn-dark-gray" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar">
+    <button class="btn btn-sm btn-dark-gray me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar">
         <i class="fas fa-bars"></i>
     </button>
     <div class="right-actions">
@@ -347,8 +345,8 @@
     </button>
 </div>
 
-<!-- ЗАКРЕПЛЕННАЯ ПАНЕЛЬ ДЕЙСТВИЙ (Одинакова для всех) -->
-<div class="sticky-group d-flex gap-2 w-100 px-3 py-2" style="position: sticky; top: 0; z-index: 1010; background: #f5f7fa; border-bottom: 1px solid #e3e6ed; max-width: 1100px; margin: 0 auto;">
+<!-- ЗАКРЕПЛЕННАЯ ПАНЕЛЬ ДЕЙСТВИЙ (Только эти кнопки закреплены) -->
+<div class="sticky-group d-flex gap-2 w-100 px-3 py-2" style="position: sticky; top: 0; z-index: 1030; background: #f5f7fa; border-bottom: 1px solid #e3e6ed; max-width: 1100px; margin: 0 auto;">
     <button type="button" class="btn btn-sm btn-brand flex-fill" id="btnPreview">
         <i class="far fa-eye"></i> Предпросмотр
     </button>
@@ -403,7 +401,6 @@
     </div>
 
     <section class="card-soft">
-        <!-- ЗАГОЛОВОК С ДВУМЯ СЧЕТЧИКАМИ -->
         <div class="card-head flex-column align-items-start gap-2">
             <div class="d-flex w-100 align-items-center">
                 <i class="fas fa-layer-group text-primary me-2"></i> Позиции сметы
@@ -789,7 +786,6 @@
                 <div id="profileError" class="alert alert-danger d-none py-2"></div>
                 <div id="profileSuccess" class="alert alert-success d-none py-2"></div>
 
-                <!-- ИСПРАВЛЕНО: text-truncate для длинной почты -->
                 <div class="d-flex justify-content-between align-items-center mb-4 p-3 bg-light rounded border">
                     <div class="d-flex align-items-center gap-2 overflow-hidden">
                         <i class="fas fa-user-circle fa-2x text-secondary flex-shrink-0"></i>
