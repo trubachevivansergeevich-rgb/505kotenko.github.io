@@ -155,22 +155,21 @@
         .estimate-table td { padding: 10px 12px; border-bottom: 1px solid #eef0f4; vertical-align: middle; }
         .estimate-table .num { text-align: right; white-space: nowrap; }
         .estimate-table .actions { text-align: right; width: 110px; }
-        .empty-row td { text-align: center; color: #9aa0ac; padding: 30px; font-style: italic; }
 
-        .block-row td {
-            background: #eef4fd;
-            border-top: 2px solid var(--brand);
-            border-bottom: 1px solid #dbe6f7;
-            padding: 12px;
+        /* Контейнер для блока */
+        .block-header-container {
+            background-color: #f8fbff;
+            border: 1px solid #e3e6ed;
+            border-left: 4px solid var(--brand);
+            border-radius: 8px;
+            padding: 12px 16px;
         }
-        .block-row .block-title {
+        .block-title {
             display: flex; align-items: center; gap: 8px;
             font-weight: 700; color: #1a1d29; font-size: 15px;
             flex-wrap: wrap;
         }
-        .block-row .block-title i { color: var(--brand); }
-        .block-row .block-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
-        .block-row .block-actions .btn { white-space: nowrap; }
+        .block-actions { display: flex; gap: 8px; }
 
         .item-in-block td:first-child { padding-left: 38px; position: relative; }
         .item-in-block td:first-child::before {
@@ -293,16 +292,16 @@
                 font-size: 11px; 
             }
             .estimate-table th, .estimate-table td { 
-                padding: 6px 4px; 
+                padding: 6px 2px; 
                 word-break: break-word;
                 vertical-align: middle;
             }
 
             /* Ширина колонок */
-            .estimate-table th.col-name, .estimate-table td.col-name { width: 48%; }
-            .estimate-table th.col-qty, .estimate-table td.col-qty { width: 14%; text-align: center; font-size: 10px; }
-            .estimate-table th.col-price-sum, .estimate-table td.col-price-sum { width: 24%; }
-            .estimate-table th.actions, .estimate-table td.actions { width: 14%; }
+            .estimate-table th.col-name, .estimate-table td.col-name { width: 44%; }
+            .estimate-table th.col-qty, .estimate-table td.col-qty { width: 12%; text-align: center; font-size: 10px; }
+            .estimate-table th.col-price-sum, .estimate-table td.col-price-sum { width: 24%; text-align: right; }
+            .estimate-table th.actions, .estimate-table td.actions { width: 20%; padding-right: 6px; }
 
             /* Шапка Цена/Сумма */
             .estimate-table th.col-price-sum {
@@ -313,22 +312,22 @@
             .estimate-table th.col-price-sum .divider {
                 display: block;
                 border-top: 1px solid #ccc;
-                margin: 2px 0;
-                width: 100%;
+                margin: 2px auto;
+                width: 80%;
             }
 
             /* Кнопки в ячейке (вертикально) */
             .estimate-table td.actions {
                 display: flex;
                 flex-direction: column;
-                align-items: center;
+                align-items: flex-end; /* Выравнивание по правому краю */
                 justify-content: center;
                 gap: 4px;
-                padding: 4px 2px;
+                padding: 4px 6px 4px 0;
             }
             .estimate-table td.actions .btn {
-                width: 24px;
-                height: 24px;
+                width: 26px;
+                height: 26px;
                 padding: 0;
                 display: flex;
                 align-items: center;
@@ -353,6 +352,19 @@
             /* Корректировка отступа для вложенных позиций */
             .estimate-table .item-in-block td.col-name { padding-left: 20px; }
             .estimate-table .item-in-block td.col-name::before { left: 4px; }
+
+            /* Заголовок блока на мобильных */
+            .block-header-container {
+                padding: 10px;
+                margin-top: 15px !important;
+            }
+            .block-title { font-size: 14px; }
+            .block-actions { 
+                width: 100%; 
+                justify-content: space-between; 
+                margin-top: 8px;
+            }
+            .block-actions .btn { flex: 1; font-size: 12px; }
 
             /* Прочее */
             .saved-table th, .saved-table td { padding: 8px 6px; font-size: 13px; }
@@ -449,29 +461,8 @@
             <i class="fas fa-layer-group text-primary"></i> Позиции сметы
             <span class="badge bg-light text-dark ms-auto" id="itemsCount">0</span>
         </div>
-        <div class="table-responsive">
-            <table class="estimate-table">
-                <thead>
-                    <tr>
-                        <th class="col-name">Наименование</th>
-                        <th class="col-unit d-none d-md-table-cell">Ед.</th>
-                        <th class="col-qty num">Кол-во</th>
-                        <th class="col-price num d-none d-md-table-cell">Цена</th>
-                        <th class="col-sum num d-none d-md-table-cell">Сумма</th>
-                        <!-- Мобильная шапка Цена/Сумма -->
-                        <th class="col-price-sum num d-md-none">
-                            ЦЕНА
-                            <span class="divider"></span>
-                            СУММА
-                        </th>
-                        <th class="actions"></th>
-                    </tr>
-                </thead>
-                <tbody id="itemsBody">
-                    <tr class="empty-row"><td colspan="7">Нет позиций. Нажмите «Добавить позицию» или «Добавить блок».</td></tr>
-                </tbody>
-            </table>
-        </div>
+        <!-- Контейнер для динамического рендера таблиц и блоков -->
+        <div id="itemsContainer" class="card-body-soft pt-3 pb-3"></div>
     </section>
 
     <section class="card-soft">
@@ -1226,82 +1217,131 @@ function hideModal(el) { const i = bootstrap.Modal.getInstance(el); if (i) i.hid
 
 /* ===================== РЕНДЕР СМЕТЫ ===================== */
 function renderItems() {
-    const body = document.getElementById('itemsBody');
+    const container = document.getElementById('itemsContainer');
     document.getElementById('itemsCount').textContent = allItems().length;
 
     if (!state.structure.length) {
-        body.innerHTML = '<tr class="empty-row"><td colspan="7">Нет позиций. Нажмите «Добавить позицию» или «Добавить блок».</td></tr>';
+        container.innerHTML = '<div class="text-center text-muted py-5">Нет позиций. Нажмите «Добавить позицию» или «Добавить блок».</div>';
         updateTotals();
         return;
     }
 
     let html = '';
+    let topLevelNodes = []; // Array of { data, nodeIdx }
     let blockNum = 0;
-    let topItemNum = 0;
+    let topCounter = 0;
+
+    // Вспомогательная функция для генерации таблицы
+    const generateTableHTML = (nodes, isBlock, blockId = null, bNum = 0) => {
+        if (!nodes.length && !isBlock) return ''; // Не рендерим пустую таблицу для верхнего уровня
+
+        let tableHtml = `
+            <div class="table-responsive">
+                <table class="estimate-table">
+                    <thead>
+                        <tr>
+                            <th class="col-name">Наименование</th>
+                            <th class="col-unit d-none d-md-table-cell">Ед.</th>
+                            <th class="col-qty num">Кол-во</th>
+                            <th class="col-price num d-none d-md-table-cell">Цена</th>
+                            <th class="col-sum num d-none d-md-table-cell">Сумма</th>
+                            <th class="col-price-sum num d-md-none">
+                                ЦЕНА
+                                <span class="divider"></span>
+                                СУММА
+                            </th>
+                            <th class="actions"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+
+        if (!nodes.length && isBlock) {
+            tableHtml += `<tr><td colspan="7" class="text-center text-muted small py-3 fst-italic">— в блоке пока нет позиций —</td></tr>`;
+        } else {
+            nodes.forEach((it, idx) => {
+                if (isBlock) {
+                    tableHtml += renderItemRow(it, `${bNum}.${idx + 1}`, true, blockId, idx, null);
+                } else {
+                    tableHtml += renderItemRow(it.data, String(++topCounter), false, null, null, it.nodeIdx);
+                }
+            });
+        }
+
+        tableHtml += `</tbody></table></div>`;
+        return tableHtml;
+    };
 
     state.structure.forEach((node, nodeIdx) => {
         if (node.type === 'item') {
-            topItemNum++;
-            html += renderItemRow(node.data, String(topItemNum), { inBlock: false, nodeIdx });
-        } else {
+            // Собираем позиции вне блоков
+            topLevelNodes.push({ data: node.data, nodeIdx });
+        } else if (node.type === 'block') {
+            // Если есть накопленные позиции вне блоков, рендерим их таблицу
+            if (topLevelNodes.length > 0) {
+                html += `<div class="mb-4">${generateTableHTML(topLevelNodes, false)}</div>`;
+                topLevelNodes = [];
+            }
+
             blockNum++;
             const blockSum = node.items.reduce((a, it) => a + it.qty * it.price, 0);
+
+            // Рендерим заголовок блока (НАД таблицей)
             html += `
-                <tr class="block-row">
-                    <td colspan="7">
-                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <div class="block-title">
-                                <i class="fas fa-folder"></i>
-                                ${blockNum}. ${escapeHtml(node.name)}
-                                <span class="badge bg-white text-primary ms-2">${node.items.length} поз.</span>
-                                <span class="badge bg-primary ms-1">${fmt(blockSum)}</span>
-                            </div>
-                            <div class="block-actions">
-                                <button type="button" class="btn btn-sm btn-outline-primary" data-action="add-to-block" data-block-id="${node.id}">
-                                    <i class="fas fa-plus me-1"></i>Добавить позицию
-                                </button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="rename-block" data-block-id="${node.id}" title="Переименовать">
-                                    <i class="fas fa-pen"></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-outline-danger" data-action="remove-block" data-block-id="${node.id}" title="Удалить блок">
-                                    <i class="far fa-trash"></i>
-                                </button>
-                            </div>
+                <div class="block-header-container mx-2 mx-md-0 mt-4 mb-2">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div class="block-title">
+                            <i class="fas fa-folder text-primary fs-5"></i>
+                            <span class="fs-5 fw-bold">${blockNum}. ${escapeHtml(node.name)}</span>
+                            <span class="badge bg-light text-dark border">${node.items.length} поз.</span>
+                            <span class="badge bg-primary">${fmt(blockSum)}</span>
                         </div>
-                    </td>
-                </tr>
+                        <div class="block-actions">
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-action="add-to-block" data-block-id="${node.id}">
+                                <i class="fas fa-plus me-1"></i>Добавить позицию
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-action="rename-block" data-block-id="${node.id}">
+                                <i class="fas fa-pen"></i>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" data-action="remove-block" data-block-id="${node.id}">
+                                <i class="far fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
             `;
-            if (!node.items.length) {
-                html += `<tr class="item-in-block"><td colspan="7" class="text-muted small fst-italic">— в блоке пока нет позиций —</td></tr>`;
-            } else {
-                node.items.forEach((it, idx) => {
-                    html += renderItemRow(it, `${blockNum}.${idx + 1}`, { inBlock: true, blockId: node.id, itemIndex: idx });
-                });
-            }
+
+            // Рендерим таблицу для позиций этого блока
+            html += `<div class="mb-4 mx-2 mx-md-0">${generateTableHTML(node.items, true, node.id, blockNum)}</div>`;
         }
     });
 
-    body.innerHTML = html;
+    // Если остались позиции вне блоков (в конце списка)
+    if (topLevelNodes.length > 0) {
+        html += `<div class="mb-4 mx-2 mx-md-0">${generateTableHTML(topLevelNodes, false)}</div>`;
+    }
+
+    container.innerHTML = html;
     updateTotals();
 }
 
-function renderItemRow(it, index, ctx) {
-    const editBtn = ctx.inBlock
-        ? `<button type="button" class="btn btn-sm btn-outline-secondary" data-action="edit-item" data-block-id="${ctx.blockId}" data-item-index="${ctx.itemIndex}"><i class="fas fa-pen"></i></button>`
-        : `<button type="button" class="btn btn-sm btn-outline-secondary" data-action="edit-item" data-node="${ctx.nodeIdx}"><i class="fas fa-pen"></i></button>`;
+function renderItemRow(it, displayIndex, isBlock, blockId, itemIndex, nodeIdx) {
+    const editBtn = isBlock
+        ? `<button type="button" class="btn btn-sm btn-outline-secondary" data-action="edit-item" data-block-id="${blockId}" data-item-index="${itemIndex}"><i class="fas fa-pen"></i></button>`
+        : `<button type="button" class="btn btn-sm btn-outline-secondary" data-action="edit-item" data-node="${nodeIdx}"><i class="fas fa-pen"></i></button>`;
 
-    const plusBtn = ctx.inBlock
-        ? `<button type="button" class="btn btn-sm btn-outline-primary" data-action="save-to-catalog" data-block-id="${ctx.blockId}" data-item-index="${ctx.itemIndex}" title="Сохранить в номенклатуру"><i class="fas fa-plus"></i></button>`
-        : `<button type="button" class="btn btn-sm btn-outline-primary" data-action="save-to-catalog" data-node="${ctx.nodeIdx}" title="Сохранить в номенклатуру"><i class="fas fa-plus"></i></button>`;
+    const plusBtn = isBlock
+        ? `<button type="button" class="btn btn-sm btn-outline-primary" data-action="save-to-catalog" data-block-id="${blockId}" data-item-index="${itemIndex}" title="Сохранить в номенклатуру"><i class="fas fa-plus"></i></button>`
+        : `<button type="button" class="btn btn-sm btn-outline-primary" data-action="save-to-catalog" data-node="${nodeIdx}" title="Сохранить в номенклатуру"><i class="fas fa-plus"></i></button>`;
 
-    const delBtn = ctx.inBlock
-        ? `<button type="button" class="btn btn-sm btn-outline-danger" data-action="del-item" data-block-id="${ctx.blockId}" data-item-index="${ctx.itemIndex}"><i class="far fa-trash"></i></button>`
-        : `<button type="button" class="btn btn-sm btn-outline-danger" data-action="del-item" data-node="${ctx.nodeIdx}"><i class="far fa-trash"></i></button>`;
+    const delBtn = isBlock
+        ? `<button type="button" class="btn btn-sm btn-outline-danger" data-action="del-item" data-block-id="${blockId}" data-item-index="${itemIndex}"><i class="far fa-trash"></i></button>`
+        : `<button type="button" class="btn btn-sm btn-outline-danger" data-action="del-item" data-node="${nodeIdx}"><i class="far fa-trash"></i></button>`;
 
     return `
-        <tr class="${ctx.inBlock ? 'item-in-block' : ''}">
+        <tr class="${isBlock ? 'item-in-block' : ''}">
             <td class="col-name">
-                <span class="item-index">${index}</span>
+                <span class="item-index">${displayIndex}</span>
                 <span class="fw-semibold">${escapeHtml(it.name)}</span>
                 ${it.desc ? `<small class="text-muted d-block">${escapeHtml(it.desc)}</small>` : ''}
                 ${it.sku ? `<small class="text-muted d-block">Арт: ${escapeHtml(it.sku)}</small>` : ''}
@@ -1558,7 +1598,7 @@ function saveBlock() {
     saveDraft();
 }
 
-document.getElementById('itemsBody').addEventListener('click', (e) => {
+document.getElementById('itemsContainer').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
     const action = btn.dataset.action;
