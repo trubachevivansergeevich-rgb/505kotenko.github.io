@@ -33,7 +33,7 @@
             margin-left: auto;
             margin-right: auto;
             box-sizing: border-box;
-            flex-wrap: wrap; /* Чтобы кнопки переносились, если не влезают */
+            flex-wrap: wrap;
         }
 
         /* Стили для закрепленного блока */
@@ -48,14 +48,14 @@
             box-shadow: 0 4px 6px -6px rgba(0,0,0,0.1);
         }
 
-        /* Общие стили для кнопок в группах */
+        /* Общие стили для кнопок */
         .action-group .btn {
-            flex: 1 1 30%; /* Кнопки растягиваются на равную ширину */
+            flex: 1 1 30%;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
-            white-space: normal; /* Разрешаем перенос текста */
+            white-space: normal;
             text-align: center;
             line-height: 1.2;
             font-size: 14px;
@@ -63,8 +63,48 @@
             min-height: 40px;
         }
 
+        /* Новые стили для кнопок */
+        .btn-dark-gray {
+            background-color: #4a4f5c;
+            border-color: #4a4f5c;
+            color: #fff;
+        }
+        .btn-dark-gray:hover {
+            background-color: #3b3f4a;
+            border-color: #3b3f4a;
+            color: #fff;
+        }
+
+        .btn-outline-green {
+            background-color: transparent;
+            border-color: #198754;
+            color: #198754;
+        }
+        .btn-outline-green:hover {
+            background-color: #198754;
+            color: #fff;
+        }
+
+        .btn-brand { background: var(--brand); border-color: var(--brand); color: #fff; }
+        .btn-brand:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+
+        /* Заголовки разделов */
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1d29;
+            margin: 20px auto 12px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #eef0f4;
+            max-width: 1100px;
+            padding-left: 15px;
+            padding-right: 15px;
+            box-sizing: border-box;
+        }
+
+        /* Остальные стили */
         .sub-badge {
-            flex: 1 1 30%; /* Бейдж тоже занимает место в ряду */
+            flex: 1 1 30%;
             display: flex; 
             align-items: center; 
             justify-content: center;
@@ -78,7 +118,6 @@
         .sub-badge.active { background: #d1e7dd; color: #0f5132; border: 1px solid #badbcc; }
         .sub-badge.expired { background: #f8d7da; color: #842029; border: 1px solid #f5c2c7; }
 
-        /* Основной контент */
         .estimate-wrap { padding: 0 15px 20px; max-width: 1100px; margin: 0 auto; }
         
         .card-soft {
@@ -162,8 +201,6 @@
             padding: 12px 18px; background: #fff;
             border: 1px solid #e3e6ed; border-radius: 10px; margin-bottom: 18px;
         }
-        .btn-brand { background: var(--brand); border-color: var(--brand); color: #fff; }
-        .btn-brand:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
 
         .totals-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; }
         .totals-row.total-final {
@@ -232,24 +269,62 @@
                 padding: 6px 4px;
                 min-height: 36px;
             }
-            /* Прячем иконки в некоторых кнопках, чтобы текст влез */
+            
+            /* Скрываем иконки в кнопках для экономии места */
             .action-group .btn i { display: none; }
             .action-group .btn.keep-icon i { display: inline-block; margin-right: 4px; }
 
-            /* Уменьшаем отступы основного контента */
+            .section-title {
+                font-size: 14px;
+                margin: 15px auto 8px;
+            }
+
             .estimate-wrap { padding: 0 10px 15px; }
             .card-soft .card-head { padding: 12px 14px; font-size: 14px; }
             .card-soft .card-body-soft { padding: 14px; }
             .estimate-title-input { font-size: 20px; }
             
-            /* Настройка тулбара (Добавить позицию и т.д.) */
             .toolbar { padding: 10px 14px; gap: 6px; }
-            .toolbar .btn { font-size: 13px; flex: 1 1 45%; } /* Кнопки в 2 колонки */
+            .toolbar .btn { font-size: 13px; flex: 1 1 45%; }
             
-            .estimate-table th, .estimate-table td { padding: 8px 6px; font-size: 13px; }
+            /* Настройка таблицы для мобильных (без свайпа) */
+            .estimate-table { 
+                table-layout: fixed; 
+                width: 100%; 
+                font-size: 11px; 
+            }
+            .estimate-table th, .estimate-table td { 
+                padding: 6px 2px; 
+                word-break: break-word;
+            }
+            /* Скрываем колонку "Ед." */
+            .estimate-table th:nth-child(2),
+            .estimate-table td:nth-child(2) { display: none; }
+            
+            /* Распределяем ширину колонок */
+            .estimate-table th:nth-child(1) { width: 35%; }
+            .estimate-table th:nth-child(3) { width: 15%; text-align: center; }
+            .estimate-table th:nth-child(4) { width: 15%; text-align: right; }
+            .estimate-table th:nth-child(5) { width: 15%; text-align: right; }
+            .estimate-table th:nth-child(6) { width: 20%; }
+            
+            .estimate-table .actions { 
+                display: flex; 
+                flex-wrap: wrap; 
+                justify-content: flex-end; 
+                gap: 2px; 
+                padding-right: 4px;
+            }
+            .estimate-table .actions .btn { 
+                padding: 2px 4px; 
+                font-size: 10px; 
+                margin: 0;
+            }
+
             .block-row .block-actions { justify-content: flex-start; }
-            .item-in-block td:first-child { padding-left: 28px; }
-            .item-in-block td:first-child::before { left: 10px; }
+            .item-in-block td:first-child { padding-left: 20px; }
+            .item-in-block td:first-child::before { left: 4px; }
+            
             .saved-table th, .saved-table td { padding: 8px 6px; font-size: 13px; }
             #previewFrame { height: calc(100vh - 160px); }
             .client-card-table th, .client-card-table td { padding: 6px 8px; font-size: 12px; }
@@ -260,21 +335,21 @@
 
 <!-- ГРУППА 1: Информационная (не закреплена) -->
 <div class="action-group mt-3">
-    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#settingsModal">
+    <button type="button" class="btn btn-sm btn-dark-gray" data-bs-toggle="modal" data-bs-target="#settingsModal">
         <i class="fas fa-cog"></i> Настройки
     </button>
     <span class="sub-badge d-none" id="subBadge"></span>
-    <button type="button" class="btn btn-sm btn-outline-primary d-none" id="btnProfile" data-bs-toggle="modal" data-bs-target="#profileModal">
+    <button type="button" class="btn btn-sm btn-dark-gray d-none" id="btnProfile" data-bs-toggle="modal" data-bs-target="#profileModal">
         <i class="fas fa-user-cog"></i> Профиль
     </button>
 </div>
 
 <!-- ГРУППА 2: Второстепенные действия (не закреплена) -->
 <div class="action-group">
-    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnOpenSaved">
+    <button type="button" class="btn btn-sm btn-brand" id="btnOpenSaved">
         <i class="fas fa-folder-open"></i> Сохранённые сметы
     </button>
-    <button type="button" class="btn btn-sm btn-outline-primary" id="btnSaveAsNew">
+    <button type="button" class="btn btn-sm btn-brand" id="btnSaveAsNew">
         <i class="fas fa-file-circle-plus"></i> Сохранить как новую
     </button>
     <button type="button" class="btn btn-sm btn-brand" id="btnExportPdf">
@@ -284,10 +359,10 @@
 
 <!-- ГРУППА 3: Главные действия (ЗАКРЕПЛЕНА) -->
 <div class="action-group sticky-group">
-    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnPreview">
+    <button type="button" class="btn btn-sm btn-brand" id="btnPreview">
         <i class="far fa-eye"></i> Предпросмотр
     </button>
-    <button type="button" class="btn btn-sm btn-brand" id="btnSave">
+    <button type="button" class="btn btn-sm btn-outline-green" id="btnSave">
         <i class="far fa-save"></i> Сохранить
     </button>
     <button type="button" class="btn btn-sm btn-outline-danger" id="btnClearAll">
@@ -303,6 +378,9 @@
             <table class="client-card-table" id="clientCardTable"></table>
         </div>
     </section>
+
+    <!-- ЗАГОЛОВОК 1 -->
+    <div class="section-title">Редактирование шапки сметы</div>
 
     <section class="card-soft estimate-header-card">
         <div class="card-body-soft position-relative">
@@ -321,6 +399,9 @@
         </div>
     </section>
 
+    <!-- ЗАГОЛОВОК 2 -->
+    <div class="section-title">Редактирование сметы</div>
+
     <div class="toolbar">
         <button type="button" class="btn btn-sm btn-brand" id="btnAddItem">
             <i class="fas fa-plus me-1"></i>Добавить позицию
@@ -338,11 +419,11 @@
             <i class="fas fa-layer-group text-primary"></i> Позиции сметы
             <span class="badge bg-light text-dark ms-auto" id="itemsCount">0</span>
         </div>
-        <div class="table-responsive">
+        <div class="table-responsive" style="overflow-x: hidden;"> <!-- Скрываем горизонтальный скролл -->
             <table class="estimate-table">
                 <thead>
                     <tr>
-                        <th style="width:45%">Наименование</th>
+                        <th>Наименование</th>
                         <th>Ед.</th>
                         <th class="num">Кол-во</th>
                         <th class="num">Цена</th>
