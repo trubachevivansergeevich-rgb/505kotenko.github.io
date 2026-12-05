@@ -270,7 +270,6 @@
                 min-height: 36px;
             }
             
-            /* Скрываем иконки в кнопках для экономии места */
             .action-group .btn i { display: none; }
             .action-group .btn.keep-icon i { display: inline-block; margin-right: 4px; }
 
@@ -286,45 +285,76 @@
             
             .toolbar { padding: 10px 14px; gap: 6px; }
             .toolbar .btn { font-size: 13px; flex: 1 1 45%; }
-            
-            /* Настройка таблицы для мобильных (без свайпа) */
+
+            /* --- НАСТРОЙКА ТАБЛИЦЫ ДЛЯ МОБИЛЬНЫХ --- */
             .estimate-table { 
                 table-layout: fixed; 
                 width: 100%; 
                 font-size: 11px; 
             }
             .estimate-table th, .estimate-table td { 
-                padding: 6px 2px; 
+                padding: 6px 4px; 
                 word-break: break-word;
-            }
-            /* Скрываем колонку "Ед." */
-            .estimate-table th:nth-child(2),
-            .estimate-table td:nth-child(2) { display: none; }
-            
-            /* Распределяем ширину колонок */
-            .estimate-table th:nth-child(1) { width: 35%; }
-            .estimate-table th:nth-child(3) { width: 15%; text-align: center; }
-            .estimate-table th:nth-child(4) { width: 15%; text-align: right; }
-            .estimate-table th:nth-child(5) { width: 15%; text-align: right; }
-            .estimate-table th:nth-child(6) { width: 20%; }
-            
-            .estimate-table .actions { 
-                display: flex; 
-                flex-wrap: wrap; 
-                justify-content: flex-end; 
-                gap: 2px; 
-                padding-right: 4px;
-            }
-            .estimate-table .actions .btn { 
-                padding: 2px 4px; 
-                font-size: 10px; 
-                margin: 0;
+                vertical-align: middle;
             }
 
-            .block-row .block-actions { justify-content: flex-start; }
-            .item-in-block td:first-child { padding-left: 20px; }
-            .item-in-block td:first-child::before { left: 4px; }
-            
+            /* Ширина колонок */
+            .estimate-table th.col-name, .estimate-table td.col-name { width: 48%; }
+            .estimate-table th.col-qty, .estimate-table td.col-qty { width: 14%; text-align: center; font-size: 10px; }
+            .estimate-table th.col-price-sum, .estimate-table td.col-price-sum { width: 24%; }
+            .estimate-table th.actions, .estimate-table td.actions { width: 14%; }
+
+            /* Шапка Цена/Сумма */
+            .estimate-table th.col-price-sum {
+                font-size: 9px;
+                line-height: 1.1;
+                text-align: center;
+            }
+            .estimate-table th.col-price-sum .divider {
+                display: block;
+                border-top: 1px solid #ccc;
+                margin: 2px 0;
+                width: 100%;
+            }
+
+            /* Кнопки в ячейке (вертикально) */
+            .estimate-table td.actions {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 4px;
+                padding: 4px 2px;
+            }
+            .estimate-table td.actions .btn {
+                width: 24px;
+                height: 24px;
+                padding: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin: 0 !important;
+                font-size: 10px;
+            }
+            .estimate-table td.actions .btn i {
+                margin: 0 !important;
+            }
+
+            /* Мобильная колонка Цена/Сумма */
+            .estimate-table td.col-price-sum div {
+                text-align: right;
+            }
+            .estimate-table td.col-price-sum .sum-val {
+                border-top: 1px solid #eee;
+                margin-top: 2px;
+                padding-top: 2px;
+            }
+
+            /* Корректировка отступа для вложенных позиций */
+            .estimate-table .item-in-block td.col-name { padding-left: 20px; }
+            .estimate-table .item-in-block td.col-name::before { left: 4px; }
+
+            /* Прочее */
             .saved-table th, .saved-table td { padding: 8px 6px; font-size: 13px; }
             #previewFrame { height: calc(100vh - 160px); }
             .client-card-table th, .client-card-table td { padding: 6px 8px; font-size: 12px; }
@@ -419,20 +449,26 @@
             <i class="fas fa-layer-group text-primary"></i> Позиции сметы
             <span class="badge bg-light text-dark ms-auto" id="itemsCount">0</span>
         </div>
-        <div class="table-responsive" style="overflow-x: hidden;"> <!-- Скрываем горизонтальный скролл -->
+        <div class="table-responsive">
             <table class="estimate-table">
                 <thead>
                     <tr>
-                        <th>Наименование</th>
-                        <th>Ед.</th>
-                        <th class="num">Кол-во</th>
-                        <th class="num">Цена</th>
-                        <th class="num">Сумма</th>
+                        <th class="col-name">Наименование</th>
+                        <th class="col-unit d-none d-md-table-cell">Ед.</th>
+                        <th class="col-qty num">Кол-во</th>
+                        <th class="col-price num d-none d-md-table-cell">Цена</th>
+                        <th class="col-sum num d-none d-md-table-cell">Сумма</th>
+                        <!-- Мобильная шапка Цена/Сумма -->
+                        <th class="col-price-sum num d-md-none">
+                            ЦЕНА
+                            <span class="divider"></span>
+                            СУММА
+                        </th>
                         <th class="actions"></th>
                     </tr>
                 </thead>
                 <tbody id="itemsBody">
-                    <tr class="empty-row"><td colspan="6">Нет позиций. Нажмите «Добавить позицию» или «Добавить блок».</td></tr>
+                    <tr class="empty-row"><td colspan="7">Нет позиций. Нажмите «Добавить позицию» или «Добавить блок».</td></tr>
                 </tbody>
             </table>
         </div>
@@ -1194,7 +1230,7 @@ function renderItems() {
     document.getElementById('itemsCount').textContent = allItems().length;
 
     if (!state.structure.length) {
-        body.innerHTML = '<tr class="empty-row"><td colspan="6">Нет позиций. Нажмите «Добавить позицию» или «Добавить блок».</td></tr>';
+        body.innerHTML = '<tr class="empty-row"><td colspan="7">Нет позиций. Нажмите «Добавить позицию» или «Добавить блок».</td></tr>';
         updateTotals();
         return;
     }
@@ -1212,7 +1248,7 @@ function renderItems() {
             const blockSum = node.items.reduce((a, it) => a + it.qty * it.price, 0);
             html += `
                 <tr class="block-row">
-                    <td colspan="6">
+                    <td colspan="7">
                         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                             <div class="block-title">
                                 <i class="fas fa-folder"></i>
@@ -1236,7 +1272,7 @@ function renderItems() {
                 </tr>
             `;
             if (!node.items.length) {
-                html += `<tr class="item-in-block"><td colspan="6" class="text-muted small fst-italic">— в блоке пока нет позиций —</td></tr>`;
+                html += `<tr class="item-in-block"><td colspan="7" class="text-muted small fst-italic">— в блоке пока нет позиций —</td></tr>`;
             } else {
                 node.items.forEach((it, idx) => {
                     html += renderItemRow(it, `${blockNum}.${idx + 1}`, { inBlock: true, blockId: node.id, itemIndex: idx });
@@ -1251,12 +1287,12 @@ function renderItems() {
 
 function renderItemRow(it, index, ctx) {
     const editBtn = ctx.inBlock
-        ? `<button type="button" class="btn btn-sm btn-outline-secondary me-1" data-action="edit-item" data-block-id="${ctx.blockId}" data-item-index="${ctx.itemIndex}"><i class="fas fa-pen"></i></button>`
-        : `<button type="button" class="btn btn-sm btn-outline-secondary me-1" data-action="edit-item" data-node="${ctx.nodeIdx}"><i class="fas fa-pen"></i></button>`;
+        ? `<button type="button" class="btn btn-sm btn-outline-secondary" data-action="edit-item" data-block-id="${ctx.blockId}" data-item-index="${ctx.itemIndex}"><i class="fas fa-pen"></i></button>`
+        : `<button type="button" class="btn btn-sm btn-outline-secondary" data-action="edit-item" data-node="${ctx.nodeIdx}"><i class="fas fa-pen"></i></button>`;
 
     const plusBtn = ctx.inBlock
-        ? `<button type="button" class="btn btn-sm btn-outline-primary me-1" data-action="save-to-catalog" data-block-id="${ctx.blockId}" data-item-index="${ctx.itemIndex}" title="Сохранить в номенклатуру"><i class="fas fa-plus"></i></button>`
-        : `<button type="button" class="btn btn-sm btn-outline-primary me-1" data-action="save-to-catalog" data-node="${ctx.nodeIdx}" title="Сохранить в номенклатуру"><i class="fas fa-plus"></i></button>`;
+        ? `<button type="button" class="btn btn-sm btn-outline-primary" data-action="save-to-catalog" data-block-id="${ctx.blockId}" data-item-index="${ctx.itemIndex}" title="Сохранить в номенклатуру"><i class="fas fa-plus"></i></button>`
+        : `<button type="button" class="btn btn-sm btn-outline-primary" data-action="save-to-catalog" data-node="${ctx.nodeIdx}" title="Сохранить в номенклатуру"><i class="fas fa-plus"></i></button>`;
 
     const delBtn = ctx.inBlock
         ? `<button type="button" class="btn btn-sm btn-outline-danger" data-action="del-item" data-block-id="${ctx.blockId}" data-item-index="${ctx.itemIndex}"><i class="far fa-trash"></i></button>`
@@ -1264,16 +1300,21 @@ function renderItemRow(it, index, ctx) {
 
     return `
         <tr class="${ctx.inBlock ? 'item-in-block' : ''}">
-            <td>
+            <td class="col-name">
                 <span class="item-index">${index}</span>
                 <span class="fw-semibold">${escapeHtml(it.name)}</span>
                 ${it.desc ? `<small class="text-muted d-block">${escapeHtml(it.desc)}</small>` : ''}
                 ${it.sku ? `<small class="text-muted d-block">Арт: ${escapeHtml(it.sku)}</small>` : ''}
             </td>
-            <td>${escapeHtml(it.unit)}</td>
-            <td class="num">${it.qty}</td>
-            <td class="num">${fmt(it.price)}</td>
-            <td class="num fw-semibold">${fmt(it.qty * it.price)}</td>
+            <td class="col-unit d-none d-md-table-cell">${escapeHtml(it.unit)}</td>
+            <td class="col-qty num">${it.qty}</td>
+            <td class="col-price num d-none d-md-table-cell">${fmt(it.price)}</td>
+            <td class="col-sum num fw-semibold d-none d-md-table-cell">${fmt(it.qty * it.price)}</td>
+            <!-- Мобильная колонка Цена/Сумма -->
+            <td class="col-price-sum num d-md-none">
+                <div class="price-val">${fmt(it.price)}</div>
+                <div class="sum-val fw-semibold">${fmt(it.qty * it.price)}</div>
+            </td>
             <td class="actions">${editBtn}${plusBtn}${delBtn}</td>
         </tr>
     `;
