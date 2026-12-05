@@ -37,7 +37,7 @@
             align-items: center;
         }
 
-        /* Верхняя панель (Мобильная) - больше НЕ закреплена */
+        /* Верхняя панель (Мобильная) - не закреплена */
         .mobile-topbar {
             display: none;
             justify-content: space-between;
@@ -45,13 +45,12 @@
             padding: 10px 15px;
             background: #fff;
             border-bottom: 1px solid #e3e6ed;
-            position: relative; /* Убрали sticky */
-            z-index: 1000;
+            position: relative;
+            gap: 15px; /* Отделяет гамбургер от кнопок */
         }
         .mobile-topbar .right-actions {
             display: flex;
             gap: 8px;
-            margin-left: auto; /* Прижимает кнопки вправо */
         }
 
         .btn-dark-gray {
@@ -284,14 +283,14 @@
 
 <!-- МОБИЛЬНАЯ ШАПКА (Не закреплена) -->
 <div class="mobile-topbar">
-    <button class="btn btn-sm btn-dark-gray me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar">
+    <button class="btn btn-sm btn-dark-gray" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar">
         <i class="fas fa-bars"></i>
     </button>
     <div class="right-actions">
-        <button type="button" class="btn btn-sm btn-brand btn-save-as-new">
+        <button type="button" class="btn btn-sm btn-brand" id="btnSaveAsNewMobile">
             <i class="fas fa-file-circle-plus"></i> Сохранить как новую
         </button>
-        <button type="button" class="btn btn-sm btn-brand btn-export-pdf">
+        <button type="button" class="btn btn-sm btn-brand" id="btnExportPdfMobile">
             <i class="fas fa-file-pdf"></i> Выгрузить PDF
         </button>
     </div>
@@ -307,7 +306,7 @@
         <!-- Статус подписки -->
         <div class="mb-4">
             <div class="text-muted small mb-1">Статус подписки:</div>
-            <span class="sub-badge d-none" id="subBadgeMobile" style="display: inline-block;"></span>
+            <span class="sub-badge d-none" id="subBadgeMobile"></span>
         </div>
 
         <!-- Кнопки -->
@@ -337,10 +336,10 @@
     <button type="button" class="btn btn-sm btn-brand" id="btnOpenSaved">
         <i class="fas fa-folder-open"></i> Сохранённые сметы
     </button>
-    <button type="button" class="btn btn-sm btn-brand ms-auto btn-save-as-new" id="btnSaveAsNew">
+    <button type="button" class="btn btn-sm btn-brand ms-auto" id="btnSaveAsNew">
         <i class="fas fa-file-circle-plus"></i> Сохранить как новую
     </button>
-    <button type="button" class="btn btn-sm btn-brand btn-export-pdf" id="btnExportPdf">
+    <button type="button" class="btn btn-sm btn-brand" id="btnExportPdf">
         <i class="fas fa-file-pdf"></i> Выгрузить PDF
     </button>
 </div>
@@ -1876,7 +1875,10 @@ document.getElementById('btnOpenSavedMobile').addEventListener('click', () => {
     if (!currentUser) { showToast('Войдите в аккаунт'); showModal(authModalEl); return; }
     renderSavedList();
     showModal(document.getElementById('savedModal'));
-    hideModal(document.getElementById('mobileSidebar')); // Закрываем оффканвас
+    // Правильное закрытие Offcanvas
+    const offcanvasEl = document.getElementById('mobileSidebar');
+    const offcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
+    if (offcanvas) offcanvas.hide();
 });
 document.getElementById('btnClearAll').addEventListener('click', clearAllFields);
 
@@ -2395,21 +2397,21 @@ function renderSubBanner() {
     const badgeMob = document.getElementById('subBadgeMobile');
     
     if (!currentUser) { 
-        badgeDesk.classList.add('d-none'); 
+        if(badgeDesk) badgeDesk.classList.add('d-none'); 
         if(badgeMob) badgeMob.classList.add('d-none');
         return; 
     }
     
     if (!currentSubscription) {
-        badgeDesk.className = 'sub-badge expired';
-        badgeDesk.textContent = 'Нет подписки';
-        badgeDesk.classList.remove('d-none');
-        
-        if (badgeMob) {
+        if(badgeDesk) {
+            badgeDesk.className = 'sub-badge expired';
+            badgeDesk.textContent = 'Нет подписки';
+            badgeDesk.classList.remove('d-none');
+        }
+        if(badgeMob) {
             badgeMob.className = 'sub-badge expired';
             badgeMob.textContent = 'Нет подписки';
             badgeMob.classList.remove('d-none');
-            badgeMob.style.display = 'inline-block';
         }
         return;
     }
@@ -2418,8 +2420,6 @@ function renderSubBanner() {
     const now = new Date();
     const expires = s.expires_at ? new Date(s.expires_at) : null;
     const active = s.status === 'active' && (!expires || expires > now);
-    
-    badgeDesk.classList.remove('d-none');
     
     let className = '';
     let text = '';
@@ -2436,14 +2436,16 @@ function renderSubBanner() {
         text = 'Подписка активна'; 
     }
     
-    badgeDesk.className = className;
-    badgeDesk.textContent = text;
+    if(badgeDesk) {
+        badgeDesk.className = className;
+        badgeDesk.textContent = text;
+        badgeDesk.classList.remove('d-none');
+    }
     
     if (badgeMob) {
         badgeMob.className = className;
         badgeMob.textContent = text;
         badgeMob.classList.remove('d-none');
-        badgeMob.style.display = 'inline-block';
     }
 }
 
@@ -2641,7 +2643,10 @@ document.getElementById('btnProfile').addEventListener('click', (e) => {
 document.getElementById('btnProfileMobile').addEventListener('click', (e) => {
     e.preventDefault();
     openProfileModal();
-    hideModal(document.getElementById('mobileSidebar')); // Закрываем оффканвас
+    // Правильное закрытие Offcanvas
+    const offcanvasEl = document.getElementById('mobileSidebar');
+    const offcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
+    if (offcanvas) offcanvas.hide();
 });
 
 document.getElementById('btnLogoutProfile').addEventListener('click', async () => {
@@ -2661,8 +2666,11 @@ document.getElementById('btnLogoutProfile').addEventListener('click', async () =
 function updateAuthUI() {
     const loggedIn = !!currentUser;
     
-    document.getElementById('btnProfile').classList.toggle('d-none', !loggedIn);
-    document.getElementById('btnProfileMobile').classList.toggle('d-none', !loggedIn);
+    const btnProf = document.getElementById('btnProfile');
+    const btnProfMob = document.getElementById('btnProfileMobile');
+    
+    if(btnProf) btnProf.classList.toggle('d-none', !loggedIn);
+    if(btnProfMob) btnProfMob.classList.toggle('d-none', !loggedIn);
 
     if (!loggedIn) {
         setTimeout(() => showModal(authModalEl), 100);
