@@ -29,8 +29,14 @@
             border-bottom: 1px solid #e3e6ed;
             flex-wrap: wrap;
         }
-        .app-topbar .topbar-actions {
+        
+        .topbar-actions {
             display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; align-items: center;
+        }
+
+        /* Ряды для кнопок */
+        .action-row {
+            display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
         }
 
         .sub-badge { font-size: 12px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
@@ -180,36 +186,52 @@
         .setting-row .form-check { margin: 0; }
         .form-switch .form-check-input { width: 3em; height: 1.5em; cursor: pointer; }
 
-        /* --- НОВЫЕ ПРАВИЛА ДЛЯ МОБИЛЬНОЙ ВЕРСИИ --- */
+        /* --- МОБИЛЬНАЯ ВЕРСИЯ --- */
         @media (max-width: 767.98px) {
             .app-topbar { 
+                padding: 10px; 
                 flex-direction: column; 
                 align-items: stretch; 
-                padding: 10px; 
-                gap: 10px; 
             }
-            .app-topbar .topbar-actions { 
+            .topbar-actions { 
                 width: 100%; 
                 margin-left: 0; 
                 flex-direction: column; 
                 gap: 8px; 
             }
-            .topbar-actions .d-flex { 
+            .action-row { 
                 width: 100%; 
+                flex-wrap: nowrap; 
+                gap: 6px;
             }
-            .w-100-mobile { 
-                width: 100% !important; 
-                margin-left: 0 !important; 
-            }
-            .sub-badge { 
+            /* Общие настройки кнопок в мобильной шапке */
+            .action-row .btn { 
+                flex: 1; 
+                font-size: 12px; 
+                padding: 8px 4px; 
+                display: flex; 
+                align-items: center; 
+                justify-content: center; 
                 text-align: center; 
-                display: block; 
-                margin-bottom: 5px; 
+                white-space: normal; 
+                line-height: 1.2; 
             }
-            .flex-fill { 
-                flex: 1 1 auto; 
-            }
-            
+
+            /* Ряд 1: Настройки, Триал, Профиль */
+            .row-1 .btn { flex: 0 0 auto; }
+            .row-1 .sub-badge { flex: 1; display: flex; justify-content: center; margin: 0; }
+
+            /* Ряд 2: Сохраненные, Сохранить как новую (иконка сверху), Выгрузить PDF (иконка слева) */
+            .row-2 .btn-col { flex-direction: column; gap: 4px; }
+            .row-2 .btn-col i { margin: 0 !important; font-size: 16px; }
+            .row-2 .btn-row { flex-direction: row; gap: 4px; padding: 8px 2px; }
+            .row-2 .btn-row i { margin: 0 !important; }
+
+            /* Ряд 3: Предпросмотр, Сохранить, Очистить (все иконка слева) */
+            .row-3 .btn { flex-direction: row; gap: 4px; padding: 8px 2px; }
+            .row-3 .btn i { margin: 0 !important; }
+
+            /* Остальные стили для мобилок */
             .estimate-wrap { padding: 12px; }
             .card-soft .card-head { padding: 12px 14px; font-size: 14px; }
             .card-soft .card-body-soft { padding: 14px; }
@@ -229,34 +251,45 @@
 <body>
 
 <header class="app-topbar">
-    <span class="fw-bold" style="color:#1a1d29;">Редактор сметы</span>
+    <span class="fw-bold d-none d-md-block" style="color:#1a1d29;">Редактор сметы</span>
+    
     <div class="topbar-actions">
-        <span class="sub-badge d-none" id="subBadge"></span>
-        
-        <!-- Кнопка Профиль -->
-        <button type="button" class="btn btn-sm btn-outline-primary d-none" id="btnProfile" data-bs-toggle="modal" data-bs-target="#profileModal">
-            <i class="fas fa-user-cog me-1"></i>Профиль
-        </button>
-        
-        <!-- Кнопка Сохранённые сметы -->
-        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnOpenSaved">
-            <i class="fas fa-folder-open me-1"></i>Сохранённые сметы
-        </button>
-        
-        <!-- Группа кнопок сохранения -->
-        <div class="d-flex gap-2 w-100-mobile">
-            <button type="button" class="btn btn-sm btn-outline-primary flex-fill" id="btnSaveAsNew">
-                <i class="fas fa-file-circle-plus me-1"></i>Сохранить как новую
+        <!-- РЯД 1 -->
+        <div class="action-row row-1">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#settingsModal">
+                <i class="fas fa-cog me-1"></i>Настройки
             </button>
-            <button type="button" class="btn btn-sm btn-brand flex-fill" id="btnSave">
-                <i class="far fa-save me-1"></i>Сохранить
+            <span class="sub-badge d-none" id="subBadge"></span>
+            <button type="button" class="btn btn-sm btn-outline-primary d-none" id="btnProfile" data-bs-toggle="modal" data-bs-target="#profileModal">
+                <i class="fas fa-user-cog me-1"></i>Профиль
             </button>
         </div>
-        
-        <!-- Кнопка Выгрузить PDF -->
-        <button type="button" class="btn btn-sm btn-brand w-100-mobile" id="btnExportPdf">
-            <i class="fas fa-file-pdf me-1"></i>Выгрузить PDF
-        </button>
+
+        <!-- РЯД 2 -->
+        <div class="action-row row-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary btn-col" id="btnOpenSaved">
+                <i class="fas fa-folder-open me-1"></i><span>Сохранённые сметы</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-primary btn-col" id="btnSaveAsNew">
+                <i class="fas fa-file-circle-plus me-1"></i><span>Сохранить как новую</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-brand btn-row" id="btnExportPdf">
+                <i class="fas fa-file-pdf me-1"></i>Выгрузить PDF
+            </button>
+        </div>
+
+        <!-- РЯД 3 -->
+        <div class="action-row row-3">
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="btnPreview">
+                <i class="far fa-eye me-1"></i>Предпросмотр
+            </button>
+            <button type="button" class="btn btn-sm btn-brand" id="btnSave">
+                <i class="far fa-save me-1"></i>Сохранить
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-danger" id="btnClearAll">
+                <i class="far fa-trash-alt me-1"></i>Очистить все поля
+            </button>
+        </div>
     </div>
 </header>
 
@@ -278,14 +311,6 @@
                     <span>от</span>
                     <input type="date" id="estimateDate" style="width:150px">
                 </div>
-                <div class="d-flex gap-2 flex-wrap">
-                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnPreview">
-                        <i class="far fa-eye me-1"></i>Предпросмотр
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#settingsModal">
-                        <i class="fas fa-cog me-1"></i>Настройки
-                    </button>
-                </div>
             </div>
             <input type="text" class="estimate-title-input mt-3" id="estimateTitle" value="Доп соглашение по договору" placeholder="Название расчёта">
             <div class="text-muted mt-1" style="font-size:13px">Клиент: <span id="clientName">— не выбран —</span>
@@ -303,9 +328,6 @@
         </button>
         <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#itemSelectModal">
             <i class="fas fa-list me-1"></i>Из номенклатуры
-        </button>
-        <button type="button" class="btn btn-sm btn-outline-danger" id="btnClearAll">
-            <i class="far fa-trash-alt me-1"></i>Очистить все поля
         </button>
     </div>
 
@@ -1638,7 +1660,6 @@ function clearAllFields() {
     state.blockSeq = 0;
     state.client = null;
     state.currentEstimateId = null;
-    // Налоги и PDF-настройки НЕ сбрасываем
 
     ['cLastName','cFirstName','cMiddleName','cPhone','cEmail',
      'orgName','orgAddress','orgPhone','orgEmail','orgInn','orgKpp','orgOgrn',
@@ -2486,10 +2507,8 @@ document.getElementById('btnLogoutProfile').addEventListener('click', async () =
 function updateAuthUI() {
     const loggedIn = !!currentUser;
     
-    // Скрываем кнопку профиля, если не авторизованы, показываем если да
     document.getElementById('btnProfile').classList.toggle('d-none', !loggedIn);
 
-    // Если вошли - показываем модалку закрытой, если вышли - принудительно открываем
     if (!loggedIn) {
         setTimeout(() => showModal(authModalEl), 100);
     } else {
