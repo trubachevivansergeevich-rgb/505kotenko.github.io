@@ -22,29 +22,65 @@
         /* Скрываем стандартный заголовок GitHub Pages */
         .site-title, .project-title, header h1 { display: none !important; }
 
-        .app-topbar {
-            position: sticky; top: 0; z-index: 1030;
-            display: flex; align-items: center; gap: 12px;
-            padding: 10px 20px; background: #fff;
+        /* Контейнеры для кнопок */
+        .action-group {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+            padding: 0 15px;
+            margin-bottom: 12px;
+            max-width: 1100px;
+            margin-left: auto;
+            margin-right: auto;
+            box-sizing: border-box;
+            flex-wrap: wrap; /* Чтобы кнопки переносились, если не влезают */
+        }
+
+        /* Стили для закрепленного блока */
+        .sticky-group {
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            background: #f5f7fa;
+            padding: 10px 15px;
+            margin-bottom: 20px;
             border-bottom: 1px solid #e3e6ed;
-            flex-wrap: wrap;
+            box-shadow: 0 4px 6px -6px rgba(0,0,0,0.1);
         }
+
+        /* Общие стили для кнопок в группах */
+        .action-group .btn {
+            flex: 1 1 30%; /* Кнопки растягиваются на равную ширину */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            white-space: normal; /* Разрешаем перенос текста */
+            text-align: center;
+            line-height: 1.2;
+            font-size: 14px;
+            padding: 8px 10px;
+            min-height: 40px;
+        }
+
+        .sub-badge {
+            flex: 1 1 30%; /* Бейдж тоже занимает место в ряду */
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            font-size: 13px; 
+            border-radius: 6px; 
+            font-weight: 600;
+            padding: 8px 10px;
+            min-height: 40px;
+        }
+        .sub-badge.trial { background: #fff3cd; color: #856404; border: 1px solid #ffe69c; }
+        .sub-badge.active { background: #d1e7dd; color: #0f5132; border: 1px solid #badbcc; }
+        .sub-badge.expired { background: #f8d7da; color: #842029; border: 1px solid #f5c2c7; }
+
+        /* Основной контент */
+        .estimate-wrap { padding: 0 15px 20px; max-width: 1100px; margin: 0 auto; }
         
-        .topbar-actions {
-            display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; align-items: center;
-        }
-
-        /* Ряды для кнопок */
-        .action-row {
-            display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
-        }
-
-        .sub-badge { font-size: 12px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
-        .sub-badge.trial { background: #fff3cd; color: #856404; }
-        .sub-badge.active { background: #d1e7dd; color: #0f5132; }
-        .sub-badge.expired { background: #f8d7da; color: #842029; }
-
-        .estimate-wrap { padding: 20px; max-width: 1100px; margin: 0 auto; }
         .card-soft {
             background: #fff; border: 1px solid #e3e6ed;
             border-radius: 10px; margin-bottom: 18px;
@@ -125,7 +161,6 @@
             display: flex; flex-wrap: wrap; gap: 8px;
             padding: 12px 18px; background: #fff;
             border: 1px solid #e3e6ed; border-radius: 10px; margin-bottom: 18px;
-            position: sticky; top: 58px; z-index: 1020;
         }
         .btn-brand { background: var(--brand); border-color: var(--brand); color: #fff; }
         .btn-brand:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
@@ -188,56 +223,29 @@
 
         /* --- МОБИЛЬНАЯ ВЕРСИЯ --- */
         @media (max-width: 767.98px) {
-            .app-topbar { 
-                padding: 10px; 
-                flex-direction: column; 
-                align-items: stretch; 
-            }
-            .topbar-actions { 
-                width: 100%; 
-                margin-left: 0; 
-                flex-direction: column; 
-                gap: 8px; 
-            }
-            .action-row { 
-                width: 100%; 
-                flex-wrap: nowrap; 
+            .action-group {
+                padding: 0 10px;
                 gap: 6px;
             }
-            /* Общие настройки кнопок в мобильной шапке */
-            .action-row .btn { 
-                flex: 1; 
-                font-size: 12px; 
-                padding: 8px 4px; 
-                display: flex; 
-                align-items: center; 
-                justify-content: center; 
-                text-align: center; 
-                white-space: normal; 
-                line-height: 1.2; 
+            .action-group .btn, .sub-badge {
+                font-size: 12px;
+                padding: 6px 4px;
+                min-height: 36px;
             }
+            /* Прячем иконки в некоторых кнопках, чтобы текст влез */
+            .action-group .btn i { display: none; }
+            .action-group .btn.keep-icon i { display: inline-block; margin-right: 4px; }
 
-            /* Ряд 1: Настройки, Триал, Профиль */
-            .row-1 .btn { flex: 0 0 auto; }
-            .row-1 .sub-badge { flex: 1; display: flex; justify-content: center; margin: 0; }
-
-            /* Ряд 2: Сохраненные, Сохранить как новую (иконка сверху), Выгрузить PDF (иконка слева) */
-            .row-2 .btn-col { flex-direction: column; gap: 4px; }
-            .row-2 .btn-col i { margin: 0 !important; font-size: 16px; }
-            .row-2 .btn-row { flex-direction: row; gap: 4px; padding: 8px 2px; }
-            .row-2 .btn-row i { margin: 0 !important; }
-
-            /* Ряд 3: Предпросмотр, Сохранить, Очистить (все иконка слева) */
-            .row-3 .btn { flex-direction: row; gap: 4px; padding: 8px 2px; }
-            .row-3 .btn i { margin: 0 !important; }
-
-            /* Остальные стили для мобилок */
-            .estimate-wrap { padding: 12px; }
+            /* Уменьшаем отступы основного контента */
+            .estimate-wrap { padding: 0 10px 15px; }
             .card-soft .card-head { padding: 12px 14px; font-size: 14px; }
             .card-soft .card-body-soft { padding: 14px; }
             .estimate-title-input { font-size: 20px; }
-            .toolbar { position: static; padding: 10px 14px; gap: 6px; }
-            .toolbar .btn { font-size: 13px; }
+            
+            /* Настройка тулбара (Добавить позицию и т.д.) */
+            .toolbar { padding: 10px 14px; gap: 6px; }
+            .toolbar .btn { font-size: 13px; flex: 1 1 45%; } /* Кнопки в 2 колонки */
+            
             .estimate-table th, .estimate-table td { padding: 8px 6px; font-size: 13px; }
             .block-row .block-actions { justify-content: flex-start; }
             .item-in-block td:first-child { padding-left: 28px; }
@@ -250,48 +258,42 @@
 </head>
 <body>
 
-<header class="app-topbar">
-    <span class="fw-bold d-none d-md-block" style="color:#1a1d29;">Редактор сметы</span>
-    
-    <div class="topbar-actions">
-        <!-- РЯД 1 -->
-        <div class="action-row row-1">
-            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#settingsModal">
-                <i class="fas fa-cog me-1"></i>Настройки
-            </button>
-            <span class="sub-badge d-none" id="subBadge"></span>
-            <button type="button" class="btn btn-sm btn-outline-primary d-none" id="btnProfile" data-bs-toggle="modal" data-bs-target="#profileModal">
-                <i class="fas fa-user-cog me-1"></i>Профиль
-            </button>
-        </div>
+<!-- ГРУППА 1: Информационная (не закреплена) -->
+<div class="action-group mt-3">
+    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#settingsModal">
+        <i class="fas fa-cog"></i> Настройки
+    </button>
+    <span class="sub-badge d-none" id="subBadge"></span>
+    <button type="button" class="btn btn-sm btn-outline-primary d-none" id="btnProfile" data-bs-toggle="modal" data-bs-target="#profileModal">
+        <i class="fas fa-user-cog"></i> Профиль
+    </button>
+</div>
 
-        <!-- РЯД 2 -->
-        <div class="action-row row-2">
-            <button type="button" class="btn btn-sm btn-outline-secondary btn-col" id="btnOpenSaved">
-                <i class="fas fa-folder-open me-1"></i><span>Сохранённые сметы</span>
-            </button>
-            <button type="button" class="btn btn-sm btn-outline-primary btn-col" id="btnSaveAsNew">
-                <i class="fas fa-file-circle-plus me-1"></i><span>Сохранить как новую</span>
-            </button>
-            <button type="button" class="btn btn-sm btn-brand btn-row" id="btnExportPdf">
-                <i class="fas fa-file-pdf me-1"></i>Выгрузить PDF
-            </button>
-        </div>
+<!-- ГРУППА 2: Второстепенные действия (не закреплена) -->
+<div class="action-group">
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnOpenSaved">
+        <i class="fas fa-folder-open"></i> Сохранённые сметы
+    </button>
+    <button type="button" class="btn btn-sm btn-outline-primary" id="btnSaveAsNew">
+        <i class="fas fa-file-circle-plus"></i> Сохранить как новую
+    </button>
+    <button type="button" class="btn btn-sm btn-brand" id="btnExportPdf">
+        <i class="fas fa-file-pdf"></i> Выгрузить PDF
+    </button>
+</div>
 
-        <!-- РЯД 3 -->
-        <div class="action-row row-3">
-            <button type="button" class="btn btn-sm btn-outline-secondary" id="btnPreview">
-                <i class="far fa-eye me-1"></i>Предпросмотр
-            </button>
-            <button type="button" class="btn btn-sm btn-brand" id="btnSave">
-                <i class="far fa-save me-1"></i>Сохранить
-            </button>
-            <button type="button" class="btn btn-sm btn-outline-danger" id="btnClearAll">
-                <i class="far fa-trash-alt me-1"></i>Очистить все поля
-            </button>
-        </div>
-    </div>
-</header>
+<!-- ГРУППА 3: Главные действия (ЗАКРЕПЛЕНА) -->
+<div class="action-group sticky-group">
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnPreview">
+        <i class="far fa-eye"></i> Предпросмотр
+    </button>
+    <button type="button" class="btn btn-sm btn-brand" id="btnSave">
+        <i class="far fa-save"></i> Сохранить
+    </button>
+    <button type="button" class="btn btn-sm btn-outline-danger" id="btnClearAll">
+        <i class="far fa-trash-alt"></i> Очистить
+    </button>
+</div>
 
 <main class="estimate-wrap">
 
@@ -727,7 +729,6 @@
                 <div id="profileError" class="alert alert-danger d-none py-2"></div>
                 <div id="profileSuccess" class="alert alert-success d-none py-2"></div>
 
-                <!-- Блок с почтой и кнопкой Выйти -->
                 <div class="d-flex justify-content-between align-items-center mb-4 p-3 bg-light rounded border">
                     <div class="d-flex align-items-center gap-2">
                         <i class="fas fa-user-circle fa-2x text-secondary"></i>
