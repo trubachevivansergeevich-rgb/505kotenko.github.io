@@ -1,11 +1,17 @@
-<!DOCTYPE html>
 <html lang="ru" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <title>Редактор сметы</title>
+    <meta name="apple-mobile-web-app-title" content="Смета">
+    <meta name="application-name" content="Смета">
+    <title>Смета</title>
+
+    <!-- Ускорение соединения с Supabase на мобильном интернете -->
+    <link rel="dns-prefetch" href="//flyiflyjtjbgxcmyunfo.supabase.co">
+    <link rel="preconnect" href="https://flyiflyjtjbgxcmyunfo.supabase.co" crossorigin>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -19,9 +25,17 @@
         }
         body { font-family: var(--font-sans); background: #f5f7fa; margin: 0; }
 
-        .site-title, .project-title, header h1 { display: none !important; }
+        /* Скрываем возможные GitHub-баннеры и упоминания домена */
+        #github-banner, .github-banner, .github-fork-ribbon,
+        .project-title, .repository-name, .site-title, .repo-name,
+        .repo-header, .repository-header,
+        a[href*="trubachevivansergeevich-rgb.github.io"] {
+            display: none !important;
+            visibility: hidden !important;
+            height: 0 !important;
+            overflow: hidden !important;
+        }
 
-        /* Экран загрузки */
         #splashScreen {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: #fff; z-index: 10000; display: flex; flex-direction: column;
@@ -98,7 +112,6 @@
         .estimate-table .num { text-align: right; white-space: nowrap; }
         .estimate-table .actions { text-align: right; width: 110px; }
 
-        /* Стили для таблицы номенклатуры */
         .catalog-table th:nth-child(1) { width: 40%; }
         .catalog-table th:nth-child(2) { width: 20%; }
         .catalog-table th:nth-child(3) { width: 15%; text-align: center; }
@@ -255,7 +268,6 @@
             .offcanvas-body { padding: 15px; }
             .offcanvas-body .btn { width: 100%; justify-content: flex-start; padding: 10px 15px; font-size: 14px; }
 
-            /* Таблица номенклатуры на мобильных */
             .catalog-table th:nth-child(1) { width: 35%; }
             .catalog-table th:nth-child(2) { width: 20%; }
             .catalog-table th:nth-child(3) { width: 15%; }
@@ -266,7 +278,6 @@
 </head>
 <body>
 
-<!-- Экран загрузки (Splash Screen) -->
 <div id="splashScreen">
     <img src="https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/Screenshot_2.jpg" alt="Logo">
     <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
@@ -729,7 +740,6 @@
     </div>
 </div>
 
-<!-- Окно подтверждения очистки -->
 <div class="modal fade" id="clearConfirmModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-sm">
         <div class="modal-content">
@@ -847,9 +857,6 @@
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 
 <script>
-/* ============================================================
-   ⚙️ НАСТРОЙКИ
-   ============================================================ */
 const SUPABASE_URL = 'https://flyiflyjtjbgxcmyunfo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_G9APCCvpCGD7gUD-5lwuPQ_9vBzNdJA';
 const LOGO_URL = 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/Screenshot_2.jpg';
@@ -860,21 +867,14 @@ const LS_CATALOG = 'estimates_catalog_v1';
 const LS_SETTINGS = 'estimates_settings_v1';
 
 function loadGlobalSettings() {
-    try {
-        const raw = localStorage.getItem(LS_SETTINGS);
-        return raw ? JSON.parse(raw) : null;
-    } catch (e) { return null; }
+    try { const raw = localStorage.getItem(LS_SETTINGS); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
 }
 function saveGlobalSettings() {
     try {
         localStorage.setItem(LS_SETTINGS, JSON.stringify({
-            taxEnabled: state.taxEnabled,
-            taxRate: state.taxRate,
-            taxName: state.taxName,
-            pdfShowDirector: state.pdfShowDirector,
-            pdfShowEmail: state.pdfShowEmail,
-            pdfShowPhone: state.pdfShowPhone,
-            pdfShowBlocks: state.pdfShowBlocks
+            taxEnabled: state.taxEnabled, taxRate: state.taxRate, taxName: state.taxName,
+            pdfShowDirector: state.pdfShowDirector, pdfShowEmail: state.pdfShowEmail,
+            pdfShowPhone: state.pdfShowPhone, pdfShowBlocks: state.pdfShowBlocks
         }));
     } catch (e) {}
 }
@@ -887,19 +887,10 @@ const CATALOG_SEED = [
 ];
 
 const state = {
-    structure: [],
-    taxRate: 6,
-    taxName: 'УСН (6%)',
-    taxEnabled: true,
-    currency: '₽',
-    blockSeq: 0,
-    editing: { mode: 'create', blockId: null, itemIndex: null },
-    client: null,
-    currentEstimateId: null,
-    pdfShowDirector: true,
-    pdfShowEmail: true,
-    pdfShowPhone: true,
-    pdfShowBlocks: true
+    structure: [], taxRate: 6, taxName: 'УСН (6%)', taxEnabled: true, currency: '₽',
+    blockSeq: 0, editing: { mode: 'create', blockId: null, itemIndex: null },
+    client: null, currentEstimateId: null,
+    pdfShowDirector: true, pdfShowEmail: true, pdfShowPhone: true, pdfShowBlocks: true
 };
 
 const SUPABASE_READY = true;
@@ -913,8 +904,12 @@ let currentSubscription = null;
 let userProfile = null;
 
 async function getAuthToken() {
-    const { data: { session } } = await sb.auth.getSession();
-    return session ? session.access_token : SUPABASE_PUBLISHABLE_KEY;
+    try {
+        const { data: { session } } = await sb.auth.getSession();
+        return session ? session.access_token : SUPABASE_PUBLISHABLE_KEY;
+    } catch (e) {
+        return SUPABASE_PUBLISHABLE_KEY;
+    }
 }
 
 async function sbFetch(path, opts = {}) {
@@ -939,56 +934,30 @@ async function sbFetch(path, opts = {}) {
     return text ? JSON.parse(text) : null;
 }
 
-async function cloudListAll() {
-    try { return await sbFetch('estimates?select=*&order=updated_at.desc'); }
-    catch (e) { console.warn(e); return loadAllSaved(); }
-}
+async function cloudListAll() { try { return await sbFetch('estimates?select=*&order=updated_at.desc'); } catch (e) { return loadAllSaved(); } }
 async function cloudGetById(id) {
-    try {
-        const rows = await sbFetch('estimates?id=eq.' + encodeURIComponent(id) + '&select=*');
-        return rows && rows[0] ? rows[0] : null;
-    } catch (e) { return getSavedById(id); }
+    try { const rows = await sbFetch('estimates?id=eq.' + encodeURIComponent(id) + '&select=*'); return rows && rows[0] ? rows[0] : null; }
+    catch (e) { return getSavedById(id); }
 }
 async function cloudInsert(item) {
     if (!currentUser) throw new Error('Не авторизован');
-    return await sbFetch('estimates', {
-        method: 'POST',
-        body: JSON.stringify({
-            title: item.title, number: item.number,
-            payload: item.payload, user_id: currentUser.id
-        })
-    });
+    return await sbFetch('estimates', { method: 'POST', body: JSON.stringify({ title: item.title, number: item.number, payload: item.payload, user_id: currentUser.id }) });
 }
 async function cloudUpdate(id, item) {
     if (!currentUser) throw new Error('Не авторизован');
-    return await sbFetch('estimates?id=eq.' + encodeURIComponent(id), {
-        method: 'PATCH',
-        body: JSON.stringify({
-            title: item.title, number: item.number, payload: item.payload,
-            updated_at: new Date().toISOString()
-        })
-    });
+    return await sbFetch('estimates?id=eq.' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ title: item.title, number: item.number, payload: item.payload, updated_at: new Date().toISOString() }) });
 }
 async function cloudDelete(id) {
     if (!currentUser) throw new Error('Не авторизован');
     return await sbFetch('estimates?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
 }
 
-function loadAllSaved() {
-    try { const raw = localStorage.getItem(LS_KEY); return raw ? JSON.parse(raw) : []; }
-    catch (e) { return []; }
-}
+function loadAllSaved() { try { const raw = localStorage.getItem(LS_KEY); return raw ? JSON.parse(raw) : []; } catch (e) { return []; } }
 function saveAllSaved(list) { localStorage.setItem(LS_KEY, JSON.stringify(list)); }
 function getSavedById(id) { return loadAllSaved().find(x => x.id === id) || null; }
 
-function saveDraft() {
-    try { localStorage.setItem(LS_DRAFT, JSON.stringify(collectStateForStorage())); } catch (e) {}
-    saveGlobalSettings();
-}
-function loadDraft() {
-    try { const raw = localStorage.getItem(LS_DRAFT); return raw ? JSON.parse(raw) : null; }
-    catch (e) { return null; }
-}
+function saveDraft() { try { localStorage.setItem(LS_DRAFT, JSON.stringify(collectStateForStorage())); } catch (e) {} saveGlobalSettings(); }
+function loadDraft() { try { const raw = localStorage.getItem(LS_DRAFT); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
 function clearDraft() { localStorage.removeItem(LS_DRAFT); }
 
 function loadCatalog() {
@@ -1007,37 +976,21 @@ function renderCatalog() {
     const body = document.getElementById('catalogBody');
     const list = loadCatalog();
     const q = catalogFilter.trim().toLowerCase();
-    const filtered = q
-        ? list.map((it, idx) => ({ it, idx })).filter(({ it }) => String(it.name || '').toLowerCase().includes(q))
-        : list.map((it, idx) => ({ it, idx }));
-
+    const filtered = q ? list.map((it, idx) => ({ it, idx })).filter(({ it }) => String(it.name || '').toLowerCase().includes(q)) : list.map((it, idx) => ({ it, idx }));
     document.getElementById('catalogCount').textContent = filtered.length + ' из ' + list.length;
-
-    if (!filtered.length) {
-        body.innerHTML = '<tr><td colspan="5" class="saved-empty">Ничего не найдено.</td></tr>';
-        return;
-    }
+    if (!filtered.length) { body.innerHTML = '<tr><td colspan="5" class="saved-empty">Ничего не найдено.</td></tr>'; return; }
     body.innerHTML = filtered.map(({ it, idx }) => `
         <tr>
             <td>${escapeHtml(it.name)}</td>
             <td>${escapeHtml(it.sku || '')}</td>
             <td>${escapeHtml(it.unit)}</td>
             <td class="num">${fmt(it.price)}</td>
-            <td class="actions">
-                <div class="actions-wrapper">
-                    <button type="button" class="btn btn-sm btn-brand" data-cat-add="${idx}" title="Добавить в смету">
-                        <i class="fas fa-plus"></i>
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" data-cat-edit="${idx}" title="Редактировать">
-                        <i class="fas fa-pen"></i>
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-danger" data-cat-del="${idx}" title="Удалить навсегда">
-                        <i class="far fa-trash"></i>
-                    </button>
-                </div>
-            </td>
-        </tr>
-    `).join('');
+            <td class="actions"><div class="actions-wrapper">
+                <button type="button" class="btn btn-sm btn-brand" data-cat-add="${idx}" title="Добавить в смету"><i class="fas fa-plus"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-cat-edit="${idx}" title="Редактировать"><i class="fas fa-pen"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-danger" data-cat-del="${idx}" title="Удалить навсегда"><i class="far fa-trash"></i></button>
+            </div></td>
+        </tr>`).join('');
 }
 
 let catalogEditingIndex = null;
@@ -1050,12 +1003,10 @@ function openCatalogItemModal(idx = null) {
     const skuEl  = document.getElementById('catSku');
     const unitEl = document.getElementById('catUnit');
     const priceEl = document.getElementById('catPrice');
-
     if (idx != null) {
         const it = loadCatalog()[idx];
         title.textContent = 'Редактировать позицию номенклатуры';
-        nameEl.value = it.name; skuEl.value = it.sku || '';
-        unitEl.value = it.unit; priceEl.value = it.price;
+        nameEl.value = it.name; skuEl.value = it.sku || ''; unitEl.value = it.unit; priceEl.value = it.price;
     } else {
         title.textContent = 'Новая позиция номенклатуры';
         nameEl.value = ''; skuEl.value = ''; unitEl.value = 'шт'; priceEl.value = 0;
@@ -1069,22 +1020,10 @@ function saveCatalogItem() {
     const name = nameEl.value.trim();
     if (!name) { nameEl.classList.add('is-invalid'); nameEl.focus(); return; }
     nameEl.classList.remove('is-invalid');
-
-    const item = {
-        name,
-        sku: document.getElementById('catSku').value.trim(),
-        unit: document.getElementById('catUnit').value,
-        price: parseFloat(document.getElementById('catPrice').value) || 0
-    };
-
+    const item = { name, sku: document.getElementById('catSku').value.trim(), unit: document.getElementById('catUnit').value, price: parseFloat(document.getElementById('catPrice').value) || 0 };
     const list = loadCatalog();
-    if (catalogEditingIndex != null && list[catalogEditingIndex]) {
-        list[catalogEditingIndex] = item;
-        showToast('Позиция номенклатуры обновлена');
-    } else {
-        list.push(item);
-        showToast('Позиция добавлена в номенклатуру');
-    }
+    if (catalogEditingIndex != null && list[catalogEditingIndex]) { list[catalogEditingIndex] = item; showToast('Позиция номенклатуры обновлена'); }
+    else { list.push(item); showToast('Позиция добавлена в номенклатуру'); }
     saveCatalog(list);
     hideModal(document.getElementById('catalogItemModal'));
     renderCatalog();
@@ -1095,20 +1034,11 @@ function addFromCatalogByIndex(idx, targetBlockId = null) {
     const it = list[idx];
     if (!it) { showToast('Позиция не найдена'); return; }
     const newItem = { name: it.name, desc: '', sku: it.sku || '', unit: it.unit, qty: 1, price: it.price, cost: 0 };
-
     if (targetBlockId != null) {
         const block = state.structure.find(n => n.type === 'block' && n.id === targetBlockId);
-        if (block) {
-            block.items.push(newItem);
-            showToast(`«${it.name}» добавлено в блок «${block.name}»`);
-        } else {
-            state.structure.push({ type: 'item', data: newItem });
-            showToast(`«${it.name}» добавлено в смету`);
-        }
-    } else {
-        state.structure.push({ type: 'item', data: newItem });
-        showToast(`«${it.name}» добавлено в смету`);
-    }
+        if (block) { block.items.push(newItem); showToast(`«${it.name}» добавлено в блок «${block.name}»`); }
+        else { state.structure.push({ type: 'item', data: newItem }); showToast(`«${it.name}» добавлено в смету`); }
+    } else { state.structure.push({ type: 'item', data: newItem }); showToast(`«${it.name}» добавлено в смету`); }
     renderItems();
     saveDraft();
 }
@@ -1117,9 +1047,7 @@ function deleteCatalogItem(idx) {
     const list = loadCatalog();
     if (!list[idx]) return;
     if (!confirm(`Удалить «${list[idx].name}» из номенклатуры навсегда?`)) return;
-    list.splice(idx, 1);
-    saveCatalog(list);
-    renderCatalog();
+    list.splice(idx, 1); saveCatalog(list); renderCatalog();
     showToast('Позиция удалена из номенклатуры');
 }
 
@@ -1128,20 +1056,14 @@ function saveItemToCatalog(item) {
     const list = loadCatalog();
     const exists = list.some(x => x.name.trim().toLowerCase() === item.name.trim().toLowerCase());
     if (exists) { showToast('Такая позиция уже есть в номенклатуре'); return; }
-    list.push({
-        name: item.name,
-        sku: item.sku || '',
-        unit: item.unit || 'шт',
-        price: Number(item.price) || 0
-    });
+    list.push({ name: item.name, sku: item.sku || '', unit: item.unit || 'шт', price: Number(item.price) || 0 });
     saveCatalog(list);
     showToast(`«${item.name}» сохранено в номенклатуру`);
 }
 
 function showToast(msg) {
     const t = document.getElementById('appToast');
-    t.textContent = msg;
-    t.classList.add('show');
+    t.textContent = msg; t.classList.add('show');
     clearTimeout(t._tm);
     t._tm = setTimeout(() => t.classList.remove('show'), 3000);
 }
@@ -1149,16 +1071,11 @@ function showToast(msg) {
 const fmtNum = n => new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
 const fmt = n => fmtNum(n) + ' ' + state.currency;
 
-function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 function allItems() {
     const out = [];
-    state.structure.forEach(n => {
-        if (n.type === 'item') out.push(n.data);
-        else out.push(...n.items);
-    });
+    state.structure.forEach(n => { if (n.type === 'item') out.push(n.data); else out.push(...n.items); });
     return out;
 }
 
@@ -1170,7 +1087,6 @@ function hideModal(el) { const i = bootstrap.Modal.getInstance(el); if (i) i.hid
 function renderItems() {
     const container = document.getElementById('itemsContainer');
     document.getElementById('itemsCount').textContent = allItems().length;
-    
     const blocksCount = state.structure.filter(n => n.type === 'block').length;
     document.getElementById('blocksCount').textContent = blocksCount;
 
@@ -1181,62 +1097,45 @@ function renderItems() {
     }
 
     let html = '';
-    let topLevelNodes = []; 
+    let topLevelNodes = [];
     let blockNum = 0;
     let topCounter = 0;
 
     const generateTableHTML = (nodes, isBlock, blockId = null, bNum = 0) => {
-        if (!nodes.length && !isBlock) return ''; 
-
+        if (!nodes.length && !isBlock) return '';
         let tableHtml = `
             <div class="table-responsive">
                 <table class="estimate-table">
-                    <thead>
-                        <tr>
-                            <th class="col-name">Наименование</th>
-                            <th class="col-unit d-none d-md-table-cell">Ед.</th>
-                            <th class="col-qty num">Кол-во</th>
-                            <th class="col-price num d-none d-md-table-cell">Цена</th>
-                            <th class="col-sum num d-none d-md-table-cell">Сумма</th>
-                            <th class="col-price-sum num d-md-none">
-                                ЦЕНА
-                                <span class="divider"></span>
-                                СУММА
-                            </th>
-                            <th class="actions"></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-        `;
-
+                    <thead><tr>
+                        <th class="col-name">Наименование</th>
+                        <th class="col-unit d-none d-md-table-cell">Ед.</th>
+                        <th class="col-qty num">Кол-во</th>
+                        <th class="col-price num d-none d-md-table-cell">Цена</th>
+                        <th class="col-sum num d-none d-md-table-cell">Сумма</th>
+                        <th class="col-price-sum num d-md-none">ЦЕНА<span class="divider"></span>СУММА</th>
+                        <th class="actions"></th>
+                    </tr></thead><tbody>`;
         if (!nodes.length && isBlock) {
             tableHtml += `<tr><td colspan="7" class="text-center text-muted small py-3 fst-italic">— в блоке пока нет позиций —</td></tr>`;
         } else {
             nodes.forEach((it, idx) => {
-                if (isBlock) {
-                    tableHtml += renderItemRow(it, `${bNum}.${idx + 1}`, true, blockId, idx, null);
-                } else {
-                    tableHtml += renderItemRow(it.data, String(++topCounter), false, null, null, it.nodeIdx);
-                }
+                if (isBlock) tableHtml += renderItemRow(it, `${bNum}.${idx + 1}`, true, blockId, idx, null);
+                else tableHtml += renderItemRow(it.data, String(++topCounter), false, null, null, it.nodeIdx);
             });
         }
-
         tableHtml += `</tbody></table></div>`;
         return tableHtml;
     };
 
     state.structure.forEach((node, nodeIdx) => {
-        if (node.type === 'item') {
-            topLevelNodes.push({ data: node.data, nodeIdx });
-        } else if (node.type === 'block') {
+        if (node.type === 'item') { topLevelNodes.push({ data: node.data, nodeIdx }); }
+        else if (node.type === 'block') {
             if (topLevelNodes.length > 0) {
                 html += `<div class="mb-4">${generateTableHTML(topLevelNodes, false)}</div>`;
                 topLevelNodes = [];
             }
-
             blockNum++;
             const blockSum = node.items.reduce((a, it) => a + it.qty * it.price, 0);
-
             html += `
                 <div class="block-header-container mx-2 mx-md-0 mt-4 mb-2">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -1247,28 +1146,17 @@ function renderItems() {
                             <span class="badge bg-primary">${fmt(blockSum)}</span>
                         </div>
                         <div class="block-actions">
-                            <button type="button" class="btn btn-sm btn-outline-primary" data-action="add-to-block" data-block-id="${node.id}">
-                                <i class="fas fa-plus me-1"></i>Добавить позицию
-                            </button>
-                            <button type="button" class="btn btn-sm btn-outline-secondary" data-action="rename-block" data-block-id="${node.id}">
-                                <i class="fas fa-pen"></i>
-                            </button>
-                            <button type="button" class="btn btn-sm btn-outline-danger" data-action="remove-block" data-block-id="${node.id}">
-                                <i class="far fa-trash"></i>
-                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-action="add-to-block" data-block-id="${node.id}"><i class="fas fa-plus me-1"></i>Добавить позицию</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-action="rename-block" data-block-id="${node.id}"><i class="fas fa-pen"></i></button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" data-action="remove-block" data-block-id="${node.id}"><i class="far fa-trash"></i></button>
                         </div>
                     </div>
-                </div>
-            `;
-
+                </div>`;
             html += `<div class="mb-4 mx-2 mx-md-0">${generateTableHTML(node.items, true, node.id, blockNum)}</div>`;
         }
     });
 
-    if (topLevelNodes.length > 0) {
-        html += `<div class="mb-4 mx-2 mx-md-0">${generateTableHTML(topLevelNodes, false)}</div>`;
-    }
-
+    if (topLevelNodes.length > 0) html += `<div class="mb-4 mx-2 mx-md-0">${generateTableHTML(topLevelNodes, false)}</div>`;
     container.innerHTML = html;
     updateTotals();
 }
@@ -1277,20 +1165,15 @@ function renderItemRow(it, displayIndex, isBlock, blockId, itemIndex, nodeIdx) {
     const editBtn = isBlock
         ? `<button type="button" class="btn btn-sm btn-outline-secondary" data-action="edit-item" data-block-id="${blockId}" data-item-index="${itemIndex}"><i class="fas fa-pen"></i></button>`
         : `<button type="button" class="btn btn-sm btn-outline-secondary" data-action="edit-item" data-node="${nodeIdx}"><i class="fas fa-pen"></i></button>`;
-
     const plusBtn = isBlock
         ? `<button type="button" class="btn btn-sm btn-outline-primary" data-action="save-to-catalog" data-block-id="${blockId}" data-item-index="${itemIndex}" title="Сохранить в номенклатуру"><i class="fas fa-plus"></i></button>`
         : `<button type="button" class="btn btn-sm btn-outline-primary" data-action="save-to-catalog" data-node="${nodeIdx}" title="Сохранить в номенклатуру"><i class="fas fa-plus"></i></button>`;
-
     const delBtn = isBlock
         ? `<button type="button" class="btn btn-sm btn-outline-danger" data-action="del-item" data-block-id="${blockId}" data-item-index="${itemIndex}"><i class="far fa-trash"></i></button>`
         : `<button type="button" class="btn btn-sm btn-outline-danger" data-action="del-item" data-node="${nodeIdx}"><i class="far fa-trash"></i></button>`;
-
     return `
         <tr class="${isBlock ? 'item-in-block' : ''}">
-            <td class="col-name">
-                <span class="item-index">${displayIndex}</span>
-                <span class="fw-semibold">${escapeHtml(it.name)}</span>
+            <td class="col-name"><span class="item-index">${displayIndex}</span><span class="fw-semibold">${escapeHtml(it.name)}</span>
                 ${it.desc ? `<small class="text-muted d-block">${escapeHtml(it.desc)}</small>` : ''}
                 ${it.sku ? `<small class="text-muted d-block">Арт: ${escapeHtml(it.sku)}</small>` : ''}
             </td>
@@ -1298,17 +1181,9 @@ function renderItemRow(it, displayIndex, isBlock, blockId, itemIndex, nodeIdx) {
             <td class="col-qty num">${it.qty}</td>
             <td class="col-price num d-none d-md-table-cell">${fmt(it.price)}</td>
             <td class="col-sum num fw-semibold d-none d-md-table-cell">${fmt(it.qty * it.price)}</td>
-            <td class="col-price-sum num d-md-none">
-                <div class="price-val">${fmt(it.price)}</div>
-                <div class="sum-val fw-semibold">${fmt(it.qty * it.price)}</div>
-            </td>
-            <td class="actions">
-                <div class="actions-wrapper">
-                    ${editBtn}${plusBtn}${delBtn}
-                </div>
-            </td>
-        </tr>
-    `;
+            <td class="col-price-sum num d-md-none"><div class="price-val">${fmt(it.price)}</div><div class="sum-val fw-semibold">${fmt(it.qty * it.price)}</div></td>
+            <td class="actions"><div class="actions-wrapper">${editBtn}${plusBtn}${delBtn}</div></td>
+        </tr>`;
 }
 
 function updateTotals() {
@@ -1330,25 +1205,16 @@ function renderClientCard() {
     const rows = [];
     const push = (label, val) => { if (val && String(val).trim()) rows.push([label, val]); };
     const fio = [c.lastName, c.firstName, c.middleName].filter(Boolean).join(' ');
-    push('Контактное лицо', fio);
-    push('Телефон', c.phone);
-    push('E-mail', c.email);
-    push('Организация', c.orgName);
-    push('Адрес', c.orgAddress);
-    push('Телефон орг.', c.orgPhone);
-    push('E-mail орг.', c.orgEmail);
-    push('ИНН', c.orgInn);
-    push('КПП', c.orgKpp);
-    push('ОГРН', c.orgOgrn);
-    push('Счет', c.bankAccount);
-    push('Банк', c.bankName);
-    push('Корр. счет', c.bankCorr);
-    push('БИК', c.bankBik);
+    push('Контактное лицо', fio); push('Телефон', c.phone); push('E-mail', c.email);
+    push('Организация', c.orgName); push('Адрес', c.orgAddress);
+    push('Телефон орг.', c.orgPhone); push('E-mail орг.', c.orgEmail);
+    push('ИНН', c.orgInn); push('КПП', c.orgKpp); push('ОГРН', c.orgOgrn);
+    push('Счет', c.bankAccount); push('Банк', c.bankName);
+    push('Корр. счет', c.bankCorr); push('БИК', c.bankBik);
     if (!rows.length) { wrap.classList.add('d-none'); return; }
     tbl.innerHTML = rows.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`).join('');
     wrap.classList.remove('d-none');
-    const fioShort = fio || c.orgName || '— не выбран —';
-    document.getElementById('clientName').textContent = fioShort;
+    document.getElementById('clientName').textContent = fio || c.orgName || '— не выбран —';
 }
 
 function openClientModal() {
@@ -1374,22 +1240,22 @@ function openClientModal() {
 
 document.getElementById('clientSave').addEventListener('click', () => {
     state.client = {
-        lastName:    document.getElementById('cLastName').value.trim(),
-        firstName:   document.getElementById('cFirstName').value.trim(),
-        middleName:  document.getElementById('cMiddleName').value.trim(),
-        phone:       document.getElementById('cPhone').value.trim(),
-        email:       document.getElementById('cEmail').value.trim(),
-        orgName:     document.getElementById('orgName').value.trim(),
-        orgAddress:  document.getElementById('orgAddress').value.trim(),
-        orgPhone:    document.getElementById('orgPhone').value.trim(),
-        orgEmail:    document.getElementById('orgEmail').value.trim(),
-        orgInn:      document.getElementById('orgInn').value.trim(),
-        orgKpp:      document.getElementById('orgKpp').value.trim(),
-        orgOgrn:     document.getElementById('orgOgrn').value.trim(),
+        lastName: document.getElementById('cLastName').value.trim(),
+        firstName: document.getElementById('cFirstName').value.trim(),
+        middleName: document.getElementById('cMiddleName').value.trim(),
+        phone: document.getElementById('cPhone').value.trim(),
+        email: document.getElementById('cEmail').value.trim(),
+        orgName: document.getElementById('orgName').value.trim(),
+        orgAddress: document.getElementById('orgAddress').value.trim(),
+        orgPhone: document.getElementById('orgPhone').value.trim(),
+        orgEmail: document.getElementById('orgEmail').value.trim(),
+        orgInn: document.getElementById('orgInn').value.trim(),
+        orgKpp: document.getElementById('orgKpp').value.trim(),
+        orgOgrn: document.getElementById('orgOgrn').value.trim(),
         bankAccount: document.getElementById('bankAccount').value.trim(),
-        bankName:    document.getElementById('bankName').value.trim(),
-        bankCorr:    document.getElementById('bankCorr').value.trim(),
-        bankBik:     document.getElementById('bankBik').value.trim()
+        bankName: document.getElementById('bankName').value.trim(),
+        bankCorr: document.getElementById('bankCorr').value.trim(),
+        bankBik: document.getElementById('bankBik').value.trim()
     };
     renderClientCard();
     hideModal(document.getElementById('clientModal'));
@@ -1397,46 +1263,24 @@ document.getElementById('clientSave').addEventListener('click', () => {
     showToast('Клиент сохранён');
 });
 
-document.querySelector('[data-bs-target="#clientModal"]').addEventListener('click', (e) => {
-    e.preventDefault();
-    openClientModal();
-});
+document.querySelector('[data-bs-target="#clientModal"]').addEventListener('click', (e) => { e.preventDefault(); openClientModal(); });
 
 document.getElementById('taxToggleSwitch').addEventListener('change', (e) => {
-    state.taxEnabled = e.target.checked;
-    updateTotals();
-    saveDraft();
+    state.taxEnabled = e.target.checked; updateTotals(); saveDraft();
     showToast(state.taxEnabled ? 'Налог включён' : 'Налог отключён');
 });
 
 document.getElementById('addTaxBtn').addEventListener('click', () => {
     state.taxRate = parseFloat(document.getElementById('taxRate').value) || 0;
     state.taxName = document.getElementById('taxName').value.trim() || 'Налог';
-    updateTotals();
-    saveDraft();
+    updateTotals(); saveDraft();
     showToast(`Налог «${state.taxName}» ${state.taxRate}% применён`);
 });
 
-document.getElementById('pdfShowDirector').addEventListener('change', (e) => {
-    state.pdfShowDirector = e.target.checked;
-    saveDraft();
-    showToast(e.target.checked ? 'ФИО руководителя будет в PDF' : 'ФИО руководителя скрыто в PDF');
-});
-document.getElementById('pdfShowEmail').addEventListener('change', (e) => {
-    state.pdfShowEmail = e.target.checked;
-    saveDraft();
-    showToast(e.target.checked ? 'Почта компании будет в PDF' : 'Почта компании скрыта в PDF');
-});
-document.getElementById('pdfShowPhone').addEventListener('change', (e) => {
-    state.pdfShowPhone = e.target.checked;
-    saveDraft();
-    showToast(e.target.checked ? 'Телефон компании будет в PDF' : 'Телефон компании скрыт в PDF');
-});
-document.getElementById('pdfShowBlocks').addEventListener('change', (e) => {
-    state.pdfShowBlocks = e.target.checked;
-    saveDraft();
-    showToast(e.target.checked ? 'Сумма по блокам будет в PDF' : 'Сумма по блокам скрыта в PDF');
-});
+document.getElementById('pdfShowDirector').addEventListener('change', (e) => { state.pdfShowDirector = e.target.checked; saveDraft(); showToast(e.target.checked ? 'ФИО в PDF включено' : 'ФИО в PDF скрыто'); });
+document.getElementById('pdfShowEmail').addEventListener('change', (e) => { state.pdfShowEmail = e.target.checked; saveDraft(); showToast(e.target.checked ? 'Почта в PDF включена' : 'Почта в PDF скрыта'); });
+document.getElementById('pdfShowPhone').addEventListener('change', (e) => { state.pdfShowPhone = e.target.checked; saveDraft(); showToast(e.target.checked ? 'Телефон в PDF включён' : 'Телефон в PDF скрыт'); });
+document.getElementById('pdfShowBlocks').addEventListener('change', (e) => { state.pdfShowBlocks = e.target.checked; saveDraft(); showToast(e.target.checked ? 'Блоки в PDF включены' : 'Блоки в PDF скрыты'); });
 
 document.getElementById('settingsModal').addEventListener('show.bs.modal', () => {
     document.getElementById('taxToggleSwitch').checked = state.taxEnabled;
@@ -1451,12 +1295,10 @@ document.getElementById('settingsModal').addEventListener('show.bs.modal', () =>
 function openItemModal(opts = {}) {
     const { mode = 'create', blockId = null, itemIndex = null } = opts;
     state.editing = { mode, blockId, itemIndex };
-
     const info = document.getElementById('itemBlockInfo');
     const title = document.getElementById('itemModalTitle');
     const btn = document.getElementById('itemCreate');
     let data = { name: '', desc: '', sku: '', unit: 'шт', qty: 1, price: 0, cost: 0 };
-
     if (mode === 'edit') {
         if (blockId != null) {
             const block = state.structure.find(n => n.type === 'block' && n.id === blockId);
@@ -1467,21 +1309,16 @@ function openItemModal(opts = {}) {
             data = { ...state.structure[itemIndex].data };
             info.classList.add('d-none');
         }
-        title.textContent = 'Редактировать позицию';
-        btn.textContent = 'Сохранить';
+        title.textContent = 'Редактировать позицию'; btn.textContent = 'Сохранить';
     } else {
         if (blockId != null) {
             const block = state.structure.find(n => n.type === 'block' && n.id === blockId);
             info.classList.remove('d-none');
             info.innerHTML = `<i class="fas fa-folder me-1"></i>Добавление в блок: <strong>${escapeHtml(block.name)}</strong>`;
             title.textContent = 'Позиция в блоке';
-        } else {
-            info.classList.add('d-none');
-            title.textContent = 'Позиция сметы';
-        }
+        } else { info.classList.add('d-none'); title.textContent = 'Позиция сметы'; }
         btn.textContent = 'Создать строку';
     }
-
     document.getElementById('itemName').value = data.name;
     document.getElementById('itemDesc').value = data.desc;
     document.getElementById('itemSku').value = data.sku;
@@ -1498,7 +1335,6 @@ function saveItem() {
     const name = nameEl.value.trim();
     if (!name) { nameEl.classList.add('is-invalid'); nameEl.focus(); showToast('Введите наименование'); return; }
     nameEl.classList.remove('is-invalid');
-
     const item = {
         name,
         desc: document.getElementById('itemDesc').value.trim(),
@@ -1508,9 +1344,7 @@ function saveItem() {
         price: parseFloat(document.getElementById('itemPrice').value) || 0,
         cost: parseFloat(document.getElementById('itemCost').value) || 0
     };
-
     const { mode, blockId, itemIndex } = state.editing;
-
     if (mode === 'edit') {
         if (blockId != null) state.structure.find(n => n.type === 'block' && n.id === blockId).items[itemIndex] = item;
         else state.structure[itemIndex].data = item;
@@ -1520,9 +1354,7 @@ function saveItem() {
         else state.structure.push({ type: 'item', data: item });
         showToast('Позиция добавлена');
     }
-    hideModal(itemModalEl);
-    renderItems();
-    saveDraft();
+    hideModal(itemModalEl); renderItems(); saveDraft();
 }
 
 function saveBlock() {
@@ -1530,7 +1362,6 @@ function saveBlock() {
     const name = nameEl.value.trim();
     if (!name) { nameEl.classList.add('is-invalid'); nameEl.focus(); showToast('Введите название'); return; }
     nameEl.classList.remove('is-invalid');
-
     if (state.editing.mode === 'editBlock') {
         const block = state.structure.find(n => n.type === 'block' && n.id === state.editing.blockId);
         if (block) block.name = name;
@@ -1540,19 +1371,15 @@ function saveBlock() {
         state.structure.push({ type: 'block', id: state.blockSeq, name, items: [] });
         showToast('Блок создан');
     }
-    hideModal(blockModalEl);
-    renderItems();
-    saveDraft();
+    hideModal(blockModalEl); renderItems(); saveDraft();
 }
 
 document.getElementById('itemsContainer').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
     const action = btn.dataset.action;
-
-    if (action === 'add-to-block') {
-        openItemModal({ mode: 'create', blockId: parseInt(btn.dataset.blockId, 10) });
-    } else if (action === 'remove-block') {
+    if (action === 'add-to-block') openItemModal({ mode: 'create', blockId: parseInt(btn.dataset.blockId, 10) });
+    else if (action === 'remove-block') {
         const id = parseInt(btn.dataset.blockId, 10);
         state.structure = state.structure.filter(n => !(n.type === 'block' && n.id === id));
         renderItems(); saveDraft(); showToast('Блок удалён');
@@ -1575,18 +1402,14 @@ document.getElementById('itemsContainer').addEventListener('click', (e) => {
         if (btn.dataset.blockId !== undefined) {
             const block = state.structure.find(n => n.type === 'block' && n.id === parseInt(btn.dataset.blockId, 10));
             item = block ? block.items[parseInt(btn.dataset.itemIndex, 10)] : null;
-        } else {
-            item = state.structure[parseInt(btn.dataset.node, 10)]?.data;
-        }
+        } else { item = state.structure[parseInt(btn.dataset.node, 10)]?.data; }
         if (item) saveItemToCatalog(item);
     } else if (action === 'del-item') {
         const blockId = btn.dataset.blockId !== undefined ? parseInt(btn.dataset.blockId, 10) : null;
         if (blockId != null) {
             const block = state.structure.find(n => n.type === 'block' && n.id === blockId);
             if (block) block.items.splice(parseInt(btn.dataset.itemIndex, 10), 1);
-        } else {
-            state.structure.splice(parseInt(btn.dataset.node, 10), 1);
-        }
+        } else { state.structure.splice(parseInt(btn.dataset.node, 10), 1); }
         renderItems(); saveDraft(); showToast('Позиция удалена');
     }
 });
@@ -1615,13 +1438,8 @@ document.getElementById('itemFromCatalog').addEventListener('click', () => {
 
 document.getElementById('btnCatalogAdd').addEventListener('click', () => openCatalogItemModal(null));
 document.getElementById('catalogItemSave').addEventListener('click', saveCatalogItem);
-document.getElementById('catName').addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); saveCatalogItem(); }
-});
-document.getElementById('catalogSearch').addEventListener('input', (e) => {
-    catalogFilter = e.target.value;
-    renderCatalog();
-});
+document.getElementById('catName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveCatalogItem(); } });
+document.getElementById('catalogSearch').addEventListener('input', (e) => { catalogFilter = e.target.value; renderCatalog(); });
 
 document.getElementById('catalogBody').addEventListener('click', (e) => {
     const addBtn = e.target.closest('[data-cat-add]');
@@ -1650,69 +1468,53 @@ document.querySelector('[data-bs-target="#itemSelectModal"]').addEventListener('
 function collectStateForStorage() {
     return {
         estimateNumber: document.getElementById('estimateNumber').value,
-        estimateDate:   document.getElementById('estimateDate').value,
-        estimateTitle:  document.getElementById('estimateTitle').value,
-        clientName:     document.getElementById('clientName').textContent,
-        paymentTerms:   document.getElementById('paymentTerms').value,
-        deadlineTerms:  document.getElementById('deadlineTerms').value,
-        structure:      JSON.parse(JSON.stringify(state.structure)),
-        blockSeq:       state.blockSeq,
-        client:         state.client ? { ...state.client } : null,
+        estimateDate: document.getElementById('estimateDate').value,
+        estimateTitle: document.getElementById('estimateTitle').value,
+        clientName: document.getElementById('clientName').textContent,
+        paymentTerms: document.getElementById('paymentTerms').value,
+        deadlineTerms: document.getElementById('deadlineTerms').value,
+        structure: JSON.parse(JSON.stringify(state.structure)),
+        blockSeq: state.blockSeq,
+        client: state.client ? { ...state.client } : null,
         currentEstimateId: state.currentEstimateId,
     };
 }
 
 function applyStateFromStorage(payload) {
     document.getElementById('estimateNumber').value = payload.estimateNumber || '';
-    document.getElementById('estimateDate').value   = payload.estimateDate || '';
-    document.getElementById('estimateTitle').value  = payload.estimateTitle || '';
-    document.getElementById('paymentTerms').value   = payload.paymentTerms || '';
-    document.getElementById('deadlineTerms').value  = payload.deadlineTerms || '';
-
+    document.getElementById('estimateDate').value = payload.estimateDate || '';
+    document.getElementById('estimateTitle').value = payload.estimateTitle || '';
+    document.getElementById('paymentTerms').value = payload.paymentTerms || '';
+    document.getElementById('deadlineTerms').value = payload.deadlineTerms || '';
     state.structure = payload.structure || [];
     state.blockSeq = payload.blockSeq || 0;
     state.client = payload.client || null;
     state.currentEstimateId = payload.currentEstimateId || null;
-
-    renderItems();
-    renderClientCard();
+    renderItems(); renderClientCard();
     if (!state.client) document.getElementById('clientName').textContent = '— не выбран —';
 }
 
 async function saveCurrentEstimate() {
     if (!currentUser) { showToast('Войдите в аккаунт'); showModal(authModalEl); return; }
-
     const title = document.getElementById('estimateTitle').value.trim() || 'Без названия';
     const number = document.getElementById('estimateNumber').value.trim() || '—';
     const payload = collectStateForStorage();
-
     const isUpdate = !!state.currentEstimateId;
     const isLocalId = isUpdate && state.currentEstimateId.startsWith('local_');
-
     const localItem = {
         id: isUpdate ? state.currentEstimateId : ('local_' + Date.now()),
-        title,
-        number,
+        title, number,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         payload
     };
-
     const list = loadAllSaved();
     if (isUpdate) {
         const idx = list.findIndex(x => x.id === localItem.id);
-        if (idx !== -1) {
-            localItem.createdAt = list[idx].createdAt || localItem.createdAt;
-            list[idx] = { ...list[idx], ...localItem };
-        } else {
-            list.unshift(localItem);
-        }
-    } else {
-        list.unshift(localItem);
-        state.currentEstimateId = localItem.id;
-    }
+        if (idx !== -1) { localItem.createdAt = list[idx].createdAt || localItem.createdAt; list[idx] = { ...list[idx], ...localItem }; }
+        else list.unshift(localItem);
+    } else { list.unshift(localItem); state.currentEstimateId = localItem.id; }
     saveAllSaved(list);
-
     try {
         if (isUpdate && !isLocalId) {
             await cloudUpdate(state.currentEstimateId, localItem);
@@ -1732,22 +1534,15 @@ async function saveCurrentEstimate() {
             showToast('Смета сохранена в облако');
         }
     } catch (e) {
-        console.error(e);
-        showToast('Сохранено локально (нет связи с облаком)');
-    } finally {
-        saveGlobalSettings();
-    }
+        console.error(e); showToast('Сохранено локально (нет связи с облаком)');
+    } finally { saveGlobalSettings(); }
 }
 
 async function saveAsNewEstimate() {
     if (!currentUser) { showToast('Войдите в аккаунт'); showModal(authModalEl); return; }
     state.currentEstimateId = null;
-    try {
-        await saveCurrentEstimate();
-        showToast('Создана новая смета (копия текущей)');
-    } catch (e) {
-        console.error(e); showToast('Не удалось создать новую смету');
-    }
+    try { await saveCurrentEstimate(); showToast('Создана новая смета (копия текущей)'); }
+    catch (e) { console.error(e); showToast('Не удалось создать новую смету'); }
 }
 
 function clearAllFields() {
@@ -1757,22 +1552,12 @@ function clearAllFields() {
     document.getElementById('clientName').textContent = '— не выбран —';
     document.getElementById('paymentTerms').value = '';
     document.getElementById('deadlineTerms').value = '';
-
-    state.structure = [];
-    state.blockSeq = 0;
-    state.client = null;
-    state.currentEstimateId = null;
-
-    ['cLastName','cFirstName','cMiddleName','cPhone','cEmail',
-     'orgName','orgAddress','orgPhone','orgEmail','orgInn','orgKpp','orgOgrn',
-     'bankAccount','bankName','bankCorr','bankBik'].forEach(id => {
+    state.structure = []; state.blockSeq = 0; state.client = null; state.currentEstimateId = null;
+    ['cLastName','cFirstName','cMiddleName','cPhone','cEmail','orgName','orgAddress','orgPhone','orgEmail','orgInn','orgKpp','orgOgrn','bankAccount','bankName','bankCorr','bankBik'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
     });
-
-    renderItems();
-    renderClientCard();
-    clearDraft();
+    renderItems(); renderClientCard(); clearDraft();
     showToast('Все поля очищены');
 }
 
@@ -1780,46 +1565,30 @@ async function renderSavedList() {
     const body = document.getElementById('savedBody');
     const loading = document.getElementById('savedLoading');
     const wrap = document.getElementById('savedTableWrap');
-
     loading.classList.remove('d-none');
     wrap.classList.add('d-none');
     body.innerHTML = '';
-
     let list = [];
-    try {
-        list = await cloudListAll();
-        saveAllSaved(list);
-    } catch (e) { list = loadAllSaved(); }
-
+    try { list = await cloudListAll(); saveAllSaved(list); }
+    catch (e) { list = loadAllSaved(); }
     loading.classList.add('d-none');
     wrap.classList.remove('d-none');
-
     if (!list.length) {
         body.innerHTML = '<tr><td colspan="4" class="saved-empty">Пока нет сохранённых смет.</td></tr>';
         return;
     }
-
     body.innerHTML = list.map(item => {
-        const dt = item.updated_at
-            ? new Date(item.updated_at).toLocaleString('ru-RU')
-            : item.updatedAt
-                ? new Date(item.updatedAt).toLocaleString('ru-RU')
-                : '—';
-        return `
-            <tr>
-                <td>${escapeHtml(item.title)}</td>
-                <td>${escapeHtml(item.number || '')}</td>
-                <td>${dt}</td>
-                <td class="actions">
-                    <button type="button" class="btn btn-sm btn-outline-primary me-1" data-saved-open="${item.id}">
-                        <i class="fas fa-folder-open"></i>
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-danger" data-saved-delete="${item.id}" title="Удалить">
-                        <i class="far fa-trash"></i>
-                    </button>
-                </td>
-            </tr>
-        `;
+        const dt = item.updated_at ? new Date(item.updated_at).toLocaleString('ru-RU')
+            : item.updatedAt ? new Date(item.updatedAt).toLocaleString('ru-RU') : '—';
+        return `<tr>
+            <td>${escapeHtml(item.title)}</td>
+            <td>${escapeHtml(item.number || '')}</td>
+            <td>${dt}</td>
+            <td class="actions">
+                <button type="button" class="btn btn-sm btn-outline-primary me-1" data-saved-open="${item.id}"><i class="fas fa-folder-open"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-danger" data-saved-delete="${item.id}" title="Удалить"><i class="far fa-trash"></i></button>
+            </td>
+        </tr>`;
     }).join('');
 }
 
@@ -1843,9 +1612,7 @@ document.getElementById('savedBody').addEventListener('click', async (e) => {
         if (!confirm('Удалить сохранённую смету?')) return;
         const list = loadAllSaved().filter(x => x.id !== id);
         saveAllSaved(list);
-        if (SUPABASE_READY && !id.startsWith('local_')) {
-            try { await cloudDelete(id); } catch (e) { console.warn(e); }
-        }
+        if (SUPABASE_READY && !id.startsWith('local_')) { try { await cloudDelete(id); } catch (e) { console.warn(e); } }
         if (state.currentEstimateId === id) state.currentEstimateId = null;
         renderSavedList();
         showToast('Смета удалена');
@@ -1869,15 +1636,8 @@ document.getElementById('btnOpenSavedMobile').addEventListener('click', () => {
     if (offcanvas) offcanvas.hide();
 });
 
-// Измененная кнопка очистки - теперь вызывает модалку
-document.getElementById('btnClearAll').addEventListener('click', () => {
-    showModal(document.getElementById('clearConfirmModal'));
-});
-
-document.getElementById('confirmClearBtn').addEventListener('click', () => {
-    clearAllFields();
-    hideModal(document.getElementById('clearConfirmModal'));
-});
+document.getElementById('btnClearAll').addEventListener('click', () => { showModal(document.getElementById('clearConfirmModal')); });
+document.getElementById('confirmClearBtn').addEventListener('click', () => { clearAllFields(); hideModal(document.getElementById('clearConfirmModal')); });
 
 function collectEstimateData() {
     const number = document.getElementById('estimateNumber').value.trim() || '—';
@@ -1886,18 +1646,14 @@ function collectEstimateData() {
     const title = document.getElementById('estimateTitle').value.trim() || 'Смета';
     const payment = document.getElementById('paymentTerms').value.trim();
     const deadline = document.getElementById('deadlineTerms').value.trim();
-
     const subtotal = allItems().reduce((a, it) => a + it.qty * it.price, 0);
     const tax = state.taxEnabled ? subtotal * state.taxRate / 100 : 0;
     const total = subtotal + tax;
-
     return { number, dateStr, title, payment, deadline, subtotal, tax, total,
              taxName: state.taxName, taxEnabled: state.taxEnabled, structure: state.structure,
              client: state.client,
-             pdfShowDirector: state.pdfShowDirector,
-             pdfShowEmail: state.pdfShowEmail,
-             pdfShowPhone: state.pdfShowPhone,
-             pdfShowBlocks: state.pdfShowBlocks };
+             pdfShowDirector: state.pdfShowDirector, pdfShowEmail: state.pdfShowEmail,
+             pdfShowPhone: state.pdfShowPhone, pdfShowBlocks: state.pdfShowBlocks };
 }
 
 let fontCache = null;
@@ -1922,9 +1678,7 @@ function bufToB64(buf) {
     const bytes = new Uint8Array(buf);
     let binary = '';
     const chunk = 0x8000;
-    for (let i = 0; i < bytes.length; i += chunk) {
-        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-    }
+    for (let i = 0; i < bytes.length; i += chunk) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
     return btoa(binary);
 }
 
@@ -1943,119 +1697,64 @@ async function loadLogoAsDataURL(url) {
         });
         logoCache = { url, dataUrl };
         return dataUrl;
-    } catch (e) {
-        console.warn('Логотип не загружен', e);
-        return null;
-    }
+    } catch (e) { console.warn('Логотип не загружен', e); return null; }
 }
 
 async function buildPDFDoc() {
     const d = collectEstimateData();
     const { jsPDF } = window.jspdf;
     const fonts = await loadFontPair();
-
     let logoData = null;
-    if (userProfile?.logo_url) {
-        logoData = await loadLogoAsDataURL(userProfile.logo_url);
-    }
-    if (!logoData) {
-        logoData = await loadLogoAsDataURL(LOGO_URL);
-    }
-
+    if (userProfile?.logo_url) logoData = await loadLogoAsDataURL(userProfile.logo_url);
+    if (!logoData) logoData = await loadLogoAsDataURL(LOGO_URL);
     const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
     doc.addFileToVFS('DejaVuSans.ttf', bufToB64(fonts.regular));
     doc.addFont('DejaVuSans.ttf', 'DejaVuSans', 'normal');
     doc.addFileToVFS('DejaVuSans-Bold.ttf', bufToB64(fonts.bold));
     doc.addFont('DejaVuSans-Bold.ttf', 'DejaVuSans', 'bold');
-
     const pageW = doc.internal.pageSize.getWidth();
     const pageH = doc.internal.pageSize.getHeight();
     const marginX = 15;
     const fontName = 'DejaVuSans';
     let y = 15;
-
     if (logoData) {
         try {
             const imgProps = doc.getImageProperties(logoData);
-            const maxW = 60;
-            const maxH = 30;
-            let w = maxW;
-            let h = (imgProps.height * w) / imgProps.width;
+            const maxW = 60; const maxH = 30;
+            let w = maxW; let h = (imgProps.height * w) / imgProps.width;
             if (h > maxH) { h = maxH; w = (imgProps.width * h) / imgProps.height; }
             doc.addImage(logoData, 'PNG', marginX, y - 4, w, h);
             y += h + 10;
         } catch (e) {
-            doc.setFont(fontName, 'bold');
-            doc.setFontSize(16);
-            doc.text('CONWOOD', marginX, y);
-            y += 12;
+            doc.setFont(fontName, 'bold'); doc.setFontSize(16); doc.text('CONWOOD', marginX, y); y += 12;
         }
-    } else {
-        doc.setFont(fontName, 'bold');
-        doc.setFontSize(16);
-        doc.text('CONWOOD', marginX, y);
-        y += 12;
-    }
-
-    doc.setFont(fontName, 'bold');
-    doc.setFontSize(14);
-    doc.text(`${d.title} №${d.number}`, marginX, y);
-    y += 6;
-    doc.setFont(fontName, 'normal');
-    doc.setFontSize(10);
-    doc.text(`от ${d.dateStr}`, marginX, y);
-    y += 8;
-
+    } else { doc.setFont(fontName, 'bold'); doc.setFontSize(16); doc.text('CONWOOD', marginX, y); y += 12; }
+    doc.setFont(fontName, 'bold'); doc.setFontSize(14);
+    doc.text(`${d.title} №${d.number}`, marginX, y); y += 6;
+    doc.setFont(fontName, 'normal'); doc.setFontSize(10);
+    doc.text(`от ${d.dateStr}`, marginX, y); y += 8;
     if (d.client) {
         const c = d.client;
         const rows = [];
         const push = (label, val) => { if (val && String(val).trim()) rows.push([label, val]); };
         const fio = [c.lastName, c.firstName, c.middleName].filter(Boolean).join(' ');
-        push('Контактное лицо', fio);
-        push('Телефон', c.phone);
-        push('E-mail', c.email);
-        push('Организация', c.orgName);
-        push('Адрес', c.orgAddress);
-        push('Телефон орг.', c.orgPhone);
-        push('E-mail орг.', c.orgEmail);
-        push('ИНН', c.orgInn);
-        push('КПП', c.orgKpp);
-        push('ОГРН', c.orgOgrn);
-        push('Счет', c.bankAccount);
-        push('Банк', c.bankName);
-        push('Корр. счет', c.bankCorr);
-        push('БИК', c.bankBik);
+        push('Контактное лицо', fio); push('Телефон', c.phone); push('E-mail', c.email);
+        push('Организация', c.orgName); push('Адрес', c.orgAddress);
+        push('Телефон орг.', c.orgPhone); push('E-mail орг.', c.orgEmail);
+        push('ИНН', c.orgInn); push('КПП', c.orgKpp); push('ОГРН', c.orgOgrn);
+        push('Счет', c.bankAccount); push('Банк', c.bankName);
+        push('Корр. счет', c.bankCorr); push('БИК', c.bankBik);
         if (rows.length) {
-            doc.autoTable({
-                startY: y,
-                body: rows,
-                theme: 'grid',
-                styles: { font: fontName, fontSize: 9, cellPadding: 2 },
-                columnStyles: {
-                    0: { cellWidth: 45, fontStyle: 'bold', fillColor: [245, 247, 250] },
-                    1: { cellWidth: 'auto' }
-                },
-                margin: { left: marginX, right: marginX }
-            });
+            doc.autoTable({ startY: y, body: rows, theme: 'grid', styles: { font: fontName, fontSize: 9, cellPadding: 2 }, columnStyles: { 0: { cellWidth: 45, fontStyle: 'bold', fillColor: [245, 247, 250] }, 1: { cellWidth: 'auto' } }, margin: { left: marginX, right: marginX } });
             y = doc.lastAutoTable.finalY + 8;
         }
     }
-
     const body = [];
-    let blockNum = 0;
-    let topItemNum = 0;
-
+    let blockNum = 0; let topItemNum = 0;
     d.structure.forEach(node => {
         if (node.type === 'item') {
             topItemNum++;
-            body.push([
-                String(topItemNum),
-                node.data.name + (node.data.desc ? '\n' + node.data.desc : ''),
-                String(node.data.qty),
-                node.data.unit,
-                fmtNum(node.data.price) + ' ₽',
-                fmtNum(node.data.qty * node.data.price) + ' ₽'
-            ]);
+            body.push([String(topItemNum), node.data.name + (node.data.desc ? '\n' + node.data.desc : ''), String(node.data.qty), node.data.unit, fmtNum(node.data.price) + ' ₽', fmtNum(node.data.qty * node.data.price) + ' ₽']);
         } else {
             blockNum++;
             const blockSum = node.items.reduce((a, it) => a + it.qty * it.price, 0);
@@ -2067,150 +1766,49 @@ async function buildPDFDoc() {
                 { content: '', styles: { fillColor: [238, 244, 253] } },
                 { content: fmtNum(blockSum) + ' ₽', styles: { fontStyle: 'bold', fillColor: [238, 244, 253] } }
             ]);
-            node.items.forEach((it, idx) => {
-                body.push([
-                    `${blockNum}.${idx + 1}`,
-                    '    ' + it.name + (it.desc ? '\n' + it.desc : ''),
-                    String(it.qty),
-                    it.unit,
-                    fmtNum(it.price) + ' ₽',
-                    fmtNum(it.qty * it.price) + ' ₽'
-                ]);
-            });
+            node.items.forEach((it, idx) => body.push([`${blockNum}.${idx + 1}`, '    ' + it.name + (it.desc ? '\n' + it.desc : ''), String(it.qty), it.unit, fmtNum(it.price) + ' ₽', fmtNum(it.qty * it.price) + ' ₽']));
         }
     });
-
-    doc.autoTable({
-        startY: y,
-        head: [['№', 'Наименование', 'Кол-во', 'Ед.', 'Стоимость', 'Сумма']],
-        body,
-        theme: 'grid',
-        styles: { font: fontName, fontSize: 9, cellPadding: 2, valign: 'middle' },
-        headStyles: { font: fontName, fontStyle: 'bold', fillColor: [240, 240, 240], textColor: 20 },
-        columnStyles: {
-            0: { cellWidth: 12, halign: 'center' },
-            1: { cellWidth: 'auto' },
-            2: { cellWidth: 18, halign: 'center' },
-            3: { cellWidth: 18, halign: 'center' },
-            4: { cellWidth: 30, halign: 'right' },
-            5: { cellWidth: 30, halign: 'right' }
-        },
-        margin: { left: marginX, right: marginX }
-    });
-
+    doc.autoTable({ startY: y, head: [['№', 'Наименование', 'Кол-во', 'Ед.', 'Стоимость', 'Сумма']], body, theme: 'grid', styles: { font: fontName, fontSize: 9, cellPadding: 2, valign: 'middle' }, headStyles: { font: fontName, fontStyle: 'bold', fillColor: [240, 240, 240], textColor: 20 }, columnStyles: { 0: { cellWidth: 12, halign: 'center' }, 1: { cellWidth: 'auto' }, 2: { cellWidth: 18, halign: 'center' }, 3: { cellWidth: 18, halign: 'center' }, 4: { cellWidth: 30, halign: 'right' }, 5: { cellWidth: 30, halign: 'right' } }, margin: { left: marginX, right: marginX } });
     y = doc.lastAutoTable.finalY + 10;
-
     if (d.pdfShowBlocks !== false) {
         const blockRows = [];
         let bNum = 0;
-        d.structure.forEach(node => {
-            if (node.type === 'block') {
-                bNum++;
-                const blockSum = node.items.reduce((a, it) => a + it.qty * it.price, 0);
-                blockRows.push([String(bNum), node.name, fmtNum(blockSum) + ' ₽']);
-            }
-        });
-        const topItemsSum = d.structure
-            .filter(n => n.type === 'item')
-            .reduce((a, n) => a + n.data.qty * n.data.price, 0);
-
+        d.structure.forEach(node => { if (node.type === 'block') { bNum++; const blockSum = node.items.reduce((a, it) => a + it.qty * it.price, 0); blockRows.push([String(bNum), node.name, fmtNum(blockSum) + ' ₽']); } });
+        const topItemsSum = d.structure.filter(n => n.type === 'item').reduce((a, n) => a + n.data.qty * n.data.price, 0);
         if (blockRows.length || topItemsSum > 0) {
             if (y > pageH - 60) { doc.addPage(); y = 20; }
-            doc.setFont(fontName, 'bold');
-            doc.setFontSize(11);
-            doc.text('Краткая смета по блокам', marginX, y);
-            y += 4;
-
+            doc.setFont(fontName, 'bold'); doc.setFontSize(11); doc.text('Краткая смета по блокам', marginX, y); y += 4;
             const summaryBody = [...blockRows];
-            if (topItemsSum > 0) {
-                summaryBody.push(['', 'Позиции вне блоков', fmtNum(topItemsSum) + ' ₽']);
-            }
-
-            doc.autoTable({
-                startY: y,
-                head: [['№', 'Блок', 'Сумма']],
-                body: summaryBody,
-                theme: 'grid',
-                styles: { font: fontName, fontSize: 9, cellPadding: 2 },
-                headStyles: { font: fontName, fontStyle: 'bold', fillColor: [240, 240, 240], textColor: 20 },
-                columnStyles: {
-                    0: { cellWidth: 12, halign: 'center' },
-                    1: { cellWidth: 'auto' },
-                    2: { cellWidth: 40, halign: 'right' }
-                },
-                margin: { left: marginX, right: marginX }
-            });
+            if (topItemsSum > 0) summaryBody.push(['', 'Позиции вне блоков', fmtNum(topItemsSum) + ' ₽']);
+            doc.autoTable({ startY: y, head: [['№', 'Блок', 'Сумма']], body: summaryBody, theme: 'grid', styles: { font: fontName, fontSize: 9, cellPadding: 2 }, headStyles: { font: fontName, fontStyle: 'bold', fillColor: [240, 240, 240], textColor: 20 }, columnStyles: { 0: { cellWidth: 12, halign: 'center' }, 1: { cellWidth: 'auto' }, 2: { cellWidth: 40, halign: 'right' } }, margin: { left: marginX, right: marginX } });
             y = doc.lastAutoTable.finalY + 8;
         }
     }
-
     if (y > pageH - 45) { doc.addPage(); y = 20; }
     const totalsX = pageW - marginX - 80;
-    doc.setFont(fontName, 'normal');
-    doc.setFontSize(10);
+    doc.setFont(fontName, 'normal'); doc.setFontSize(10);
     doc.text('Подытог:', totalsX, y);
-    doc.text(fmtNum(d.subtotal) + ' ₽', pageW - marginX, y, { align: 'right' });
-    y += 5;
-
-    if (d.taxEnabled) {
-        doc.text(`${d.taxName}:`, totalsX, y);
-        doc.text(fmtNum(d.tax) + ' ₽', pageW - marginX, y, { align: 'right' });
-        y += 6;
-    }
-
-    doc.setFont(fontName, 'bold');
-    doc.setFontSize(12);
-    doc.text('Итого:', totalsX, y);
-    doc.text(fmtNum(d.total) + ' ₽', pageW - marginX, y, { align: 'right' });
-
+    doc.text(fmtNum(d.subtotal) + ' ₽', pageW - marginX, y, { align: 'right' }); y += 5;
+    if (d.taxEnabled) { doc.text(`${d.taxName}:`, totalsX, y); doc.text(fmtNum(d.tax) + ' ₽', pageW - marginX, y, { align: 'right' }); y += 6; }
+    doc.setFont(fontName, 'bold'); doc.setFontSize(12);
+    doc.text('Итого:', totalsX, y); doc.text(fmtNum(d.total) + ' ₽', pageW - marginX, y, { align: 'right' });
     y += 12;
-
-    if (d.payment) {
-        if (y > pageH - 40) { doc.addPage(); y = 20; }
-        doc.setFont(fontName, 'normal');
-        doc.setFontSize(10);
-        doc.text('Условия оплаты: ' + d.payment, marginX, y);
-        y += 5;
-    }
-    if (d.deadline) {
-        if (y > pageH - 40) { doc.addPage(); y = 20; }
-        doc.setFont(fontName, 'normal');
-        doc.setFontSize(10);
-        doc.text('Сроки выполнения: ' + d.deadline, marginX, y);
-        y += 5;
-    }
-
+    if (d.payment) { if (y > pageH - 40) { doc.addPage(); y = 20; } doc.setFont(fontName, 'normal'); doc.setFontSize(10); doc.text('Условия оплаты: ' + d.payment, marginX, y); y += 5; }
+    if (d.deadline) { if (y > pageH - 40) { doc.addPage(); y = 20; } doc.setFont(fontName, 'normal'); doc.setFontSize(10); doc.text('Сроки выполнения: ' + d.deadline, marginX, y); y += 5; }
     const signBlockHeight = 25;
     if (y > pageH - signBlockHeight) { doc.addPage(); y = 20; }
     const bottomY = pageH - 25;
-
     let signLine = bottomY;
-    doc.setFont(fontName, 'normal');
-    doc.setFontSize(10);
-
+    doc.setFont(fontName, 'normal'); doc.setFontSize(10);
     if (d.pdfShowDirector !== false) {
         doc.text('Руководитель', marginX, signLine);
         const directorName = userProfile?.director_name?.trim() || 'Котенко Яков';
-        doc.text(directorName, marginX, signLine + 5);
-        signLine += 10;
+        doc.text(directorName, marginX, signLine + 5); signLine += 10;
     }
-
-    if (d.pdfShowPhone !== false) {
-        const contactPhone = userProfile?.contact_phone?.trim() || '+7 999 634 04 29';
-        doc.text(contactPhone, marginX, signLine);
-        signLine += 5;
-    }
-
-    if (d.pdfShowEmail !== false) {
-        const contactEmail = userProfile?.contact_email?.trim();
-        if (contactEmail) {
-            doc.text(contactEmail, marginX, signLine);
-            signLine += 5;
-        }
-    }
-
+    if (d.pdfShowPhone !== false) { const contactPhone = userProfile?.contact_phone?.trim() || '+7 999 634 04 29'; doc.text(contactPhone, marginX, signLine); signLine += 5; }
+    if (d.pdfShowEmail !== false) { const contactEmail = userProfile?.contact_email?.trim(); if (contactEmail) { doc.text(contactEmail, marginX, signLine); signLine += 5; } }
     doc.text(d.dateStr, pageW - marginX, bottomY + 10, { align: 'right' });
-
     return { doc, fileName: `Смета_${d.number}_${d.dateStr.replace(/\./g, '-')}.pdf` };
 }
 
@@ -2221,90 +1819,63 @@ async function openPreview() {
         const blobUrl = doc.output('bloburl');
         document.getElementById('previewFrame').src = blobUrl;
         showModal(document.getElementById('previewModal'));
-        
         document.getElementById('previewDownload').onclick = () => {
             if (window.FlutterPDFBridge) {
                 const dataUri = doc.output('datauristring');
                 const base64String = dataUri.split(',')[1];
-                window.FlutterPDFBridge.postMessage(JSON.stringify({
-                    base64: base64String,
-                    filename: fileName
-                }));
+                window.FlutterPDFBridge.postMessage(JSON.stringify({ base64: base64String, filename: fileName }));
             } else {
                 const a = document.createElement('a');
-                a.href = blobUrl;
-                a.download = fileName;
-                a.target = '_blank';
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
+                a.href = blobUrl; a.download = fileName; a.target = '_blank';
+                document.body.appendChild(a); a.click(); a.remove();
             }
         };
-    } catch (err) {
-        console.error(err);
-        showToast('Ошибка предпросмотра: ' + err.message);
-    }
+    } catch (err) { console.error(err); showToast('Ошибка предпросмотра: ' + err.message); }
 }
 
 async function downloadPDF() {
     showToast('Готовим PDF…');
     try {
         const { doc, fileName } = await buildPDFDoc();
-        
         if (window.FlutterPDFBridge) {
             const dataUri = doc.output('datauristring');
             const base64String = dataUri.split(',')[1];
-            
-            window.FlutterPDFBridge.postMessage(JSON.stringify({
-                base64: base64String,
-                filename: fileName
-            }));
+            window.FlutterPDFBridge.postMessage(JSON.stringify({ base64: base64String, filename: fileName }));
         } else {
             const blobUrl = doc.output('bloburl');
             const w = window.open(blobUrl, '_blank');
             if (!w) {
                 const a = document.createElement('a');
-                a.href = blobUrl;
-                a.download = fileName;
-                a.target = '_blank';
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
+                a.href = blobUrl; a.download = fileName; a.target = '_blank';
+                document.body.appendChild(a); a.click(); a.remove();
             }
         }
         showToast('PDF готов');
-    } catch (err) {
-        console.error(err);
-        showToast('Ошибка: ' + err.message);
-    }
+    } catch (err) { console.error(err); showToast('Ошибка: ' + err.message); }
 }
 
 document.getElementById('btnPreview').addEventListener('click', openPreview);
-document.getElementById('btnExportPdf').addEventListener('click', async () => {
-    const btn = document.getElementById('btnExportPdf');
-    btn.disabled = true;
-    try { await downloadPDF(); }
-    finally { btn.disabled = false; }
-});
-document.getElementById('btnExportPdfMobile').addEventListener('click', async () => {
-    const btn = document.getElementById('btnExportPdfMobile');
-    btn.disabled = true;
-    try { await downloadPDF(); }
-    finally { btn.disabled = false; }
-});
+document.getElementById('btnExportPdf').addEventListener('click', async () => { const btn = document.getElementById('btnExportPdf'); btn.disabled = true; try { await downloadPDF(); } finally { btn.disabled = false; } });
+document.getElementById('btnExportPdfMobile').addEventListener('click', async () => { const btn = document.getElementById('btnExportPdfMobile'); btn.disabled = true; try { await downloadPDF(); } finally { btn.disabled = false; } });
 
 /* ===================== AUTH ===================== */
 const authModalEl = document.getElementById('authModal');
 let authMode = 'login';
 
-function showAuthError(msg) {
-    const el = document.getElementById('authError');
-    el.textContent = msg; el.classList.remove('d-none');
+function showAuthError(msg) { const el = document.getElementById('authError'); el.textContent = msg; el.classList.remove('d-none'); }
+function clearAuthMessages() { document.getElementById('authError').classList.add('d-none'); document.getElementById('authInfo').classList.add('d-none'); }
+
+function translateAuthError(msg) {
+    const m = (msg || '').toLowerCase();
+    if (m.includes('invalid login') || m.includes('invalid_credentials')) return 'Неверный e-mail или пароль';
+    if (m.includes('email not confirmed')) return 'Подтвердите e-mail (проверьте почту)';
+    if (m.includes('user not found')) return 'Пользователь с таким e-mail не найден';
+    if (m.includes('password')) return 'Проверьте пароль';
+    if (m.includes('email')) return 'Проверьте e-mail';
+    if (m.includes('timeout') || m.includes('failed to fetch') || m.includes('network') || m.includes('load failed')) return 'Нет соединения с сервером. Проверьте интернет.';
+    return msg;
 }
-function clearAuthMessages() {
-    document.getElementById('authError').classList.add('d-none');
-    document.getElementById('authInfo').classList.add('d-none');
-}
+
 function setAuthMode(mode) {
     authMode = mode;
     const isLogin = mode === 'login';
@@ -2313,20 +1884,54 @@ function setAuthMode(mode) {
     document.getElementById('authSwitchMode').textContent = isLogin ? 'Регистрация' : 'У меня уже есть аккаунт';
     clearAuthMessages();
 }
-document.getElementById('authSwitchMode').addEventListener('click', () => {
-    setAuthMode(authMode === 'login' ? 'signup' : 'login');
-});
+
+document.getElementById('authSwitchMode').addEventListener('click', () => { setAuthMode(authMode === 'login' ? 'signup' : 'login'); });
+
 document.getElementById('authForgot').addEventListener('click', async () => {
     const email = document.getElementById('authEmail').value.trim();
     if (!email) { showAuthError('Введите e-mail'); return; }
-    const { error } = await sb.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + window.location.pathname
-    });
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname });
     if (error) { showAuthError(error.message); return; }
     const info = document.getElementById('authInfo');
     info.textContent = 'Письмо для сброса пароля отправлено на ' + email;
     info.classList.remove('d-none');
 });
+
+// Улучшенный вход с повторами на случай плохого мобильного интернета
+async function loginWithRetry(email, password) {
+    const maxAttempts = 3;
+    const timeoutPerAttempt = 25000;
+    let lastError;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+            console.log(`🔐 Попытка входа ${attempt}/${maxAttempts}`);
+            const result = await Promise.race([
+                sb.auth.signInWithPassword({ email, password }),
+                new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), timeoutPerAttempt))
+            ]);
+            if (result.error) {
+                // API вернул ошибку (неверный пароль и т.д.) — не повторяем
+                throw result.error;
+            }
+            console.log('✅ Вход успешен');
+            return result;
+        } catch (e) {
+            lastError = e;
+            const msg = (e.message || '').toLowerCase();
+            const isRetryable = msg.includes('timeout') || msg.includes('failed to fetch') || msg.includes('network') || msg.includes('load failed');
+            console.warn(`Попытка ${attempt} неудачна:`, e.message);
+            if (!isRetryable) throw e;
+            if (attempt < maxAttempts) {
+                showAuthError(`Сеть недоступна. Попытка ${attempt} из ${maxAttempts}. Повторяем...`);
+                await new Promise(r => setTimeout(r, 2000 * attempt));
+                clearAuthMessages();
+            }
+        }
+    }
+    throw new Error('Не удалось подключиться к серверу. Проверьте интернет.');
+}
+
 document.getElementById('authSubmit').addEventListener('click', async () => {
     clearAuthMessages();
     const email = document.getElementById('authEmail').value.trim();
@@ -2337,129 +1942,76 @@ document.getElementById('authSubmit').addEventListener('click', async () => {
     const btn = document.getElementById('authSubmit');
     const originalText = btn.textContent;
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Подождите...';
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Подключение...';
     
     try {
-        const loginPromise = authMode === 'login' 
-            ? sb.auth.signInWithPassword({ email, password })
-            : sb.auth.signUp({ email, password });
-
-        // 15 секунд таймаут для мобильного интернета
-        const timeoutPromise = new Promise((_, reject) => 
-            setTimeout(() => reject(new Error('Превышено время ожидания. Проверьте интернет.')), 15000)
-        );
-
-        const { data, error } = await Promise.race([loginPromise, timeoutPromise]);
-        
-        if (error) throw error;
-        
-        if (authMode === 'signup' && data.user && !data.session) {
-            const info = document.getElementById('authInfo');
-            info.textContent = 'Аккаунт создан. Подтвердите e-mail, затем войдите.';
-            info.classList.remove('d-none');
-            setAuthMode('login'); 
+        if (authMode === 'login') {
+            await loginWithRetry(email, password);
+        } else {
+            const { data, error } = await Promise.race([
+                sb.auth.signUp({ email, password }),
+                new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), 25000))
+            ]);
+            if (error) throw error;
+            if (data.user && !data.session) {
+                const info = document.getElementById('authInfo');
+                info.textContent = 'Аккаунт создан. Подтвердите e-mail, затем войдите.';
+                info.classList.remove('d-none');
+                setAuthMode('login');
+            }
         }
-    } catch (e) { 
-        showAuthError(e.message || 'Ошибка авторизации'); 
-    } finally { 
-        btn.disabled = false; 
+    } catch (e) {
+        showAuthError(translateAuthError(e.message || 'Ошибка авторизации'));
+    } finally {
+        btn.disabled = false;
         btn.textContent = originalText;
     }
 });
-document.getElementById('authPassword').addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); document.getElementById('authSubmit').click(); }
-});
+
+document.getElementById('authPassword').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('authSubmit').click(); } });
 
 async function loadSubscription() {
-    if (!currentUser) { 
-        currentSubscription = null; 
-        renderSubBanner(); 
-        return; 
-    }
-    
+    if (!currentUser) { currentSubscription = null; renderSubBanner(); return; }
     try {
-        const { data, error } = await sb
-            .from('subscriptions')
-            .select('*')
-            .eq('user_id', currentUser.id)
-            .limit(1);
-
-        if (error) {
-            console.error('❌ Ошибка загрузки подписки:', error);
-            currentSubscription = null;
-        } else if (data && data.length > 0) {
-            currentSubscription = data[0];
-            console.log('✅ Подписка загружена:', currentSubscription);
-        } else {
-            console.warn('⚠️ Подписка не найдена для user_id:', currentUser.id);
-            currentSubscription = null;
-        }
-    } catch (e) {
-        console.error('💥 Критическая ошибка loadSubscription:', e);
-        currentSubscription = null;
-    }
-    
+        const { data, error } = await sb.from('subscriptions').select('*').eq('user_id', currentUser.id).limit(1);
+        if (error) { console.error('❌ Ошибка загрузки подписки:', error); currentSubscription = null; }
+        else if (data && data.length > 0) { currentSubscription = data[0]; }
+        else { currentSubscription = null; }
+    } catch (e) { console.error('💥 Ошибка loadSubscription:', e); currentSubscription = null; }
     renderSubBanner();
 }
 
 function renderSubBanner() {
     const badgeDesktop = document.getElementById('subBadge');
     const badgeMobile = document.getElementById('subBadgeMobile');
-    
-    if (!currentUser) { 
-        if (badgeDesktop) badgeDesktop.classList.add('d-none'); 
+    if (!currentUser) {
+        if (badgeDesktop) badgeDesktop.classList.add('d-none');
         if (badgeMobile) badgeMobile.classList.add('d-none');
-        return; 
+        return;
     }
-    
     let className = 'sub-badge expired';
     let text = 'Нет подписки';
-    
     if (currentSubscription) {
         const s = currentSubscription;
         const now = new Date();
         const expires = s.expires_at ? new Date(s.expires_at) : null;
         const active = s.status === 'active' && (!expires || expires > now);
-        
-        if (!active) {
-            className = 'sub-badge expired'; text = 'Подписка истекла';
-        } else if (s.plan === 'trial' && expires) {
-            const daysLeft = Math.max(0, Math.ceil((expires - now) / (1000 * 60 * 60 * 24)));
-            className = 'sub-badge trial'; text = `Триал: ${daysLeft} дн.`;
-        } else {
-            className = 'sub-badge active'; text = 'Подписка активна';
-        }
+        if (!active) { className = 'sub-badge expired'; text = 'Подписка истекла'; }
+        else if (s.plan === 'trial' && expires) { const daysLeft = Math.max(0, Math.ceil((expires - now) / (1000 * 60 * 60 * 24))); className = 'sub-badge trial'; text = `Триал: ${daysLeft} дн.`; }
+        else { className = 'sub-badge active'; text = 'Подписка активна'; }
     }
-    
     [badgeDesktop, badgeMobile].forEach(badge => {
-        if (badge) {
-            badge.className = className;
-            badge.textContent = text;
-            badge.classList.remove('d-none');
-        }
+        if (badge) { badge.className = className; badge.textContent = text; badge.classList.remove('d-none'); }
     });
 }
 
 async function loadProfile() {
     if (!currentUser) { userProfile = null; return; }
-    
     try {
-        const { data, error } = await sb
-            .from('profiles')
-            .select('*')
-            .eq('id', currentUser.id)
-            .single();
-        
-        if (error && error.code !== 'PGRST116') {
-            console.warn('Профиль не загружен:', error);
-            userProfile = null;
-        } else {
-            userProfile = data || null;
-        }
-    } catch (e) {
-        console.error('Ошибка загрузки профиля:', e);
-        userProfile = null;
-    }
+        const { data, error } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
+        if (error && error.code !== 'PGRST116') { userProfile = null; }
+        else { userProfile = data || null; }
+    } catch (e) { userProfile = null; }
 }
 
 function formatPhone(value) {
@@ -2467,12 +2019,10 @@ function formatPhone(value) {
     if (digits.startsWith('8')) digits = '7' + digits.slice(1);
     if (!digits.startsWith('7')) digits = '7' + digits;
     digits = digits.slice(0, 11);
-
     const p1 = digits.slice(1, 4);
     const p2 = digits.slice(4, 7);
     const p3 = digits.slice(7, 9);
     const p4 = digits.slice(9, 11);
-
     let out = '+7';
     if (p1) out += ' (' + p1;
     if (p1.length === 3) out += ')';
@@ -2482,40 +2032,26 @@ function formatPhone(value) {
     return out;
 }
 
-function isValidEmail(email) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
-}
+function isValidEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email); }
 
 function checkFileSize(file, maxMb = 2) {
     if (!file) return { ok: true };
-    if (file.size > maxMb * 1024 * 1024) {
-        return {
-            ok: false,
-            message: `Файл «${file.name}» весит ${(file.size / (1024 * 1024)).toFixed(2)} МБ — максимум ${maxMb} МБ.`
-        };
-    }
+    if (file.size > maxMb * 1024 * 1024) return { ok: false, message: `Файл «${file.name}» весит ${(file.size / (1024 * 1024)).toFixed(2)} МБ — максимум ${maxMb} МБ.` };
     return { ok: true };
 }
 
 function openProfileModal() {
     document.getElementById('profileError').classList.add('d-none');
     document.getElementById('profileSuccess').classList.add('d-none');
-    
     const p = userProfile || {};
     document.getElementById('profDirector').value = p.director_name || '';
     document.getElementById('profPhone').value = p.contact_phone || '';
     document.getElementById('profEmail').value = p.contact_email || '';
-    
     const previewWrap = document.getElementById('profLogoPreviewWrap');
     const previewImg = document.getElementById('profLogoPreview');
-    if (p.logo_url) {
-        previewImg.src = p.logo_url;
-        previewWrap.classList.remove('d-none');
-    } else {
-        previewWrap.classList.add('d-none');
-    }
+    if (p.logo_url) { previewImg.src = p.logo_url; previewWrap.classList.remove('d-none'); }
+    else previewWrap.classList.add('d-none');
     document.getElementById('profLogoFile').value = '';
-    
     showModal(document.getElementById('profileModal'));
 }
 
@@ -2523,16 +2059,10 @@ async function uploadLogoFile(file) {
     if (!currentUser) throw new Error('Нет пользователя');
     const sizeCheck = checkFileSize(file, 2);
     if (!sizeCheck.ok) throw new Error(sizeCheck.message);
-    
     const ext = file.name.split('.').pop().toLowerCase();
     const path = `${currentUser.id}/logo_${Date.now()}.${ext}`;
-    
-    const { error: upErr } = await sb.storage
-        .from('logos')
-        .upload(path, file, { upsert: true, contentType: file.type });
-    
+    const { error: upErr } = await sb.storage.from('logos').upload(path, file, { upsert: true, contentType: file.type });
     if (upErr) throw upErr;
-    
     const { data: urlData } = sb.storage.from('logos').getPublicUrl(path);
     return urlData.publicUrl;
 }
@@ -2541,9 +2071,7 @@ document.getElementById('profPhone').addEventListener('input', (e) => {
     const pos = e.target.selectionStart;
     const before = e.target.value;
     e.target.value = formatPhone(e.target.value);
-    if (before.length === pos) {
-        e.target.setSelectionRange(e.target.value.length, e.target.value.length);
-    }
+    if (before.length === pos) e.target.setSelectionRange(e.target.value.length, e.target.value.length);
 });
 
 document.getElementById('profLogoFile').addEventListener('change', (e) => {
@@ -2552,51 +2080,29 @@ document.getElementById('profLogoFile').addEventListener('change', (e) => {
     if (!file) return;
     const check = checkFileSize(file, 2);
     if (!check.ok) {
-        errEl.textContent = check.message;
-        errEl.classList.remove('d-none');
+        errEl.textContent = check.message; errEl.classList.remove('d-none');
         e.target.value = '';
         showToast('Файл слишком большой (макс. 2 МБ)');
         document.querySelector('#profileModal .modal-body').scrollTop = 0;
-    } else {
-        errEl.classList.add('d-none');
-    }
+    } else errEl.classList.add('d-none');
 });
 
 document.getElementById('profSaveBtn').addEventListener('click', async () => {
     if (!currentUser) { showToast('Войдите в аккаунт'); return; }
-    
     const btn = document.getElementById('profSaveBtn');
     const errEl = document.getElementById('profileError');
     const succEl = document.getElementById('profileSuccess');
-    errEl.classList.add('d-none');
-    succEl.classList.add('d-none');
-    
-    btn.disabled = true;
-    btn.textContent = 'Сохраняем...';
-    
+    errEl.classList.add('d-none'); succEl.classList.add('d-none');
+    btn.disabled = true; btn.textContent = 'Сохраняем...';
     try {
         const director = document.getElementById('profDirector').value.trim();
         const phone = document.getElementById('profPhone').value.trim();
         const email = document.getElementById('profEmail').value.trim();
         const fileInput = document.getElementById('profLogoFile');
-        
-        if (email && !isValidEmail(email)) {
-            throw new Error('Введите корректный e-mail (например, info@company.ru)');
-        }
-        
+        if (email && !isValidEmail(email)) throw new Error('Введите корректный e-mail');
         let logoUrl = userProfile?.logo_url || null;
-        
-        if (fileInput.files && fileInput.files[0]) {
-            logoUrl = await uploadLogoFile(fileInput.files[0]);
-        }
-        
-        const update = {
-            director_name: director,
-            contact_phone: phone,
-            contact_email: email,
-            logo_url: logoUrl
-        };
-        
+        if (fileInput.files && fileInput.files[0]) logoUrl = await uploadLogoFile(fileInput.files[0]);
+        const update = { director_name: director, contact_phone: phone, contact_email: email, logo_url: logoUrl };
         if (userProfile) {
             const { error } = await sb.from('profiles').update(update).eq('id', currentUser.id);
             if (error) throw error;
@@ -2604,7 +2110,6 @@ document.getElementById('profSaveBtn').addEventListener('click', async () => {
             const { error } = await sb.from('profiles').insert({ id: currentUser.id, ...update });
             if (error) throw error;
         }
-        
         userProfile = { ...(userProfile || {}), ...update };
         succEl.textContent = 'Профиль сохранён!';
         succEl.classList.remove('d-none');
@@ -2612,40 +2117,26 @@ document.getElementById('profSaveBtn').addEventListener('click', async () => {
         await loadProfile();
         setTimeout(() => hideModal(document.getElementById('profileModal')), 800);
     } catch (e) {
-        console.error(e);
         const msg = e.message || 'Ошибка сохранения профиля';
-        errEl.textContent = msg;
-        errEl.classList.remove('d-none');
-        showToast(msg);
+        errEl.textContent = msg; errEl.classList.remove('d-none'); showToast(msg);
         document.querySelector('#profileModal .modal-body').scrollTop = 0;
-    } finally {
-        btn.disabled = false;
-        btn.textContent = 'Сохранить';
-    }
+    } finally { btn.disabled = false; btn.textContent = 'Сохранить'; }
 });
 
-document.getElementById('btnProfile').addEventListener('click', (e) => {
-    e.preventDefault();
-    openProfileModal();
-});
+document.getElementById('btnProfile').addEventListener('click', (e) => { e.preventDefault(); openProfileModal(); });
 document.getElementById('btnProfileMobile').addEventListener('click', (e) => {
     e.preventDefault();
     const offcanvasEl = document.getElementById('mobileSidebar');
     const offcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
     if (offcanvas) offcanvas.hide();
-    
     openProfileModal();
 });
 
 const btnLogoutEl = document.getElementById('btnLogout');
 if (btnLogoutEl) {
     btnLogoutEl.addEventListener('click', async () => {
-        try {
-            await sb.auth.signOut({ scope: 'local' });
-            showToast('Вы вышли из аккаунта');
-        } catch(e) {
-            console.error(e);
-        }
+        try { await sb.auth.signOut({ scope: 'local' }); showToast('Вы вышли из аккаунта'); }
+        catch(e) { console.error(e); }
     });
 }
 
@@ -2656,7 +2147,6 @@ document.getElementById('btnLogoutProfile').addEventListener('click', async () =
         await sb.auth.signOut({ scope: 'local' });
         showToast('Вы вышли из аккаунта');
     } catch (e) {
-        console.error('Ошибка выхода:', e);
         sb.auth.signOut({ scope: 'local' }).catch(console.warn);
         showToast('Вы вышли из аккаунта');
     }
@@ -2664,31 +2154,23 @@ document.getElementById('btnLogoutProfile').addEventListener('click', async () =
 
 function updateAuthUI() {
     const loggedIn = !!currentUser;
-    
     const userChip = document.getElementById('userChip');
     if (userChip) userChip.classList.toggle('d-none', !loggedIn);
-    
     const btnLogout = document.getElementById('btnLogout');
     if (btnLogout) btnLogout.classList.toggle('d-none', !loggedIn);
-    
     const btnProfile = document.getElementById('btnProfile');
     if (btnProfile) btnProfile.classList.toggle('d-none', !loggedIn);
-    
     const btnProfileMobile = document.getElementById('btnProfileMobile');
     if (btnProfileMobile) btnProfileMobile.classList.toggle('d-none', !loggedIn);
-    
     if (loggedIn) {
         const userEmail = document.getElementById('userEmail');
         if (userEmail) userEmail.textContent = currentUser.email || '—';
-        
         const profileEmailDisplay = document.getElementById('profileEmailDisplay');
         if (profileEmailDisplay) profileEmailDisplay.textContent = currentUser.email || '—';
     }
-    
     if (!loggedIn) {
         const profileModal = document.getElementById('profileModal');
         if (profileModal) hideModal(profileModal);
-        
         setTimeout(() => {
             if (!currentUser) {
                 const authModalEl = document.getElementById('authModal');
@@ -2704,38 +2186,65 @@ function updateAuthUI() {
 sb.auth.onAuthStateChange(async (event, session) => {
     currentUser = session?.user || null;
     updateAuthUI();
-    if (currentUser) {
-        loadSubscription().catch(console.warn);
-        loadProfile().catch(console.warn);
-    } else { 
-        currentSubscription = null; 
-        userProfile = null;
-        renderSubBanner(); 
-    }
+    if (currentUser) { loadSubscription().catch(console.warn); loadProfile().catch(console.warn); }
+    else { currentSubscription = null; userProfile = null; renderSubBanner(); }
 });
 
-(async function init() {
-    const draft = loadDraft();
-    if (draft) applyStateFromStorage(draft);
-    renderItems();
-    renderClientCard();
+/* Убираем любые видимые упоминания домена */
+function hideUrlMentions() {
+    const badPatterns = ['505kotenko', 'github.io', 'trubachevivansergeevich'];
+    try {
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const toHide = new Set();
+        let node;
+        while (node = walker.nextNode()) {
+            const text = (node.nodeValue || '').toLowerCase();
+            if (badPatterns.some(p => text.includes(p))) {
+                const parent = node.parentElement;
+                if (parent && !['BODY','HTML','SCRIPT','STYLE','TITLE','NOSCRIPT','HEAD'].includes(parent.tagName)) {
+                    toHide.add(parent);
+                }
+            }
+        }
+        toHide.forEach(el => { el.style.display = 'none'; console.log('Скрыт элемент:', el); });
+    } catch(e) { console.warn('hideUrlMentions ошибка:', e); }
+}
 
-    const { data: { session } } = await sb.auth.getSession();
-    currentUser = session?.user || null;
-    updateAuthUI();
-    if (currentUser) {
-        loadSubscription().catch(console.warn);
-        loadProfile().catch(console.warn);
-    }
-    
-    // Скрываем экран загрузки, когда всё готово
+(async function init() {
+    // Splash-экран скрывается через 500мс, НЕ дожидаясь сети
     setTimeout(() => {
         const splash = document.getElementById('splashScreen');
         if (splash) {
             splash.classList.add('fade-out');
             setTimeout(() => splash.style.display = 'none', 300);
         }
-    }, 1000);
+    }, 500);
+
+    const draft = loadDraft();
+    if (draft) applyStateFromStorage(draft);
+    renderItems();
+    renderClientCard();
+
+    // getSession с таймаутом 8 сек — чтобы не висело на плохом интернете
+    try {
+        const result = await Promise.race([
+            sb.auth.getSession(),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('session-timeout')), 8000))
+        ]);
+        currentUser = result.data?.session?.user || null;
+    } catch (e) {
+        console.warn('getSession timeout/error:', e.message);
+        currentUser = null;
+    }
+
+    updateAuthUI();
+    if (currentUser) {
+        loadSubscription().catch(console.warn);
+        loadProfile().catch(console.warn);
+    }
+
+    setTimeout(hideUrlMentions, 800);
+    setTimeout(hideUrlMentions, 2500);
 })();
 </script>
 </body>
