@@ -22,98 +22,60 @@
         /* Скрываем стандартный заголовок GitHub Pages */
         .site-title, .project-title, header h1 { display: none !important; }
 
-        /* Контейнеры для кнопок */
-        .action-group {
+        /* Верхняя панель (Десктоп) */
+        .desktop-topbar {
             display: flex;
             gap: 8px;
             width: 100%;
-            padding: 0 15px;
+            padding: 10px 15px;
             margin-bottom: 12px;
             max-width: 1100px;
             margin-left: auto;
             margin-right: auto;
             box-sizing: border-box;
             flex-wrap: wrap;
+            align-items: center;
         }
 
-        /* Стили для закрепленного блока */
-        .sticky-group {
+        /* Верхняя панель (Мобильная) */
+        .mobile-topbar {
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: #fff;
+            border-bottom: 1px solid #e3e6ed;
             position: sticky;
             top: 0;
-            z-index: 1030;
-            background: #f5f7fa;
-            padding: 10px 15px;
-            margin-bottom: 20px;
-            border-bottom: 1px solid #e3e6ed;
-            box-shadow: 0 4px 6px -6px rgba(0,0,0,0.1);
+            z-index: 1020;
         }
-
-        /* Общие стили для кнопок */
-        .action-group .btn {
-            flex: 1 1 30%;
+        .mobile-topbar .right-actions {
             display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            white-space: normal;
-            text-align: center;
-            line-height: 1.2;
-            font-size: 14px;
-            padding: 8px 10px;
-            min-height: 40px;
+            gap: 8px;
         }
 
-        /* Новые стили для кнопок */
         .btn-dark-gray {
-            background-color: #4a4f5c;
-            border-color: #4a4f5c;
-            color: #fff;
+            background-color: #4a4f5c; border-color: #4a4f5c; color: #fff;
         }
-        .btn-dark-gray:hover {
-            background-color: #3b3f4a;
-            border-color: #3b3f4a;
-            color: #fff;
-        }
+        .btn-dark-gray:hover { background-color: #3b3f4a; border-color: #3b3f4a; color: #fff; }
 
         .btn-outline-green {
-            background-color: transparent;
-            border-color: #198754;
-            color: #198754;
+            background-color: transparent; border-color: #198754; color: #198754;
         }
-        .btn-outline-green:hover {
-            background-color: #198754;
-            color: #fff;
-        }
+        .btn-outline-green:hover { background-color: #198754; color: #fff; }
 
         .btn-brand { background: var(--brand); border-color: var(--brand); color: #fff; }
         .btn-brand:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
 
         /* Заголовки разделов */
         .section-title {
-            font-size: 16px;
-            font-weight: 600;
-            color: #1a1d29;
-            margin: 20px auto 12px;
-            padding-bottom: 6px;
+            font-size: 16px; font-weight: 600; color: #1a1d29;
+            margin: 20px auto 12px; padding-bottom: 6px;
             border-bottom: 2px solid #eef0f4;
-            max-width: 1100px;
-            padding-left: 15px;
-            padding-right: 15px;
-            box-sizing: border-box;
+            max-width: 1100px; padding-left: 15px; padding-right: 15px; box-sizing: border-box;
         }
 
-        /* Остальные стили */
-        .sub-badge {
-            flex: 1 1 30%;
-            display: flex; 
-            align-items: center; 
-            justify-content: center;
-            font-size: 13px; 
-            border-radius: 6px; 
-            font-weight: 600;
-            padding: 8px 10px;
-            min-height: 40px;
-        }
+        .sub-badge { font-size: 12px; padding: 4px 10px; border-radius: 6px; font-weight: 600; text-align: center; }
         .sub-badge.trial { background: #fff3cd; color: #856404; border: 1px solid #ffe69c; }
         .sub-badge.active { background: #d1e7dd; color: #0f5132; border: 1px solid #badbcc; }
         .sub-badge.expired { background: #f8d7da; color: #842029; border: 1px solid #f5c2c7; }
@@ -158,23 +120,18 @@
 
         /* Контейнер для блока */
         .block-header-container {
-            background-color: #f8fbff;
-            border: 1px solid #e3e6ed;
-            border-left: 4px solid var(--brand);
-            border-radius: 8px;
-            padding: 12px 16px;
+            background-color: #f8fbff; border: 1px solid #e3e6ed;
+            border-left: 4px solid var(--brand); border-radius: 8px; padding: 12px 16px;
         }
         .block-title {
             display: flex; align-items: center; gap: 8px;
-            font-weight: 700; color: #1a1d29; font-size: 15px;
-            flex-wrap: wrap;
+            font-weight: 700; color: #1a1d29; font-size: 15px; flex-wrap: wrap;
         }
         .block-actions { display: flex; gap: 8px; }
 
         .item-in-block td:first-child { padding-left: 38px; position: relative; }
         .item-in-block td:first-child::before {
-            content: "\2514";
-            position: absolute; left: 18px; color: #b8c0cf; font-size: 16px;
+            content: "\2514"; position: absolute; left: 18px; color: #b8c0cf; font-size: 16px;
         }
         .item-index {
             display: inline-block; min-width: 28px;
@@ -185,13 +142,9 @@
         .client-card-table th {
             background: #f5f7fa; color: #4a4f5c; font-weight: 600;
             font-size: 11px; text-transform: uppercase; letter-spacing: .03em;
-            padding: 8px 12px; text-align: left; border-bottom: 1px solid #e3e6ed;
-            width: 30%;
+            padding: 8px 12px; text-align: left; border-bottom: 1px solid #e3e6ed; width: 30%;
         }
-        .client-card-table td {
-            padding: 8px 12px; border-bottom: 1px solid #eef0f4;
-            vertical-align: top;
-        }
+        .client-card-table td { padding: 8px 12px; border-bottom: 1px solid #eef0f4; vertical-align: top; }
         .client-card-table tr:last-child th,
         .client-card-table tr:last-child td { border-bottom: none; }
 
@@ -239,11 +192,8 @@
         .saved-empty { text-align: center; color: #9aa0ac; padding: 30px; font-style: italic; }
 
         #previewFrame {
-            width: 100%;
-            height: calc(100vh - 180px);
-            border: 1px solid #e3e6ed;
-            border-radius: 8px;
-            background: #f5f7fa;
+            width: 100%; height: calc(100vh - 180px);
+            border: 1px solid #e3e6ed; border-radius: 8px; background: #f5f7fa;
         }
 
         .switch-lg { transform: scale(1.2); margin-right: 10px; }
@@ -259,22 +209,11 @@
 
         /* --- МОБИЛЬНАЯ ВЕРСИЯ --- */
         @media (max-width: 767.98px) {
-            .action-group {
-                padding: 0 10px;
-                gap: 6px;
-            }
-            .action-group .btn, .sub-badge {
-                font-size: 12px;
-                padding: 6px 4px;
-                min-height: 36px;
-            }
-            
-            .action-group .btn i { display: none; }
-            .action-group .btn.keep-icon i { display: inline-block; margin-right: 4px; }
+            .desktop-topbar { display: none !important; }
+            .mobile-topbar { display: flex; }
 
             .section-title {
-                font-size: 14px;
-                margin: 15px auto 8px;
+                font-size: 14px; margin: 15px auto 8px;
             }
 
             .estimate-wrap { padding: 0 10px 15px; }
@@ -285,145 +224,143 @@
             .toolbar { padding: 10px 14px; gap: 6px; }
             .toolbar .btn { font-size: 13px; flex: 1 1 45%; }
 
-            /* --- НАСТРОЙКА ТАБЛИЦЫ ДЛЯ МОБИЛЬНЫХ --- */
-            .estimate-table { 
-                table-layout: fixed; 
-                width: 100%; 
-                font-size: 11px; 
-            }
-            .estimate-table th, .estimate-table td { 
-                padding: 6px 2px; 
-                word-break: break-word;
-                vertical-align: middle;
-            }
+            /* Таблица мобильная */
+            .estimate-table { table-layout: fixed; width: 100%; font-size: 11px; }
+            .estimate-table th, .estimate-table td { padding: 6px 2px; word-break: break-word; vertical-align: middle; }
 
-            /* Ширина колонок */
             .estimate-table th.col-name, .estimate-table td.col-name { width: 43%; }
             .estimate-table th.col-qty, .estimate-table td.col-qty { width: 10%; text-align: center; font-size: 10px; }
             .estimate-table th.col-price-sum, .estimate-table td.col-price-sum { width: 27%; text-align: right; padding-right: 4px; }
             .estimate-table th.actions, .estimate-table td.actions { width: 20%; padding: 4px 0; text-align: center; }
 
-            /* Шапка Цена/Сумма */
             .estimate-table th.col-price-sum {
-                font-size: 9px;
-                line-height: 1.1;
-                text-align: center;
+                font-size: 9px; line-height: 1.1; text-align: center;
             }
             .estimate-table th.col-price-sum .divider {
-                display: block;
-                border-top: 1px solid #ccc;
-                margin: 2px auto;
-                width: 80%;
+                display: block; border-top: 1px solid #ccc; margin: 2px auto; width: 80%;
             }
 
-            /* Кнопки в ячейке (вертикально) */
-            /* Важно: мы не ставим display: flex на td.actions, мы ставим его на внутренний div */
+            /* Обертка для кнопок */
             .actions-wrapper {
-                display: flex;
-                flex-direction: column;
-                align-items: center; /* Центрируем кнопки внутри ячейки */
-                justify-content: center;
-                gap: 4px;
+                display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
             }
             .actions-wrapper .btn {
-                width: 24px;
-                height: 24px;
-                padding: 0;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                margin: 0 !important;
-                font-size: 10px;
+                width: 24px; height: 24px; padding: 0;
+                display: flex; align-items: center; justify-content: center;
+                margin: 0 !important; font-size: 10px;
             }
-            .actions-wrapper .btn i {
-                margin: 0 !important;
-            }
+            .actions-wrapper .btn i { margin: 0 !important; }
 
-            /* Мобильная колонка Цена/Сумма */
-            .estimate-table td.col-price-sum div {
-                text-align: right;
-            }
+            .estimate-table td.col-price-sum div { text-align: right; }
             .estimate-table td.col-price-sum .sum-val {
-                border-top: 1px solid #eee;
-                margin-top: 2px;
-                padding-top: 2px;
+                border-top: 1px solid #eee; margin-top: 2px; padding-top: 2px;
             }
 
-            /* Корректировка отступа для вложенных позиций */
             .estimate-table .item-in-block td.col-name { padding-left: 20px; }
             .estimate-table .item-in-block td.col-name::before { left: 4px; }
 
-            /* Заголовок блока на мобильных */
-            .block-header-container {
-                padding: 10px;
-                margin-top: 15px !important;
-            }
+            .block-header-container { padding: 10px; margin-top: 15px !important; }
             .block-title { font-size: 14px; }
             
-            .block-actions { 
-                width: 100%; 
-                justify-content: space-between; 
-                margin-top: 8px;
-                gap: 4px;
-            }
-            .block-actions .btn { 
-                flex: 1; 
-                font-size: 9px; 
-                padding: 3px 4px; 
-                min-height: 24px; 
-            }
-            .block-actions .btn i {
-                font-size: 10px; 
-                margin-right: 2px !important;
-            }
+            .block-actions { width: 100%; justify-content: space-between; margin-top: 8px; gap: 4px; }
+            .block-actions .btn { flex: 1; font-size: 9px; padding: 3px 4px; min-height: 24px; }
+            .block-actions .btn i { font-size: 10px; margin-right: 2px !important; }
 
-            /* Прочее */
-            .saved-table th, .saved-table td { padding: 8px 6px; font-size: 13px; }
+            /* Настройка Saved Table для мобилок (чтобы влезало) */
+            .saved-table th, .saved-table td { padding: 6px 4px; font-size: 11px; }
+            .saved-table .btn { font-size: 10px; padding: 2px 6px; }
+            .saved-table .actions { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+
             #previewFrame { height: calc(100vh - 160px); }
             .client-card-table th, .client-card-table td { padding: 6px 8px; font-size: 12px; }
+
+            /* Оффканвас */
+            .offcanvas { max-width: 80vw; }
+            .offcanvas-header { border-bottom: 1px solid #eef0f4; }
+            .offcanvas-body { padding: 15px; }
+            .offcanvas-body .btn { width: 100%; justify-content: flex-start; padding: 10px 15px; font-size: 14px; }
         }
     </style>
 </head>
 <body>
 
-<!-- ГРУППА 1: Информационная (не закреплена) -->
-<div class="action-group mt-3">
-    <button type="button" class="btn btn-sm btn-dark-gray" data-bs-toggle="modal" data-bs-target="#settingsModal">
-        <i class="fas fa-cog"></i> Настройки
+<!-- МОБИЛЬНАЯ ШАПКА -->
+<div class="mobile-topbar">
+    <button class="btn btn-sm btn-dark-gray" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar">
+        <i class="fas fa-bars"></i>
     </button>
+    <div class="right-actions">
+        <button type="button" class="btn btn-sm btn-brand btn-save-as-new">
+            <i class="fas fa-file-circle-plus"></i> Сохранить как новую
+        </button>
+        <button type="button" class="btn btn-sm btn-brand btn-export-pdf">
+            <i class="fas fa-file-pdf"></i> Выгрузить PDF
+        </button>
+    </div>
+</div>
+
+<!-- БОКОВАЯ ПАНЕЛЬ (Мобильная) -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title fw-bold" id="mobileSidebarLabel">Меню</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Закрыть"></button>
+    </div>
+    <div class="offcanvas-body">
+        <!-- Статус подписки -->
+        <div class="mb-4">
+            <div class="text-muted small mb-1">Статус подписки:</div>
+            <span class="sub-badge d-none" id="subBadgeMobile" style="display: inline-block;"></span>
+        </div>
+
+        <!-- Кнопки -->
+        <div class="d-flex flex-column gap-2">
+            <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#settingsModal">
+                <i class="fas fa-cog me-2"></i> Настройки
+            </button>
+            <button type="button" class="btn btn-outline-primary d-none" id="btnProfileMobile" data-bs-toggle="modal" data-bs-target="#profileModal">
+                <i class="fas fa-user-cog me-2"></i> Профиль
+            </button>
+            <button type="button" class="btn btn-outline-primary" id="btnOpenSavedMobile">
+                <i class="fas fa-folder-open me-2"></i> Сохранённые сметы
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ДЕСКТОПНАЯ ШАПКА -->
+<div class="desktop-topbar">
     <span class="sub-badge d-none" id="subBadge"></span>
     <button type="button" class="btn btn-sm btn-dark-gray d-none" id="btnProfile" data-bs-toggle="modal" data-bs-target="#profileModal">
         <i class="fas fa-user-cog"></i> Профиль
     </button>
-</div>
-
-<!-- ГРУППА 2: Второстепенные действия (не закреплена) -->
-<div class="action-group">
+    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#settingsModal">
+        <i class="fas fa-cog"></i> Настройки
+    </button>
     <button type="button" class="btn btn-sm btn-brand" id="btnOpenSaved">
         <i class="fas fa-folder-open"></i> Сохранённые сметы
     </button>
-    <button type="button" class="btn btn-sm btn-brand" id="btnSaveAsNew">
+    <button type="button" class="btn btn-sm btn-brand ms-auto btn-save-as-new" id="btnSaveAsNew">
         <i class="fas fa-file-circle-plus"></i> Сохранить как новую
     </button>
-    <button type="button" class="btn btn-sm btn-brand" id="btnExportPdf">
+    <button type="button" class="btn btn-sm btn-brand btn-export-pdf" id="btnExportPdf">
         <i class="fas fa-file-pdf"></i> Выгрузить PDF
     </button>
 </div>
 
-<!-- ГРУППА 3: Главные действия (ЗАКРЕПЛЕНА) -->
-<div class="action-group sticky-group">
-    <button type="button" class="btn btn-sm btn-brand" id="btnPreview">
+<!-- ЗАКРЕПЛЕННАЯ ПАНЕЛЬ ДЕЙСТВИЙ (Одинакова для всех) -->
+<div class="sticky-group d-flex gap-2 w-100 px-3 py-2" style="position: sticky; top: 0; z-index: 1010; background: #f5f7fa; border-bottom: 1px solid #e3e6ed; max-width: 1100px; margin: 0 auto;">
+    <button type="button" class="btn btn-sm btn-brand flex-fill" id="btnPreview">
         <i class="far fa-eye"></i> Предпросмотр
     </button>
-    <button type="button" class="btn btn-sm btn-outline-green" id="btnSave">
+    <button type="button" class="btn btn-sm btn-outline-green flex-fill" id="btnSave">
         <i class="far fa-save"></i> Сохранить
     </button>
-    <button type="button" class="btn btn-sm btn-outline-danger" id="btnClearAll">
+    <button type="button" class="btn btn-sm btn-outline-danger flex-fill" id="btnClearAll">
         <i class="far fa-trash-alt"></i> Очистить
     </button>
 </div>
 
-<main class="estimate-wrap">
+<main class="estimate-wrap mt-3">
 
     <section class="card-soft d-none" id="clientCard">
         <div class="card-head"><i class="fas fa-user-tie text-primary"></i> Клиент</div>
@@ -432,7 +369,6 @@
         </div>
     </section>
 
-    <!-- ЗАГОЛОВОК 1 -->
     <div class="section-title">Редактирование шапки сметы</div>
 
     <section class="card-soft estimate-header-card">
@@ -452,7 +388,6 @@
         </div>
     </section>
 
-    <!-- ЗАГОЛОВОК 2 -->
     <div class="section-title">Редактирование сметы</div>
 
     <div class="toolbar">
@@ -468,11 +403,17 @@
     </div>
 
     <section class="card-soft">
-        <div class="card-head">
-            <i class="fas fa-layer-group text-primary"></i> Позиции сметы
-            <span class="badge bg-light text-dark ms-auto" id="itemsCount">0</span>
+        <!-- ЗАГОЛОВОК С ДВУМЯ СЧЕТЧИКАМИ -->
+        <div class="card-head flex-column align-items-start gap-2">
+            <div class="d-flex w-100 align-items-center">
+                <i class="fas fa-layer-group text-primary me-2"></i> Позиции сметы
+                <span class="badge bg-light text-dark ms-auto" id="itemsCount">0</span>
+            </div>
+            <div class="d-flex w-100 align-items-center">
+                <i class="fas fa-folder text-primary me-2"></i> Блоки
+                <span class="badge bg-light text-dark ms-auto" id="blocksCount">0</span>
+            </div>
         </div>
-        <!-- Контейнер для динамического рендера таблиц и блоков -->
         <div id="itemsContainer" class="card-body-soft pt-3 pb-3"></div>
     </section>
 
@@ -517,7 +458,7 @@
                             <tr>
                                 <th>Название</th>
                                 <th>№</th>
-                                <th>Дата сохранения</th>
+                                <th>Дата</th>
                                 <th class="actions">Действия</th>
                             </tr>
                         </thead>
@@ -848,15 +789,16 @@
                 <div id="profileError" class="alert alert-danger d-none py-2"></div>
                 <div id="profileSuccess" class="alert alert-success d-none py-2"></div>
 
+                <!-- ИСПРАВЛЕНО: text-truncate для длинной почты -->
                 <div class="d-flex justify-content-between align-items-center mb-4 p-3 bg-light rounded border">
-                    <div class="d-flex align-items-center gap-2">
-                        <i class="fas fa-user-circle fa-2x text-secondary"></i>
-                        <div>
+                    <div class="d-flex align-items-center gap-2 overflow-hidden">
+                        <i class="fas fa-user-circle fa-2x text-secondary flex-shrink-0"></i>
+                        <div class="text-truncate">
                             <div class="small text-muted">Вы вошли как:</div>
-                            <strong id="profileEmailDisplay">—</strong>
+                            <strong id="profileEmailDisplay" class="text-truncate d-block" style="max-width: 150px;">—</strong>
                         </div>
                     </div>
-                    <button type="button" class="btn btn-sm btn-outline-danger" id="btnLogoutProfile">
+                    <button type="button" class="btn btn-sm btn-outline-danger flex-shrink-0" id="btnLogoutProfile">
                         <i class="fas fa-sign-out-alt me-1"></i>Выйти
                     </button>
                 </div>
@@ -1230,6 +1172,10 @@ function hideModal(el) { const i = bootstrap.Modal.getInstance(el); if (i) i.hid
 function renderItems() {
     const container = document.getElementById('itemsContainer');
     document.getElementById('itemsCount').textContent = allItems().length;
+    
+    // Подсчет блоков
+    const blocksCount = state.structure.filter(n => n.type === 'block').length;
+    document.getElementById('blocksCount').textContent = blocksCount;
 
     if (!state.structure.length) {
         container.innerHTML = '<div class="text-center text-muted py-5">Нет позиций. Нажмите «Добавить позицию» или «Добавить блок».</div>';
@@ -1360,7 +1306,6 @@ function renderItemRow(it, displayIndex, isBlock, blockId, itemIndex, nodeIdx) {
                 <div class="sum-val fw-semibold">${fmt(it.qty * it.price)}</div>
             </td>
             <td class="actions">
-                <!-- Обертка для выравнивания кнопок -->
                 <div class="actions-wrapper">
                     ${editBtn}${plusBtn}${delBtn}
                 </div>
@@ -1883,7 +1828,7 @@ async function renderSavedList() {
                 <td>${dt}</td>
                 <td class="actions">
                     <button type="button" class="btn btn-sm btn-outline-primary me-1" data-saved-open="${item.id}">
-                        <i class="fas fa-folder-open me-1"></i>Открыть
+                        <i class="fas fa-folder-open"></i>
                     </button>
                     <button type="button" class="btn btn-sm btn-outline-danger" data-saved-delete="${item.id}" title="Удалить">
                         <i class="far fa-trash"></i>
@@ -1925,10 +1870,17 @@ document.getElementById('savedBody').addEventListener('click', async (e) => {
 
 document.getElementById('btnSave').addEventListener('click', saveCurrentEstimate);
 document.getElementById('btnSaveAsNew').addEventListener('click', () => { saveAsNewEstimate(); });
+document.getElementById('btnSaveAsNewMobile').addEventListener('click', () => { saveAsNewEstimate(); });
 document.getElementById('btnOpenSaved').addEventListener('click', () => {
     if (!currentUser) { showToast('Войдите в аккаунт'); showModal(authModalEl); return; }
     renderSavedList();
     showModal(document.getElementById('savedModal'));
+});
+document.getElementById('btnOpenSavedMobile').addEventListener('click', () => {
+    if (!currentUser) { showToast('Войдите в аккаунт'); showModal(authModalEl); return; }
+    renderSavedList();
+    showModal(document.getElementById('savedModal'));
+    hideModal(document.getElementById('mobileSidebar')); // Закрываем оффканвас
 });
 document.getElementById('btnClearAll').addEventListener('click', clearAllFields);
 
@@ -2340,6 +2292,12 @@ document.getElementById('btnExportPdf').addEventListener('click', async () => {
     try { await downloadPDF(); }
     finally { btn.disabled = false; }
 });
+document.getElementById('btnExportPdfMobile').addEventListener('click', async () => {
+    const btn = document.getElementById('btnExportPdfMobile');
+    btn.disabled = true;
+    try { await downloadPDF(); }
+    finally { btn.disabled = false; }
+});
 
 /* ===================== AUTH ===================== */
 const authModalEl = document.getElementById('authModal');
@@ -2437,16 +2395,26 @@ async function loadSubscription() {
 }
 
 function renderSubBanner() {
-    const badge = document.getElementById('subBadge');
+    const badgeDesk = document.getElementById('subBadge');
+    const badgeMob = document.getElementById('subBadgeMobile');
+    
     if (!currentUser) { 
-        badge.classList.add('d-none'); 
+        badgeDesk.classList.add('d-none'); 
+        if(badgeMob) badgeMob.classList.add('d-none');
         return; 
     }
     
     if (!currentSubscription) {
-        badge.className = 'sub-badge expired';
-        badge.textContent = 'Нет подписки';
-        badge.classList.remove('d-none');
+        badgeDesk.className = 'sub-badge expired';
+        badgeDesk.textContent = 'Нет подписки';
+        badgeDesk.classList.remove('d-none');
+        
+        if (badgeMob) {
+            badgeMob.className = 'sub-badge expired';
+            badgeMob.textContent = 'Нет подписки';
+            badgeMob.classList.remove('d-none');
+            badgeMob.style.display = 'inline-block';
+        }
         return;
     }
     
@@ -2455,18 +2423,31 @@ function renderSubBanner() {
     const expires = s.expires_at ? new Date(s.expires_at) : null;
     const active = s.status === 'active' && (!expires || expires > now);
     
-    badge.classList.remove('d-none');
+    badgeDesk.classList.remove('d-none');
+    
+    let className = '';
+    let text = '';
     
     if (!active) { 
-        badge.className = 'sub-badge expired'; 
-        badge.textContent = 'Подписка истекла'; 
+        className = 'sub-badge expired'; 
+        text = 'Подписка истекла'; 
     } else if (s.plan === 'trial' && expires) {
         const daysLeft = Math.max(0, Math.ceil((expires - now) / (1000 * 60 * 60 * 24)));
-        badge.className = 'sub-badge trial'; 
-        badge.textContent = `Триал: ${daysLeft} дн.`;
+        className = 'sub-badge trial'; 
+        text = `Триал: ${daysLeft} дн.`;
     } else { 
-        badge.className = 'sub-badge active'; 
-        badge.textContent = 'Подписка активна'; 
+        className = 'sub-badge active'; 
+        text = 'Подписка активна'; 
+    }
+    
+    badgeDesk.className = className;
+    badgeDesk.textContent = text;
+    
+    if (badgeMob) {
+        badgeMob.className = className;
+        badgeMob.textContent = text;
+        badgeMob.classList.remove('d-none');
+        badgeMob.style.display = 'inline-block';
     }
 }
 
@@ -2661,6 +2642,11 @@ document.getElementById('btnProfile').addEventListener('click', (e) => {
     e.preventDefault();
     openProfileModal();
 });
+document.getElementById('btnProfileMobile').addEventListener('click', (e) => {
+    e.preventDefault();
+    openProfileModal();
+    hideModal(document.getElementById('mobileSidebar')); // Закрываем оффканвас
+});
 
 document.getElementById('btnLogoutProfile').addEventListener('click', async () => {
     if (!confirm('Вы уверены, что хотите выйти?')) return;
@@ -2680,6 +2666,7 @@ function updateAuthUI() {
     const loggedIn = !!currentUser;
     
     document.getElementById('btnProfile').classList.toggle('d-none', !loggedIn);
+    document.getElementById('btnProfileMobile').classList.toggle('d-none', !loggedIn);
 
     if (!loggedIn) {
         setTimeout(() => showModal(authModalEl), 100);
