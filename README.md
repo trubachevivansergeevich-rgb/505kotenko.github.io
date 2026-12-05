@@ -297,11 +297,11 @@
                 vertical-align: middle;
             }
 
-            /* Перераспределение ширины колонок (в сумме 100%) */
-            .estimate-table th.col-name, .estimate-table td.col-name { width: 42%; }
+            /* Перераспределение ширины колонок */
+            .estimate-table th.col-name, .estimate-table td.col-name { width: 40%; }
             .estimate-table th.col-qty, .estimate-table td.col-qty { width: 10%; text-align: center; font-size: 10px; }
-            .estimate-table th.col-price-sum, .estimate-table td.col-price-sum { width: 26%; text-align: right; padding-right: 2px; }
-            .estimate-table th.actions, .estimate-table td.actions { width: 22%; padding: 4px 0; }
+            .estimate-table th.col-price-sum, .estimate-table td.col-price-sum { width: 28%; text-align: right; padding-right: 6px; }
+            .estimate-table th.actions, .estimate-table td.actions { width: 22%; padding: 4px 8px 4px 0; }
 
             /* Шапка Цена/Сумма */
             .estimate-table th.col-price-sum {
@@ -316,17 +316,17 @@
                 width: 80%;
             }
 
-            /* Кнопки в ячейке (вертикально) */
+            /* Кнопки в ячейке (вертикально, выровнены ВПРАВО) */
             .estimate-table td.actions {
                 display: flex;
                 flex-direction: column;
-                align-items: center; /* Центрируем кнопки в своей ячейке */
+                align-items: flex-end; /* ВЫРАВНИВАНИЕ ПО ПРАВОМУ КРАЮ */
                 justify-content: center;
-                gap: 3px;
+                gap: 4px;
             }
             .estimate-table td.actions .btn {
-                width: 22px; /* Уменьшили размер */
-                height: 22px;
+                width: 24px;
+                height: 24px;
                 padding: 0;
                 display: flex;
                 align-items: center;
