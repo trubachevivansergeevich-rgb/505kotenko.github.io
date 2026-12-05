@@ -89,6 +89,17 @@
         .estimate-table .num { text-align: right; white-space: nowrap; }
         .estimate-table .actions { text-align: right; width: 110px; }
 
+        /* Стили для таблицы номенклатуры */
+        .catalog-table th:nth-child(1) { width: 40%; }
+        .catalog-table th:nth-child(2) { width: 20%; }
+        .catalog-table th:nth-child(3) { width: 15%; text-align: center; }
+        .catalog-table th:nth-child(4) { width: 10%; text-align: right; }
+        .catalog-table th:nth-child(5) { width: 15%; text-align: center; }
+        
+        .catalog-table td:nth-child(3) { text-align: center; }
+        .catalog-table td:nth-child(4) { text-align: right; }
+        .catalog-table td:nth-child(5) { text-align: center; }
+
         .block-header-container {
             background-color: #f8fbff; border: 1px solid #e3e6ed;
             border-left: 4px solid var(--brand); border-radius: 8px; padding: 12px 16px;
@@ -234,6 +245,13 @@
             .offcanvas-header { border-bottom: 1px solid #eef0f4; }
             .offcanvas-body { padding: 15px; }
             .offcanvas-body .btn { width: 100%; justify-content: flex-start; padding: 10px 15px; font-size: 14px; }
+
+            /* Таблица номенклатуры на мобильных */
+            .catalog-table th:nth-child(1) { width: 35%; }
+            .catalog-table th:nth-child(2) { width: 20%; }
+            .catalog-table th:nth-child(3) { width: 15%; }
+            .catalog-table th:nth-child(4) { width: 15%; }
+            .catalog-table th:nth-child(5) { width: 15%; }
         }
     </style>
 </head>
@@ -632,11 +650,11 @@
                     <span class="text-muted small" id="catalogCount"></span>
                 </div>
                 <div class="table-responsive">
-                    <table class="estimate-table">
+                    <table class="estimate-table catalog-table">
                         <thead>
                             <tr>
-                                <th>Наименование</th>
-                                <th>Артикул</th>
+                                <th>НАИМ.</th>
+                                <th>АРТ.</th>
                                 <th>Ед.</th>
                                 <th class="num">Цена</th>
                                 <th class="actions"></th>
@@ -966,15 +984,17 @@ function renderCatalog() {
             <td>${escapeHtml(it.unit)}</td>
             <td class="num">${fmt(it.price)}</td>
             <td class="actions">
-                <button type="button" class="btn btn-sm btn-brand me-1" data-cat-add="${idx}" title="Добавить в смету">
-                    <i class="fas fa-plus"></i>
-                </button>
-                <button type="button" class="btn btn-sm btn-outline-secondary me-1" data-cat-edit="${idx}" title="Редактировать">
-                    <i class="fas fa-pen"></i>
-                </button>
-                <button type="button" class="btn btn-sm btn-outline-danger" data-cat-del="${idx}" title="Удалить навсегда">
-                    <i class="far fa-trash"></i>
-                </button>
+                <div class="actions-wrapper">
+                    <button type="button" class="btn btn-sm btn-brand" data-cat-add="${idx}" title="Добавить в смету">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-cat-edit="${idx}" title="Редактировать">
+                        <i class="fas fa-pen"></i>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" data-cat-del="${idx}" title="Удалить навсегда">
+                        <i class="far fa-trash"></i>
+                    </button>
+                </div>
             </td>
         </tr>
     `).join('');
@@ -1691,8 +1711,8 @@ async function saveAsNewEstimate() {
 }
 
 function clearAllFields() {
-    if (!confirm('Очистить все поля текущей сметы? Сохранённые сметы останутся в списке.')) return;
-
+    // Убираем confirm, так как в iOS WebView он может блокироваться
+    // Очищаем поля сразу
     document.getElementById('estimateNumber').value = '';
     document.getElementById('estimateDate').value = '';
     document.getElementById('estimateTitle').value = '';
@@ -2549,7 +2569,6 @@ document.getElementById('btnProfile').addEventListener('click', (e) => {
 });
 document.getElementById('btnProfileMobile').addEventListener('click', (e) => {
     e.preventDefault();
-    // Закрываем сайдбар
     const offcanvasEl = document.getElementById('mobileSidebar');
     const offcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
     if (offcanvas) offcanvas.hide();
@@ -2557,30 +2576,31 @@ document.getElementById('btnProfileMobile').addEventListener('click', (e) => {
     openProfileModal();
 });
 
-// ИСПРАВЛЕНИЕ: Безопасное добавление слушателя для btnLogout (кнопки может не быть в HTML)
+// Безопасное добавление слушателя
 const btnLogoutEl = document.getElementById('btnLogout');
 if (btnLogoutEl) {
     btnLogoutEl.addEventListener('click', async () => {
-        await sb.auth.signOut();
-        showToast('Вы вышли из аккаунта');
+        try {
+            await sb.auth.signOut({ scope: 'local' });
+            showToast('Вы вышли из аккаунта');
+        } catch(e) {
+            console.error(e);
+        }
     });
 }
 
-// ИСПРАВЛЕНИЕ: Обработчик кнопки "Выйти" внутри профиля
 document.getElementById('btnLogoutProfile').addEventListener('click', async () => {
     try {
-        // 1. Закрываем модалку профиля
         hideModal(document.getElementById('profileModal'));
-        
-        // 2. Ждем завершения анимации (400 мс)
         await new Promise(r => setTimeout(r, 400));
-        
-        // 3. Выходим
-        await sb.auth.signOut();
+        // Принудительный локальный выход, чтобы не зависать на мобильном интернете
+        await sb.auth.signOut({ scope: 'local' });
         showToast('Вы вышли из аккаунта');
     } catch (e) {
         console.error('Ошибка выхода:', e);
-        showToast('Ошибка выхода: ' + e.message);
+        // Если даже локальный выход дал сбой, чистим принудительно
+        sb.auth.signOut({ scope: 'local' }).catch(console.warn);
+        showToast('Вы вышли из аккаунта');
     }
 });
 
@@ -2627,8 +2647,9 @@ sb.auth.onAuthStateChange(async (event, session) => {
     currentUser = session?.user || null;
     updateAuthUI();
     if (currentUser) {
-        await loadSubscription();
-        await loadProfile();
+        // Загружаем данные, но не блокируем интерфейс
+        loadSubscription().catch(console.warn);
+        loadProfile().catch(console.warn);
     } else { 
         currentSubscription = null; 
         userProfile = null;
@@ -2646,8 +2667,8 @@ sb.auth.onAuthStateChange(async (event, session) => {
     currentUser = session?.user || null;
     updateAuthUI();
     if (currentUser) {
-        await loadSubscription();
-        await loadProfile();
+        loadSubscription().catch(console.warn);
+        loadProfile().catch(console.warn);
     }
 })();
 </script>
