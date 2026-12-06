@@ -1663,10 +1663,10 @@ let logoCache = null;
 
 async function loadFontPair() {
     if (fontCache) return fontCache;
-    // Ссылки на надежный CDN, чтобы не было 403
+    // Ссылки на официальный репозиторий Google Fonts (raw GitHub)
     const src = {
-        regular: 'https://cdnjs.cloudflare.com/ajax/libs/montserrat/7.200/Montserrat-Regular.ttf',
-        bold:    'https://cdnjs.cloudflare.com/ajax/libs/montserrat/7.200/Montserrat-Bold.ttf'
+        regular: 'https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat-Regular.ttf',
+        bold:    'https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat-Bold.ttf'
     };
     const [regBuf, boldBuf] = await Promise.all([fetchFont(src.regular), fetchFont(src.bold)]);
     fontCache = { regular: regBuf, bold: boldBuf };
