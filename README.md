@@ -5,9 +5,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="Смета">
-    <meta name="application-name" content="Смета">
-    <title>Смета</title>
+    <meta name="apple-mobile-web-app-title" content="Сметчик">
+    <meta name="application-name" content="Сметчик">
+    <title>Сметчик</title>
 
     <!-- Ускорение соединения с Supabase на мобильном интернете -->
     <link rel="dns-prefetch" href="//flyiflyjtjbgxcmyunfo.supabase.co">
@@ -281,11 +281,11 @@
 <body>
 
 <div id="splashScreen">
-    <img src="https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/icon.png" alt="Logo">
+    <img src="https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/icon.png" alt="Сметчик">
     <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
         <span class="visually-hidden">Загрузка...</span>
     </div>
-    <div class="mt-3 text-muted fw-semibold">Загружаем редактор смет...</div>
+    <div class="mt-3 text-muted fw-semibold">Загружаем Сметчик...</div>
 </div>
 
 <div class="mobile-topbar">
@@ -1663,9 +1663,10 @@ let logoCache = null;
 
 async function loadFontPair() {
     if (fontCache) return fontCache;
+    // Ссылки на надежный CDN, чтобы не было 403
     const src = {
-        regular: 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/montserrat/Montserrat-Regular.ttf',
-        bold:    'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/montserrat/Montserrat-Bold.ttf'
+        regular: 'https://cdnjs.cloudflare.com/ajax/libs/montserrat/7.200/Montserrat-Regular.ttf',
+        bold:    'https://cdnjs.cloudflare.com/ajax/libs/montserrat/7.200/Montserrat-Bold.ttf'
     };
     const [regBuf, boldBuf] = await Promise.all([fetchFont(src.regular), fetchFont(src.bold)]);
     fontCache = { regular: regBuf, bold: boldBuf };
@@ -1720,7 +1721,7 @@ async function buildPDFDoc() {
     const pageW = doc.internal.pageSize.getWidth();
     const pageH = doc.internal.pageSize.getHeight();
     const marginX = 15;
-    const fontName = 'Montserrat'; // Установили Montserrat
+    const fontName = 'Montserrat'; 
     let y = 15;
     
     if (logoData) {
