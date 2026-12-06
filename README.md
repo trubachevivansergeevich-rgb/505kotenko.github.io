@@ -15,11 +15,13 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Шрифт Montserrat -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
         :root {
-            --font-sans: "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-sans: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             --brand: #2A7BE4;
             --brand-dark: #1f5fb5;
         }
@@ -279,7 +281,7 @@
 <body>
 
 <div id="splashScreen">
-    <img src="https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/Screenshot_2.jpg" alt="Logo">
+    <img src="https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/icon.png" alt="Logo">
     <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
         <span class="visually-hidden">Загрузка...</span>
     </div>
@@ -764,7 +766,7 @@
     <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
         <div class="modal-content">
             <div class="modal-header justify-content-center border-0 pb-0">
-                <img src="https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/Screenshot_2.jpg" alt="Logo" style="max-height: 80px; border-radius: 8px;">
+                <img src="https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/icon.png" alt="Logo" style="max-height: 80px; border-radius: 8px;">
             </div>
             <div class="modal-body pt-2">
                 <h5 class="modal-title text-center mb-4" id="authTitle">Вход</h5>
@@ -859,7 +861,7 @@
 <script>
 const SUPABASE_URL = 'https://flyiflyjtjbgxcmyunfo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_G9APCCvpCGD7gUD-5lwuPQ_9vBzNdJA';
-const LOGO_URL = 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/Screenshot_2.jpg';
+const LOGO_URL = 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/icon.png';
 
 const LS_KEY = 'estimates_v1';
 const LS_DRAFT = 'estimates_draft_v1';
@@ -1662,8 +1664,8 @@ let logoCache = null;
 async function loadFontPair() {
     if (fontCache) return fontCache;
     const src = {
-        regular: 'https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans.ttf',
-        bold:    'https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans-Bold.ttf'
+        regular: 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/montserrat/Montserrat-Regular.ttf',
+        bold:    'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/montserrat/Montserrat-Bold.ttf'
     };
     const [regBuf, boldBuf] = await Promise.all([fetchFont(src.regular), fetchFont(src.bold)]);
     fontCache = { regular: regBuf, bold: boldBuf };
@@ -1708,15 +1710,19 @@ async function buildPDFDoc() {
     if (userProfile?.logo_url) logoData = await loadLogoAsDataURL(userProfile.logo_url);
     if (!logoData) logoData = await loadLogoAsDataURL(LOGO_URL);
     const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
-    doc.addFileToVFS('DejaVuSans.ttf', bufToB64(fonts.regular));
-    doc.addFont('DejaVuSans.ttf', 'DejaVuSans', 'normal');
-    doc.addFileToVFS('DejaVuSans-Bold.ttf', bufToB64(fonts.bold));
-    doc.addFont('DejaVuSans-Bold.ttf', 'DejaVuSans', 'bold');
+    
+    // Загрузка шрифта Montserrat
+    doc.addFileToVFS('Montserrat.ttf', bufToB64(fonts.regular));
+    doc.addFont('Montserrat.ttf', 'Montserrat', 'normal');
+    doc.addFileToVFS('Montserrat-Bold.ttf', bufToB64(fonts.bold));
+    doc.addFont('Montserrat-Bold.ttf', 'Montserrat', 'bold');
+
     const pageW = doc.internal.pageSize.getWidth();
     const pageH = doc.internal.pageSize.getHeight();
     const marginX = 15;
-    const fontName = 'DejaVuSans';
+    const fontName = 'Montserrat'; // Установили Montserrat
     let y = 15;
+    
     if (logoData) {
         try {
             const imgProps = doc.getImageProperties(logoData);
@@ -1726,9 +1732,9 @@ async function buildPDFDoc() {
             doc.addImage(logoData, 'PNG', marginX, y - 4, w, h);
             y += h + 10;
         } catch (e) {
-            doc.setFont(fontName, 'bold'); doc.setFontSize(16); doc.text('CONWOOD', marginX, y); y += 12;
+            doc.setFont(fontName, 'bold'); doc.setFontSize(16); doc.text('СМЕТЧИК', marginX, y); y += 12;
         }
-    } else { doc.setFont(fontName, 'bold'); doc.setFontSize(16); doc.text('CONWOOD', marginX, y); y += 12; }
+    } else { doc.setFont(fontName, 'bold'); doc.setFontSize(16); doc.text('СМЕТЧИК', marginX, y); y += 12; }
     doc.setFont(fontName, 'bold'); doc.setFontSize(14);
     doc.text(`${d.title} №${d.number}`, marginX, y); y += 6;
     doc.setFont(fontName, 'normal'); doc.setFontSize(10);
@@ -1897,7 +1903,6 @@ document.getElementById('authForgot').addEventListener('click', async () => {
     info.classList.remove('d-none');
 });
 
-// Улучшенный вход с повторами на случай плохого мобильного интернета
 async function loginWithRetry(email, password) {
     const maxAttempts = 3;
     const timeoutPerAttempt = 25000;
@@ -1911,7 +1916,6 @@ async function loginWithRetry(email, password) {
                 new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), timeoutPerAttempt))
             ]);
             if (result.error) {
-                // API вернул ошибку (неверный пароль и т.д.) — не повторяем
                 throw result.error;
             }
             console.log('✅ Вход успешен');
@@ -2190,7 +2194,6 @@ sb.auth.onAuthStateChange(async (event, session) => {
     else { currentSubscription = null; userProfile = null; renderSubBanner(); }
 });
 
-/* Убираем любые видимые упоминания домена */
 function hideUrlMentions() {
     const badPatterns = ['505kotenko', 'github.io', 'trubachevivansergeevich'];
     try {
@@ -2211,7 +2214,6 @@ function hideUrlMentions() {
 }
 
 (async function init() {
-    // Splash-экран скрывается через 500мс, НЕ дожидаясь сети
     setTimeout(() => {
         const splash = document.getElementById('splashScreen');
         if (splash) {
@@ -2225,7 +2227,6 @@ function hideUrlMentions() {
     renderItems();
     renderClientCard();
 
-    // getSession с таймаутом 8 сек — чтобы не висело на плохом интернете
     try {
         const result = await Promise.race([
             sb.auth.getSession(),
