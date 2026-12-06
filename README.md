@@ -22,10 +22,14 @@
     <style>
         :root {
             --font-sans: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            --brand: #2A7BE4;
-            --brand-dark: #1f5fb5;
+            --brand: #3F4A5A;       /* Графит — основной */
+            --brand-dark: #2C3542;  /* Графит темнее (hover) */
+            --accent: #C0503C;      /* Терракота — акцент */
+            --accent-dark: #9E3D2C; /* Терракота темнее (hover) */
+            --accent-light: #F8E5E0;/* Светлая терракота (фон) */
+            --bg-main: #F5F7FA;     /* Фон сайта */
         }
-        body { font-family: var(--font-sans); background: #f5f7fa; margin: 0; }
+        body { font-family: var(--font-sans); background: var(--bg-main); margin: 0; }
 
         /* Скрываем возможные GitHub-баннеры и упоминания домена */
         #github-banner, .github-banner, .github-fork-ribbon,
@@ -59,15 +63,27 @@
         }
         .mobile-topbar .right-actions { display: flex; gap: 8px; }
 
-        .btn-dark-gray { background-color: #4a4f5c; border-color: #4a4f5c; color: #fff; }
-        .btn-dark-gray:hover { background-color: #3b3f4a; border-color: #3b3f4a; color: #fff; }
-
+        /* Основные кнопки */
+        .btn-brand { background: var(--brand); border-color: var(--brand); color: #fff; }
+        .btn-brand:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+        
+        /* Акцентные кнопки (терракота) */
+        .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .btn-accent:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
+        
+        /* Зеленая кнопка Сохранить */
         .btn-outline-green { background-color: transparent; border-color: #198754; color: #198754; }
         .btn-outline-green:hover { background-color: #198754; color: #fff; }
 
-        .btn-brand { background: var(--brand); border-color: var(--brand); color: #fff; }
-        .btn-brand:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+        /* Кнопка "Очистить" — теперь терракотовая (опасное действие, но в стиле лого) */
+        .btn-outline-danger { border-color: var(--accent); color: var(--accent); }
+        .btn-outline-danger:hover { background-color: var(--accent); border-color: var(--accent); color: #fff; }
 
+        /* Ссылки — терракотовые */
+        .btn-link { color: var(--accent); text-decoration: none; }
+        .btn-link:hover { color: var(--accent-dark); text-decoration: underline; }
+        .text-primary { color: var(--brand) !important; }
+        
         .section-title {
             font-size: 16px; font-weight: 600; color: #1a1d29;
             margin: 20px auto 12px; padding-bottom: 6px;
@@ -77,7 +93,8 @@
 
         .sub-badge { font-size: 12px; padding: 4px 10px; border-radius: 6px; font-weight: 600; text-align: center; }
         .sub-badge.trial { background: #fff3cd; color: #856404; border: 1px solid #ffe69c; }
-        .sub-badge.active { background: #d1e7dd; color: #0f5132; border: 1px solid #badbcc; }
+        /* Активная подписка — светло-терракотовая */
+        .sub-badge.active { background: var(--accent-light); color: var(--accent-dark); border: 1px solid #e8c4bc; }
         .sub-badge.expired { background: #f8d7da; color: #842029; border: 1px solid #f5c2c7; }
 
         .estimate-wrap { padding: 0 15px 20px; max-width: 1100px; margin: 0 auto; }
@@ -92,12 +109,12 @@
         .estimate-header-card { position: relative; overflow: hidden; }
         .estimate-header-card::before {
             content: ""; position: absolute; right: 0; top: 0; width: 260px; height: 100%;
-            background: linear-gradient(120deg, rgba(42,123,228,.08), rgba(42,123,228,.02));
+            background: linear-gradient(120deg, rgba(192,80,60,.08), rgba(192,80,60,.02));
             pointer-events: none;
         }
         .estimate-meta { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #4a4f5c; flex-wrap: wrap; }
         .estimate-meta input { border: 1px solid #d5dae3; border-radius: 6px; padding: 4px 8px; font-size: 14px; }
-        .estimate-meta input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(42,123,228,.15); }
+        .estimate-meta input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(192,80,60,.15); }
         .estimate-title-input {
             width: 100%; border: none; font-size: 24px; font-weight: 700; color: #1a1d29;
             padding: 6px 0; background: transparent;
@@ -126,12 +143,13 @@
 
         .block-header-container {
             background-color: #f8fbff; border: 1px solid #e3e6ed;
-            border-left: 4px solid var(--brand); border-radius: 8px; padding: 12px 16px;
+            border-left: 4px solid var(--accent); border-radius: 8px; padding: 12px 16px;
         }
         .block-title {
             display: flex; align-items: center; gap: 8px;
             font-weight: 700; color: #1a1d29; font-size: 15px; flex-wrap: wrap;
         }
+        .block-title i { color: var(--accent); }
         .block-actions { display: flex; gap: 8px; }
 
         .item-in-block td:first-child { padding-left: 38px; position: relative; }
@@ -289,14 +307,14 @@
 </div>
 
 <div class="mobile-topbar">
-    <button class="btn btn-sm btn-dark-gray" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar">
+    <button class="btn btn-sm btn-brand" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar">
         <i class="fas fa-bars"></i>
     </button>
     <div class="right-actions">
         <button type="button" class="btn btn-sm btn-brand" id="btnSaveAsNewMobile">
             <i class="fas fa-file-circle-plus"></i> Сохранить как новую
         </button>
-        <button type="button" class="btn btn-sm btn-brand" id="btnExportPdfMobile">
+        <button type="button" class="btn btn-sm btn-accent" id="btnExportPdfMobile">
             <i class="fas fa-file-pdf"></i> Выгрузить PDF
         </button>
     </div>
@@ -329,7 +347,7 @@
 
 <div class="desktop-topbar">
     <span class="sub-badge d-none" id="subBadge"></span>
-    <button type="button" class="btn btn-sm btn-dark-gray d-none" id="btnProfile" data-bs-toggle="modal" data-bs-target="#profileModal">
+    <button type="button" class="btn btn-sm btn-brand d-none" id="btnProfile" data-bs-toggle="modal" data-bs-target="#profileModal">
         <i class="fas fa-user-cog"></i> Профиль
     </button>
     <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#settingsModal">
@@ -341,12 +359,12 @@
     <button type="button" class="btn btn-sm btn-brand ms-auto" id="btnSaveAsNew">
         <i class="fas fa-file-circle-plus"></i> Сохранить как новую
     </button>
-    <button type="button" class="btn btn-sm btn-brand" id="btnExportPdf">
+    <button type="button" class="btn btn-sm btn-accent" id="btnExportPdf">
         <i class="fas fa-file-pdf"></i> Выгрузить PDF
     </button>
 </div>
 
-<div class="sticky-group d-flex gap-2 w-100 px-3 py-2" style="position: sticky; top: 0; z-index: 1030; background: #f5f7fa; border-bottom: 1px solid #e3e6ed; max-width: 1100px; margin: 0 auto;">
+<div class="sticky-group d-flex gap-2 w-100 px-3 py-2" style="position: sticky; top: 0; z-index: 1030; background: var(--bg-main); border-bottom: 1px solid #e3e6ed; max-width: 1100px; margin: 0 auto;">
     <button type="button" class="btn btn-sm btn-brand flex-fill" id="btnPreview">
         <i class="far fa-eye"></i> Предпросмотр
     </button>
@@ -389,10 +407,10 @@
     <div class="section-title">Редактирование сметы</div>
 
     <div class="toolbar">
-        <button type="button" class="btn btn-sm btn-brand" id="btnAddItem">
+        <button type="button" class="btn btn-sm btn-accent" id="btnAddItem">
             <i class="fas fa-plus me-1"></i>Добавить позицию
         </button>
-        <button type="button" class="btn btn-sm btn-outline-primary" id="btnAddBlock">
+        <button type="button" class="btn btn-sm btn-brand" id="btnAddBlock">
             <i class="fas fa-folder-plus me-1"></i>Добавить блок
         </button>
         <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#itemSelectModal">
@@ -672,7 +690,7 @@
             </div>
             <div class="modal-body">
                 <div class="d-flex gap-2 mb-3 flex-wrap align-items-center">
-                    <button type="button" class="btn btn-sm btn-brand" id="btnCatalogAdd">
+                    <button type="button" class="btn btn-sm btn-accent" id="btnCatalogAdd">
                         <i class="fas fa-plus me-1"></i>Добавить в номенклатуру
                     </button>
                     <div class="flex-grow-1" style="min-width:200px">
@@ -988,7 +1006,7 @@ function renderCatalog() {
             <td>${escapeHtml(it.unit)}</td>
             <td class="num">${fmt(it.price)}</td>
             <td class="actions"><div class="actions-wrapper">
-                <button type="button" class="btn btn-sm btn-brand" data-cat-add="${idx}" title="Добавить в смету"><i class="fas fa-plus"></i></button>
+                <button type="button" class="btn btn-sm btn-accent" data-cat-add="${idx}" title="Добавить в смету"><i class="fas fa-plus"></i></button>
                 <button type="button" class="btn btn-sm btn-outline-secondary" data-cat-edit="${idx}" title="Редактировать"><i class="fas fa-pen"></i></button>
                 <button type="button" class="btn btn-sm btn-outline-danger" data-cat-del="${idx}" title="Удалить навсегда"><i class="far fa-trash"></i></button>
             </div></td>
@@ -1148,7 +1166,7 @@ function renderItems() {
                             <span class="badge bg-primary">${fmt(blockSum)}</span>
                         </div>
                         <div class="block-actions">
-                            <button type="button" class="btn btn-sm btn-outline-primary" data-action="add-to-block" data-block-id="${node.id}"><i class="fas fa-plus me-1"></i>Добавить позицию</button>
+                            <button type="button" class="btn btn-sm btn-accent" data-action="add-to-block" data-block-id="${node.id}"><i class="fas fa-plus me-1"></i>Добавить позицию</button>
                             <button type="button" class="btn btn-sm btn-outline-secondary" data-action="rename-block" data-block-id="${node.id}"><i class="fas fa-pen"></i></button>
                             <button type="button" class="btn btn-sm btn-outline-danger" data-action="remove-block" data-block-id="${node.id}"><i class="far fa-trash"></i></button>
                         </div>
@@ -1168,8 +1186,8 @@ function renderItemRow(it, displayIndex, isBlock, blockId, itemIndex, nodeIdx) {
         ? `<button type="button" class="btn btn-sm btn-outline-secondary" data-action="edit-item" data-block-id="${blockId}" data-item-index="${itemIndex}"><i class="fas fa-pen"></i></button>`
         : `<button type="button" class="btn btn-sm btn-outline-secondary" data-action="edit-item" data-node="${nodeIdx}"><i class="fas fa-pen"></i></button>`;
     const plusBtn = isBlock
-        ? `<button type="button" class="btn btn-sm btn-outline-primary" data-action="save-to-catalog" data-block-id="${blockId}" data-item-index="${itemIndex}" title="Сохранить в номенклатуру"><i class="fas fa-plus"></i></button>`
-        : `<button type="button" class="btn btn-sm btn-outline-primary" data-action="save-to-catalog" data-node="${nodeIdx}" title="Сохранить в номенклатуру"><i class="fas fa-plus"></i></button>`;
+        ? `<button type="button" class="btn btn-sm btn-brand" data-action="save-to-catalog" data-block-id="${blockId}" data-item-index="${itemIndex}" title="Сохранить в номенклатуру"><i class="fas fa-plus"></i></button>`
+        : `<button type="button" class="btn btn-sm btn-brand" data-action="save-to-catalog" data-node="${nodeIdx}" title="Сохранить в номенклатуру"><i class="fas fa-plus"></i></button>`;
     const delBtn = isBlock
         ? `<button type="button" class="btn btn-sm btn-outline-danger" data-action="del-item" data-block-id="${blockId}" data-item-index="${itemIndex}"><i class="far fa-trash"></i></button>`
         : `<button type="button" class="btn btn-sm btn-outline-danger" data-action="del-item" data-node="${nodeIdx}"><i class="far fa-trash"></i></button>`;
