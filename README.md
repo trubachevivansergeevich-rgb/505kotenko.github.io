@@ -9,29 +9,26 @@
     <meta name="application-name" content="Сметчик">
     <title>Сметчик</title>
 
-    <!-- Ускорение соединения с Supabase на мобильном интернете -->
     <link rel="dns-prefetch" href="//flyiflyjtjbgxcmyunfo.supabase.co">
     <link rel="preconnect" href="https://flyiflyjtjbgxcmyunfo.supabase.co" crossorigin>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     
-    <!-- Шрифт Montserrat -->
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
         :root {
             --font-sans: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            --brand: #3F4A5A;       /* Графит — основной */
-            --brand-dark: #2C3542;  /* Графит темнее (hover) */
-            --accent: #C0503C;      /* Терракота — акцент */
-            --accent-dark: #9E3D2C; /* Терракота темнее (hover) */
-            --accent-light: #F8E5E0;/* Светлая терракота (фон) */
-            --bg-main: #F5F7FA;     /* Фон сайта */
+            --brand: #3F4A5A;
+            --brand-dark: #2C3542;
+            --accent: #C0503C;
+            --accent-dark: #9E3D2C;
+            --accent-light: #F8E5E0;
+            --bg-main: #F5F7FA;
         }
         body { font-family: var(--font-sans); background: var(--bg-main); margin: 0; }
 
-        /* Скрываем возможные GitHub-баннеры и упоминания домена */
         #github-banner, .github-banner, .github-fork-ribbon,
         .project-title, .repository-name, .site-title, .repo-name,
         .repo-header, .repository-header,
@@ -63,23 +60,18 @@
         }
         .mobile-topbar .right-actions { display: flex; gap: 8px; }
 
-        /* Основные кнопки */
         .btn-brand { background: var(--brand); border-color: var(--brand); color: #fff; }
         .btn-brand:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
         
-        /* Акцентные кнопки (терракота) */
         .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
         .btn-accent:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
         
-        /* Зеленая кнопка Сохранить */
         .btn-outline-green { background-color: transparent; border-color: #198754; color: #198754; }
         .btn-outline-green:hover { background-color: #198754; color: #fff; }
 
-        /* Кнопка "Очистить" — теперь терракотовая (опасное действие, но в стиле лого) */
         .btn-outline-danger { border-color: var(--accent); color: var(--accent); }
         .btn-outline-danger:hover { background-color: var(--accent); border-color: var(--accent); color: #fff; }
 
-        /* Ссылки — терракотовые */
         .btn-link { color: var(--accent); text-decoration: none; }
         .btn-link:hover { color: var(--accent-dark); text-decoration: underline; }
         .text-primary { color: var(--brand) !important; }
@@ -93,7 +85,6 @@
 
         .sub-badge { font-size: 12px; padding: 4px 10px; border-radius: 6px; font-weight: 600; text-align: center; }
         .sub-badge.trial { background: #fff3cd; color: #856404; border: 1px solid #ffe69c; }
-        /* Активная подписка — светло-терракотовая */
         .sub-badge.active { background: var(--accent-light); color: var(--accent-dark); border: 1px solid #e8c4bc; }
         .sub-badge.expired { background: #f8d7da; color: #842029; border: 1px solid #f5c2c7; }
 
@@ -214,21 +205,17 @@
         .saved-table .actions { text-align: right; white-space: nowrap; }
         .saved-empty { text-align: center; color: #9aa0ac; padding: 30px; font-style: italic; }
 
-        #previewFrame {
-            width: 100%; height: calc(100vh - 180px);
-            border: 1px solid #e3e6ed; border-radius: 8px; background: #f5f7fa;
+        /* Клиенты список */
+        .client-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 14px; border-bottom: 1px solid #eef0f4; gap: 10px;
         }
-
-        .switch-lg { transform: scale(1.2); margin-right: 10px; }
-
-        .setting-row {
-            display: flex; align-items: center; justify-content: space-between;
-            padding: 10px 0; border-bottom: 1px solid #eef0f4;
-        }
-        .setting-row:last-child { border-bottom: none; }
-        .setting-row .form-label { margin: 0; font-weight: 500; }
-        .setting-row .form-check { margin: 0; }
-        .form-switch .form-check-input { width: 3em; height: 1.5em; cursor: pointer; }
+        .client-row:last-child { border-bottom: none; }
+        .client-row:hover { background: #fafbfd; }
+        .client-row-info { flex: 1; min-width: 0; }
+        .client-row-name { font-weight: 600; color: #1a1d29; margin-bottom: 2px; }
+        .client-row-sub { font-size: 12px; color: #9aa0ac; }
+        .client-row-actions { display: flex; gap: 4px; flex-shrink: 0; }
 
         @media (max-width: 767.98px) {
             .desktop-topbar { display: none !important; }
@@ -287,6 +274,13 @@
             .offcanvas-header { border-bottom: 1px solid #eef0f4; }
             .offcanvas-body { padding: 15px; }
             .offcanvas-body .btn { width: 100%; justify-content: flex-start; padding: 10px 15px; font-size: 14px; }
+            .offcanvas-body .btn.btn-brand { background: var(--brand); color: #fff; border-color: var(--brand); }
+            .offcanvas-body .btn.btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+            .client-row { padding: 8px 10px; }
+            .client-row-name { font-size: 13px; }
+            .client-row-sub { font-size: 11px; }
+            .client-row-actions .btn { padding: 2px 6px; font-size: 11px; }
 
             .catalog-table th:nth-child(1) { width: 35%; }
             .catalog-table th:nth-child(2) { width: 20%; }
@@ -332,13 +326,16 @@
         </div>
 
         <div class="d-flex flex-column gap-2">
+            <button type="button" class="btn btn-brand" id="btnClientsMobile">
+                <i class="fas fa-users me-2"></i> Клиенты
+            </button>
             <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#settingsModal">
                 <i class="fas fa-cog me-2"></i> Настройки
             </button>
-            <button type="button" class="btn btn-outline-primary d-none" id="btnProfileMobile" data-bs-toggle="modal" data-bs-target="#profileModal">
+            <button type="button" class="btn btn-brand d-none" id="btnProfileMobile" data-bs-toggle="modal" data-bs-target="#profileModal">
                 <i class="fas fa-user-cog me-2"></i> Профиль
             </button>
-            <button type="button" class="btn btn-outline-primary" id="btnOpenSavedMobile">
+            <button type="button" class="btn btn-brand" id="btnOpenSavedMobile">
                 <i class="fas fa-folder-open me-2"></i> Сохранённые сметы
             </button>
         </div>
@@ -349,6 +346,9 @@
     <span class="sub-badge d-none" id="subBadge"></span>
     <button type="button" class="btn btn-sm btn-brand d-none" id="btnProfile" data-bs-toggle="modal" data-bs-target="#profileModal">
         <i class="fas fa-user-cog"></i> Профиль
+    </button>
+    <button type="button" class="btn btn-sm btn-brand" id="btnClients">
+        <i class="fas fa-users"></i> Клиенты
     </button>
     <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#settingsModal">
         <i class="fas fa-cog"></i> Настройки
@@ -619,9 +619,43 @@
                     <div class="col-6"><label class="form-label small">БИК</label><input class="form-control" id="bankBik" maxlength="9"></div>
                 </div>
             </div>
-            <div class="modal-footer">
+            <div class="modal-footer flex-wrap">
+                <button type="button" class="btn btn-outline-secondary me-auto" id="btnSaveClientToDB">
+                    <i class="fas fa-address-book me-1"></i>В базу клиентов
+                </button>
                 <button type="button" class="btn btn-link text-secondary" data-bs-dismiss="modal">Отменить</button>
-                <button type="button" class="btn btn-brand" id="clientSave">Сохранить</button>
+                <button type="button" class="btn btn-brand" id="clientSave">Применить к смете</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="clientsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Клиенты</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex gap-2 mb-3 flex-wrap align-items-center">
+                    <button type="button" class="btn btn-sm btn-accent" id="btnAddClient">
+                        <i class="fas fa-plus me-1"></i>Добавить клиента
+                    </button>
+                    <div class="flex-grow-1" style="min-width:200px">
+                        <input type="search" class="form-control form-control-sm" id="clientsSearch" placeholder="Поиск по имени или организации…">
+                    </div>
+                    <span class="text-muted small" id="clientsCount"></span>
+                </div>
+                <div id="clientsListWrap">
+                    <div class="text-center text-muted py-4" id="clientsLoading">
+                        <span class="spinner-border spinner-border-sm me-2"></span>Загружаем клиентов…
+                    </div>
+                    <div id="clientsList"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-brand" data-bs-dismiss="modal">Закрыть</button>
             </div>
         </div>
     </div>
@@ -922,6 +956,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, 
 let currentUser = null;
 let currentSubscription = null;
 let userProfile = null;
+let savedClients = [];
 
 async function getAuthToken() {
     try {
@@ -970,6 +1005,32 @@ async function cloudUpdate(id, item) {
 async function cloudDelete(id) {
     if (!currentUser) throw new Error('Не авторизован');
     return await sbFetch('estimates?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
+}
+
+/* ===== CLIENTS ===== */
+async function cloudListClients() {
+    if (!currentUser) return [];
+    try {
+        return await sbFetch('clients?select=*&order=updated_at.desc');
+    } catch (e) { console.warn(e); return []; }
+}
+async function cloudInsertClient(client) {
+    if (!currentUser) throw new Error('Не авторизован');
+    return await sbFetch('clients', {
+        method: 'POST',
+        body: JSON.stringify({ ...client, user_id: currentUser.id })
+    });
+}
+async function cloudUpdateClient(id, client) {
+    if (!currentUser) throw new Error('Не авторизован');
+    return await sbFetch('clients?id=eq.' + encodeURIComponent(id), {
+        method: 'PATCH',
+        body: JSON.stringify({ ...client, updated_at: new Date().toISOString() })
+    });
+}
+async function cloudDeleteClient(id) {
+    if (!currentUser) throw new Error('Не авторизован');
+    return await sbFetch('clients?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
 }
 
 function loadAllSaved() { try { const raw = localStorage.getItem(LS_KEY); return raw ? JSON.parse(raw) : []; } catch (e) { return []; } }
@@ -1237,29 +1298,29 @@ function renderClientCard() {
     document.getElementById('clientName').textContent = fio || c.orgName || '— не выбран —';
 }
 
-function openClientModal() {
-    const c = state.client || {};
-    document.getElementById('cLastName').value   = c.lastName || '';
+function openClientModal(client = null) {
+    const c = client || state.client || {};
+    document.getElementById('cLastName').value   = c.lastName || c.full_name || '';
     document.getElementById('cFirstName').value  = c.firstName || '';
     document.getElementById('cMiddleName').value = c.middleName || '';
     document.getElementById('cPhone').value      = c.phone || '';
     document.getElementById('cEmail').value      = c.email || '';
-    document.getElementById('orgName').value     = c.orgName || '';
-    document.getElementById('orgAddress').value  = c.orgAddress || '';
-    document.getElementById('orgPhone').value    = c.orgPhone || '';
-    document.getElementById('orgEmail').value    = c.orgEmail || '';
-    document.getElementById('orgInn').value      = c.orgInn || '';
-    document.getElementById('orgKpp').value      = c.orgKpp || '';
-    document.getElementById('orgOgrn').value     = c.orgOgrn || '';
-    document.getElementById('bankAccount').value = c.bankAccount || '';
-    document.getElementById('bankName').value    = c.bankName || '';
-    document.getElementById('bankCorr').value    = c.bankCorr || '';
-    document.getElementById('bankBik').value     = c.bankBik || '';
+    document.getElementById('orgName').value     = c.orgName || c.org_name || '';
+    document.getElementById('orgAddress').value  = c.orgAddress || c.org_address || '';
+    document.getElementById('orgPhone').value    = c.orgPhone || c.org_phone || '';
+    document.getElementById('orgEmail').value    = c.orgEmail || c.org_email || '';
+    document.getElementById('orgInn').value      = c.orgInn || c.org_inn || '';
+    document.getElementById('orgKpp').value      = c.orgKpp || c.org_kpp || '';
+    document.getElementById('orgOgrn').value     = c.orgOgrn || c.org_ogrn || '';
+    document.getElementById('bankAccount').value = c.bankAccount || c.bank_account || '';
+    document.getElementById('bankName').value    = c.bankName || c.bank_name || '';
+    document.getElementById('bankCorr').value    = c.bankCorr || c.bank_corr || '';
+    document.getElementById('bankBik').value     = c.bankBik || c.bank_bik || '';
     showModal(document.getElementById('clientModal'));
 }
 
-document.getElementById('clientSave').addEventListener('click', () => {
-    state.client = {
+function readClientForm() {
+    return {
         lastName: document.getElementById('cLastName').value.trim(),
         firstName: document.getElementById('cFirstName').value.trim(),
         middleName: document.getElementById('cMiddleName').value.trim(),
@@ -1277,13 +1338,219 @@ document.getElementById('clientSave').addEventListener('click', () => {
         bankCorr: document.getElementById('bankCorr').value.trim(),
         bankBik: document.getElementById('bankBik').value.trim()
     };
+}
+
+// Кнопка "Применить к смете"
+document.getElementById('clientSave').addEventListener('click', () => {
+    state.client = readClientForm();
     renderClientCard();
     hideModal(document.getElementById('clientModal'));
     saveDraft();
-    showToast('Клиент сохранён');
+    showToast('Клиент применён к смете');
+});
+
+// Кнопка "В базу клиентов"
+document.getElementById('btnSaveClientToDB').addEventListener('click', async () => {
+    if (!currentUser) { showToast('Войдите в аккаунт'); return; }
+    const c = readClientForm();
+    if (!c.lastName && !c.orgName) { showToast('Укажите хотя бы имя или организацию'); return; }
+    const fullName = [c.lastName, c.firstName, c.middleName].filter(Boolean).join(' ');
+    const payload = {
+        full_name: fullName || c.orgName,
+        phone: c.phone, email: c.email,
+        org_name: c.orgName, org_address: c.orgAddress, org_phone: c.orgPhone, org_email: c.orgEmail,
+        org_inn: c.orgInn, org_kpp: c.orgKpp, org_ogrn: c.orgOgrn,
+        bank_account: c.bankAccount, bank_name: c.bankName, bank_corr: c.bankCorr, bank_bik: c.bankBik
+    };
+    try {
+        const btn = document.getElementById('btnSaveClientToDB');
+        btn.disabled = true;
+        await cloudInsertClient(payload);
+        await loadClients();
+        showToast('Клиент сохранён в базу');
+        hideModal(document.getElementById('clientModal'));
+    } catch (e) {
+        console.error(e);
+        showToast('Ошибка: ' + e.message);
+    } finally {
+        const btn = document.getElementById('btnSaveClientToDB');
+        btn.disabled = false;
+    }
 });
 
 document.querySelector('[data-bs-target="#clientModal"]').addEventListener('click', (e) => { e.preventDefault(); openClientModal(); });
+
+/* ===== CLIENTS LIST ===== */
+async function loadClients() {
+    if (!currentUser) { savedClients = []; return; }
+    savedClients = await cloudListClients();
+}
+
+function renderClientsList() {
+    const listEl = document.getElementById('clientsList');
+    const loadingEl = document.getElementById('clientsLoading');
+    const countEl = document.getElementById('clientsCount');
+    const searchVal = (document.getElementById('clientsSearch').value || '').trim().toLowerCase();
+
+    loadingEl.classList.add('d-none');
+
+    const filtered = !searchVal
+        ? savedClients
+        : savedClients.filter(c =>
+            (c.full_name || '').toLowerCase().includes(searchVal) ||
+            (c.org_name || '').toLowerCase().includes(searchVal) ||
+            (c.phone || '').toLowerCase().includes(searchVal)
+        );
+
+    countEl.textContent = filtered.length + ' из ' + savedClients.length;
+
+    if (!filtered.length) {
+        listEl.innerHTML = '<div class="saved-empty">Нет клиентов. Нажмите «Добавить клиента».</div>';
+        return;
+    }
+
+    listEl.innerHTML = filtered.map(c => `
+        <div class="client-row" data-client-id="${c.id}">
+            <div class="client-row-info">
+                <div class="client-row-name">${escapeHtml(c.full_name || c.org_name || 'Без имени')}</div>
+                <div class="client-row-sub">
+                    ${c.org_name && c.org_name !== c.full_name ? escapeHtml(c.org_name) + ' · ' : ''}
+                    ${c.phone ? escapeHtml(c.phone) : ''}
+                    ${c.email ? ' · ' + escapeHtml(c.email) : ''}
+                </div>
+            </div>
+            <div class="client-row-actions">
+                <button type="button" class="btn btn-sm btn-accent" data-client-apply="${c.id}" title="Применить к смете"><i class="fas fa-check"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-client-edit="${c.id}" title="Редактировать"><i class="fas fa-pen"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-danger" data-client-delete="${c.id}" title="Удалить"><i class="far fa-trash"></i></button>
+            </div>
+        </div>
+    `).join('');
+}
+
+// Клик по списку клиентов
+document.getElementById('clientsList').addEventListener('click', async (e) => {
+    const applyBtn = e.target.closest('[data-client-apply]');
+    if (applyBtn) {
+        const id = applyBtn.dataset.clientApply;
+        const client = savedClients.find(c => c.id === id);
+        if (!client) return;
+        state.client = {
+            lastName: '', firstName: '', middleName: '',
+            fullName: client.full_name || '',
+            phone: client.phone || '',
+            email: client.email || '',
+            orgName: client.org_name || '',
+            orgAddress: client.org_address || '',
+            orgPhone: client.org_phone || '',
+            orgEmail: client.org_email || '',
+            orgInn: client.org_inn || '',
+            orgKpp: client.org_kpp || '',
+            orgOgrn: client.org_ogrn || '',
+            bankAccount: client.bank_account || '',
+            bankName: client.bank_name || '',
+            bankCorr: client.bank_corr || '',
+            bankBik: client.bank_bik || ''
+        };
+        // Разбиваем full_name на части для единообразия
+        const parts = (client.full_name || '').split(' ');
+        if (parts.length >= 1) state.client.lastName = parts[0] || '';
+        if (parts.length >= 2) state.client.firstName = parts[1] || '';
+        if (parts.length >= 3) state.client.middleName = parts.slice(2).join(' ');
+        renderClientCard();
+        saveDraft();
+        hideModal(document.getElementById('clientsModal'));
+        showToast('Клиент применён к смете');
+        return;
+    }
+
+    const editBtn = e.target.closest('[data-client-edit]');
+    if (editBtn) {
+        const id = editBtn.dataset.clientEdit;
+        const client = savedClients.find(c => c.id === id);
+        if (!client) return;
+        hideModal(document.getElementById('clientsModal'));
+        setTimeout(() => openClientModal({
+            lastName: '',
+            firstName: '',
+            middleName: '',
+            full_name: client.full_name || '',
+            phone: client.phone || '',
+            email: client.email || '',
+            orgName: client.org_name || '',
+            orgAddress: client.org_address || '',
+            orgPhone: client.org_phone || '',
+            orgEmail: client.org_email || '',
+            orgInn: client.org_inn || '',
+            orgKpp: client.org_kpp || '',
+            orgOgrn: client.org_ogrn || '',
+            bankAccount: client.bank_account || '',
+            bankName: client.bank_name || '',
+            bankCorr: client.bank_corr || '',
+            bankBik: client.bank_bik || ''
+        }), 300);
+        return;
+    }
+
+    const delBtn = e.target.closest('[data-client-delete]');
+    if (delBtn) {
+        const id = delBtn.dataset.clientDelete;
+        if (!confirm('Удалить клиента из базы?')) return;
+        try {
+            await cloudDeleteClient(id);
+            await loadClients();
+            renderClientsList();
+            showToast('Клиент удалён');
+        } catch (err) {
+            console.error(err);
+            showToast('Ошибка: ' + err.message);
+        }
+    }
+});
+
+document.getElementById('btnAddClient').addEventListener('click', () => {
+    hideModal(document.getElementById('clientsModal'));
+    setTimeout(() => {
+        document.getElementById('cLastName').value = '';
+        document.getElementById('cFirstName').value = '';
+        document.getElementById('cMiddleName').value = '';
+        document.getElementById('cPhone').value = '';
+        document.getElementById('cEmail').value = '';
+        document.getElementById('orgName').value = '';
+        document.getElementById('orgAddress').value = '';
+        document.getElementById('orgPhone').value = '';
+        document.getElementById('orgEmail').value = '';
+        document.getElementById('orgInn').value = '';
+        document.getElementById('orgKpp').value = '';
+        document.getElementById('orgOgrn').value = '';
+        document.getElementById('bankAccount').value = '';
+        document.getElementById('bankName').value = '';
+        document.getElementById('bankCorr').value = '';
+        document.getElementById('bankBik').value = '';
+        showModal(document.getElementById('clientModal'));
+    }, 300);
+});
+
+document.getElementById('clientsSearch').addEventListener('input', renderClientsList);
+
+document.getElementById('btnClients').addEventListener('click', async () => {
+    if (!currentUser) { showToast('Войдите в аккаунт'); showModal(authModalEl); return; }
+    await loadClients();
+    renderClientsList();
+    showModal(document.getElementById('clientsModal'));
+});
+
+document.getElementById('btnClientsMobile').addEventListener('click', async () => {
+    if (!currentUser) { showToast('Войдите в аккаунт'); showModal(authModalEl); return; }
+    const offcanvasEl = document.getElementById('mobileSidebar');
+    const offcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
+    if (offcanvas) offcanvas.hide();
+    await loadClients();
+    renderClientsList();
+    setTimeout(() => showModal(document.getElementById('clientsModal')), 300);
+});
+
+/* ===== продолжение логики (без изменений) ===== */
 
 document.getElementById('taxToggleSwitch').addEventListener('change', (e) => {
     state.taxEnabled = e.target.checked; updateTotals(); saveDraft();
@@ -1682,7 +1949,6 @@ let logoCache = null;
 async function loadFontPair() {
     if (fontCache) return fontCache;
     const src = {
-        // Вставьте сюда ваши публичные ссылки из Supabase
         regular: 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/fonts/Montserrat-Regular.ttf',
         bold:    'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/fonts/Montserrat-Bold.ttf'
     };
@@ -1730,7 +1996,6 @@ async function buildPDFDoc() {
     if (!logoData) logoData = await loadLogoAsDataURL(LOGO_URL);
     const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
     
-    // Загрузка шрифта Montserrat
     doc.addFileToVFS('Montserrat.ttf', bufToB64(fonts.regular));
     doc.addFont('Montserrat.ttf', 'Montserrat', 'normal');
     doc.addFileToVFS('Montserrat-Bold.ttf', bufToB64(fonts.bold));
@@ -1762,7 +2027,7 @@ async function buildPDFDoc() {
         const c = d.client;
         const rows = [];
         const push = (label, val) => { if (val && String(val).trim()) rows.push([label, val]); };
-        const fio = [c.lastName, c.firstName, c.middleName].filter(Boolean).join(' ');
+        const fio = c.fullName || [c.lastName, c.firstName, c.middleName].filter(Boolean).join(' ');
         push('Контактное лицо', fio); push('Телефон', c.phone); push('E-mail', c.email);
         push('Организация', c.orgName); push('Адрес', c.orgAddress);
         push('Телефон орг.', c.orgPhone); push('E-mail орг.', c.orgEmail);
@@ -1883,7 +2148,7 @@ document.getElementById('btnPreview').addEventListener('click', openPreview);
 document.getElementById('btnExportPdf').addEventListener('click', async () => { const btn = document.getElementById('btnExportPdf'); btn.disabled = true; try { await downloadPDF(); } finally { btn.disabled = false; } });
 document.getElementById('btnExportPdfMobile').addEventListener('click', async () => { const btn = document.getElementById('btnExportPdfMobile'); btn.disabled = true; try { await downloadPDF(); } finally { btn.disabled = false; } });
 
-/* ===================== AUTH ===================== */
+/* AUTH */
 const authModalEl = document.getElementById('authModal');
 let authMode = 'login';
 
@@ -1929,21 +2194,16 @@ async function loginWithRetry(email, password) {
 
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
         try {
-            console.log(`🔐 Попытка входа ${attempt}/${maxAttempts}`);
             const result = await Promise.race([
                 sb.auth.signInWithPassword({ email, password }),
                 new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), timeoutPerAttempt))
             ]);
-            if (result.error) {
-                throw result.error;
-            }
-            console.log('✅ Вход успешен');
+            if (result.error) throw result.error;
             return result;
         } catch (e) {
             lastError = e;
             const msg = (e.message || '').toLowerCase();
             const isRetryable = msg.includes('timeout') || msg.includes('failed to fetch') || msg.includes('network') || msg.includes('load failed');
-            console.warn(`Попытка ${attempt} неудачна:`, e.message);
             if (!isRetryable) throw e;
             if (attempt < maxAttempts) {
                 showAuthError(`Сеть недоступна. Попытка ${attempt} из ${maxAttempts}. Повторяем...`);
@@ -1997,10 +2257,10 @@ async function loadSubscription() {
     if (!currentUser) { currentSubscription = null; renderSubBanner(); return; }
     try {
         const { data, error } = await sb.from('subscriptions').select('*').eq('user_id', currentUser.id).limit(1);
-        if (error) { console.error('❌ Ошибка загрузки подписки:', error); currentSubscription = null; }
+        if (error) { console.error('Ошибка загрузки подписки:', error); currentSubscription = null; }
         else if (data && data.length > 0) { currentSubscription = data[0]; }
         else { currentSubscription = null; }
-    } catch (e) { console.error('💥 Ошибка loadSubscription:', e); currentSubscription = null; }
+    } catch (e) { console.error('Ошибка loadSubscription:', e); currentSubscription = null; }
     renderSubBanner();
 }
 
@@ -2228,7 +2488,7 @@ function hideUrlMentions() {
                 }
             }
         }
-        toHide.forEach(el => { el.style.display = 'none'; console.log('Скрыт элемент:', el); });
+        toHide.forEach(el => { el.style.display = 'none'; });
     } catch(e) { console.warn('hideUrlMentions ошибка:', e); }
 }
 
