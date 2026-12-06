@@ -14,7 +14,6 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
@@ -75,6 +74,18 @@
         .btn-link { color: var(--accent); text-decoration: none; }
         .btn-link:hover { color: var(--accent-dark); text-decoration: underline; }
         .text-primary { color: var(--brand) !important; }
+
+        /* Кнопка "Настройки" — серая заливка */
+        .btn-settings {
+            background-color: #6c757d;
+            border-color: #6c757d;
+            color: #fff;
+        }
+        .btn-settings:hover {
+            background-color: #5a6268;
+            border-color: #545b62;
+            color: #fff;
+        }
         
         .section-title {
             font-size: 16px; font-weight: 600; color: #1a1d29;
@@ -104,7 +115,15 @@
             pointer-events: none;
         }
         .estimate-meta { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #4a4f5c; flex-wrap: wrap; }
-        .estimate-meta input { border: 1px solid #d5dae3; border-radius: 6px; padding: 4px 8px; font-size: 14px; }
+        /* Дата в шапке — терракотовый цвет */
+        .estimate-meta input[type="date"] { 
+            border: 1px solid var(--accent); 
+            border-radius: 6px; 
+            padding: 4px 8px; 
+            font-size: 14px;
+            color: var(--accent);
+            font-weight: 600;
+        }
         .estimate-meta input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(192,80,60,.15); }
         .estimate-title-input {
             width: 100%; border: none; font-size: 24px; font-weight: 700; color: #1a1d29;
@@ -141,6 +160,12 @@
             font-weight: 700; color: #1a1d29; font-size: 15px; flex-wrap: wrap;
         }
         .block-title i { color: var(--accent); }
+        /* Плашка суммы блока — серая, как счётчик позиций */
+        .block-title .badge-sum {
+            background-color: #f5f7fa;
+            color: #4a4f5c;
+            border: 1px solid #e3e6ed;
+        }
         .block-actions { display: flex; gap: 8px; }
 
         .item-in-block td:first-child { padding-left: 38px; position: relative; }
@@ -205,10 +230,12 @@
         .saved-table .actions { text-align: right; white-space: nowrap; }
         .saved-empty { text-align: center; color: #9aa0ac; padding: 30px; font-style: italic; }
 
-        /* Клиенты список */
+        /* Клиенты */
         .client-row {
             display: flex; justify-content: space-between; align-items: center;
             padding: 10px 14px; border-bottom: 1px solid #eef0f4; gap: 10px;
+            cursor: pointer;
+            transition: background 0.15s;
         }
         .client-row:last-child { border-bottom: none; }
         .client-row:hover { background: #fafbfd; }
@@ -216,6 +243,14 @@
         .client-row-name { font-weight: 600; color: #1a1d29; margin-bottom: 2px; }
         .client-row-sub { font-size: 12px; color: #9aa0ac; }
         .client-row-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+        /* Сметы клиента */
+        .client-estimate-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 8px 12px; border-bottom: 1px solid #eef0f4; gap: 8px;
+        }
+        .client-estimate-row:last-child { border-bottom: none; }
+        .client-estimate-row:hover { background: #fafbfd; }
 
         @media (max-width: 767.98px) {
             .desktop-topbar { display: none !important; }
@@ -227,6 +262,7 @@
             .card-soft .card-head { padding: 12px 14px; font-size: 14px; }
             .card-soft .card-body-soft { padding: 14px; }
             .estimate-title-input { font-size: 20px; }
+            .estimate-meta input[type="date"] { font-size: 13px; }
             
             .toolbar { padding: 10px 14px; gap: 6px; }
             .toolbar .btn { font-size: 13px; flex: 1 1 45%; }
@@ -274,8 +310,6 @@
             .offcanvas-header { border-bottom: 1px solid #eef0f4; }
             .offcanvas-body { padding: 15px; }
             .offcanvas-body .btn { width: 100%; justify-content: flex-start; padding: 10px 15px; font-size: 14px; }
-            .offcanvas-body .btn.btn-brand { background: var(--brand); color: #fff; border-color: var(--brand); }
-            .offcanvas-body .btn.btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
 
             .client-row { padding: 8px 10px; }
             .client-row-name { font-size: 13px; }
@@ -329,7 +363,7 @@
             <button type="button" class="btn btn-brand" id="btnClientsMobile">
                 <i class="fas fa-users me-2"></i> Клиенты
             </button>
-            <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#settingsModal">
+            <button type="button" class="btn btn-settings" data-bs-toggle="modal" data-bs-target="#settingsModal">
                 <i class="fas fa-cog me-2"></i> Настройки
             </button>
             <button type="button" class="btn btn-brand d-none" id="btnProfileMobile" data-bs-toggle="modal" data-bs-target="#profileModal">
@@ -350,7 +384,7 @@
     <button type="button" class="btn btn-sm btn-brand" id="btnClients">
         <i class="fas fa-users"></i> Клиенты
     </button>
-    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#settingsModal">
+    <button type="button" class="btn btn-sm btn-settings" data-bs-toggle="modal" data-bs-target="#settingsModal">
         <i class="fas fa-cog"></i> Настройки
     </button>
     <button type="button" class="btn btn-sm btn-brand" id="btnOpenSaved">
@@ -656,6 +690,62 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-brand" data-bs-dismiss="modal">Закрыть</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="clientCardModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="clientCardModalTitle">Карточка клиента</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="clientCardError" class="alert alert-danger d-none py-2"></div>
+                <div id="clientCardSuccess" class="alert alert-success d-none py-2"></div>
+                <input type="hidden" id="clientCardId">
+
+                <div class="form-divider"><span>Данные клиента</span></div>
+                <div class="mb-3">
+                    <label class="form-label small">Полное имя / название</label>
+                    <input class="form-control" id="ccFullName" placeholder="Иванов Иван Иванович">
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6"><label class="form-label small">Телефон</label><input class="form-control" id="ccPhone" type="tel"></div>
+                    <div class="col-6"><label class="form-label small">E-mail</label><input class="form-control" id="ccEmail" type="email"></div>
+                </div>
+                <div class="mb-3"><label class="form-label small">Организация</label><input class="form-control" id="ccOrgName"></div>
+                <div class="mb-3"><label class="form-label small">Адрес</label><input class="form-control" id="ccOrgAddress"></div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6"><label class="form-label small">Телефон орг.</label><input class="form-control" id="ccOrgPhone"></div>
+                    <div class="col-6"><label class="form-label small">E-mail орг.</label><input class="form-control" id="ccOrgEmail"></div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-4"><label class="form-label small">ИНН</label><input class="form-control" id="ccOrgInn" maxlength="12"></div>
+                    <div class="col-4"><label class="form-label small">КПП</label><input class="form-control" id="ccOrgKpp" maxlength="9"></div>
+                    <div class="col-4"><label class="form-label small">ОГРН</label><input class="form-control" id="ccOrgOgrn" maxlength="15"></div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6"><label class="form-label small">Счет</label><input class="form-control" id="ccBankAccount" maxlength="20"></div>
+                    <div class="col-6"><label class="form-label small">Банк</label><input class="form-control" id="ccBankName"></div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6"><label class="form-label small">Корр. счет</label><input class="form-control" id="ccBankCorr" maxlength="20"></div>
+                    <div class="col-6"><label class="form-label small">БИК</label><input class="form-control" id="ccBankBik" maxlength="9"></div>
+                </div>
+
+                <div class="form-divider"><span>Сметы с этим клиентом</span></div>
+                <div id="clientEstimatesList">
+                    <div class="text-center text-muted py-3">
+                        <span class="spinner-border spinner-border-sm me-2"></span>Загружаем сметы…
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link text-secondary" data-bs-dismiss="modal">Закрыть</button>
+                <button type="button" class="btn btn-brand" id="clientCardSaveBtn">Сохранить</button>
             </div>
         </div>
     </div>
@@ -1014,6 +1104,13 @@ async function cloudListClients() {
         return await sbFetch('clients?select=*&order=updated_at.desc');
     } catch (e) { console.warn(e); return []; }
 }
+async function cloudGetClient(id) {
+    if (!currentUser) return null;
+    try {
+        const rows = await sbFetch('clients?id=eq.' + encodeURIComponent(id) + '&select=*');
+        return rows && rows[0] ? rows[0] : null;
+    } catch (e) { return null; }
+}
 async function cloudInsertClient(client) {
     if (!currentUser) throw new Error('Не авторизован');
     return await sbFetch('clients', {
@@ -1031,6 +1128,25 @@ async function cloudUpdateClient(id, client) {
 async function cloudDeleteClient(id) {
     if (!currentUser) throw new Error('Не авторизован');
     return await sbFetch('clients?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
+}
+
+/* ===== ESTIMATES BY CLIENT ===== */
+async function cloudEstimatesByClient(client) {
+    if (!currentUser) return [];
+    try {
+        // Берём все сметы пользователя и фильтруем по имени клиента в payload
+        const all = await sbFetch('estimates?select=*&order=updated_at.desc');
+        if (!Array.isArray(all)) return [];
+        const target = (client.full_name || client.org_name || '').toLowerCase().trim();
+        if (!target) return [];
+        return all.filter(e => {
+            const c = e.payload?.client;
+            if (!c) return false;
+            const fio = (c.fullName || [c.lastName, c.firstName, c.middleName].filter(Boolean).join(' ')).toLowerCase().trim();
+            const org = (c.orgName || '').toLowerCase().trim();
+            return fio === target || org === target || fio.includes(target) || target.includes(fio);
+        });
+    } catch (e) { console.warn(e); return []; }
 }
 
 function loadAllSaved() { try { const raw = localStorage.getItem(LS_KEY); return raw ? JSON.parse(raw) : []; } catch (e) { return []; } }
@@ -1224,7 +1340,7 @@ function renderItems() {
                             <i class="fas fa-folder text-primary fs-5"></i>
                             <span class="fs-5 fw-bold">${blockNum}. ${escapeHtml(node.name)}</span>
                             <span class="badge bg-light text-dark border">${node.items.length} поз.</span>
-                            <span class="badge bg-primary">${fmt(blockSum)}</span>
+                            <span class="badge bg-light text-dark border badge-sum">${fmt(blockSum)}</span>
                         </div>
                         <div class="block-actions">
                             <button type="button" class="btn btn-sm btn-accent" data-action="add-to-block" data-block-id="${node.id}"><i class="fas fa-plus me-1"></i>Добавить позицию</button>
@@ -1285,7 +1401,7 @@ function renderClientCard() {
     const c = state.client;
     const rows = [];
     const push = (label, val) => { if (val && String(val).trim()) rows.push([label, val]); };
-    const fio = [c.lastName, c.firstName, c.middleName].filter(Boolean).join(' ');
+    const fio = c.fullName || [c.lastName, c.firstName, c.middleName].filter(Boolean).join(' ');
     push('Контактное лицо', fio); push('Телефон', c.phone); push('E-mail', c.email);
     push('Организация', c.orgName); push('Адрес', c.orgAddress);
     push('Телефон орг.', c.orgPhone); push('E-mail орг.', c.orgEmail);
@@ -1293,7 +1409,7 @@ function renderClientCard() {
     push('Счет', c.bankAccount); push('Банк', c.bankName);
     push('Корр. счет', c.bankCorr); push('БИК', c.bankBik);
     if (!rows.length) { wrap.classList.add('d-none'); return; }
-    tbl.innerHTML = rows.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`).join('');
+    tbl.innerHTML = rows.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><th style="font-weight:400">${escapeHtml(v)}</th></tr>`).join('');
     wrap.classList.remove('d-none');
     document.getElementById('clientName').textContent = fio || c.orgName || '— не выбран —';
 }
@@ -1340,7 +1456,6 @@ function readClientForm() {
     };
 }
 
-// Кнопка "Применить к смете"
 document.getElementById('clientSave').addEventListener('click', () => {
     state.client = readClientForm();
     renderClientCard();
@@ -1349,7 +1464,6 @@ document.getElementById('clientSave').addEventListener('click', () => {
     showToast('Клиент применён к смете');
 });
 
-// Кнопка "В базу клиентов"
 document.getElementById('btnSaveClientToDB').addEventListener('click', async () => {
     if (!currentUser) { showToast('Войдите в аккаунт'); return; }
     const c = readClientForm();
@@ -1373,8 +1487,7 @@ document.getElementById('btnSaveClientToDB').addEventListener('click', async () 
         console.error(e);
         showToast('Ошибка: ' + e.message);
     } finally {
-        const btn = document.getElementById('btnSaveClientToDB');
-        btn.disabled = false;
+        document.getElementById('btnSaveClientToDB').disabled = false;
     }
 });
 
@@ -1410,7 +1523,7 @@ function renderClientsList() {
     }
 
     listEl.innerHTML = filtered.map(c => `
-        <div class="client-row" data-client-id="${c.id}">
+        <div class="client-row" data-client-id="${c.id}" data-client-open="${c.id}">
             <div class="client-row-info">
                 <div class="client-row-name">${escapeHtml(c.full_name || c.org_name || 'Без имени')}</div>
                 <div class="client-row-sub">
@@ -1421,42 +1534,31 @@ function renderClientsList() {
             </div>
             <div class="client-row-actions">
                 <button type="button" class="btn btn-sm btn-accent" data-client-apply="${c.id}" title="Применить к смете"><i class="fas fa-check"></i></button>
-                <button type="button" class="btn btn-sm btn-outline-secondary" data-client-edit="${c.id}" title="Редактировать"><i class="fas fa-pen"></i></button>
                 <button type="button" class="btn btn-sm btn-outline-danger" data-client-delete="${c.id}" title="Удалить"><i class="far fa-trash"></i></button>
             </div>
         </div>
     `).join('');
 }
 
-// Клик по списку клиентов
 document.getElementById('clientsList').addEventListener('click', async (e) => {
+    // Применить к смете
     const applyBtn = e.target.closest('[data-client-apply]');
     if (applyBtn) {
+        e.stopPropagation();
         const id = applyBtn.dataset.clientApply;
         const client = savedClients.find(c => c.id === id);
         if (!client) return;
-        state.client = {
-            lastName: '', firstName: '', middleName: '',
-            fullName: client.full_name || '',
-            phone: client.phone || '',
-            email: client.email || '',
-            orgName: client.org_name || '',
-            orgAddress: client.org_address || '',
-            orgPhone: client.org_phone || '',
-            orgEmail: client.org_email || '',
-            orgInn: client.org_inn || '',
-            orgKpp: client.org_kpp || '',
-            orgOgrn: client.org_ogrn || '',
-            bankAccount: client.bank_account || '',
-            bankName: client.bank_name || '',
-            bankCorr: client.bank_corr || '',
-            bankBik: client.bank_bik || ''
-        };
-        // Разбиваем full_name на части для единообразия
         const parts = (client.full_name || '').split(' ');
-        if (parts.length >= 1) state.client.lastName = parts[0] || '';
-        if (parts.length >= 2) state.client.firstName = parts[1] || '';
-        if (parts.length >= 3) state.client.middleName = parts.slice(2).join(' ');
+        state.client = {
+            lastName: parts[0] || '', firstName: parts[1] || '', middleName: parts.slice(2).join(' '),
+            fullName: client.full_name || '',
+            phone: client.phone || '', email: client.email || '',
+            orgName: client.org_name || '', orgAddress: client.org_address || '',
+            orgPhone: client.org_phone || '', orgEmail: client.org_email || '',
+            orgInn: client.org_inn || '', orgKpp: client.org_kpp || '', orgOgrn: client.org_ogrn || '',
+            bankAccount: client.bank_account || '', bankName: client.bank_name || '',
+            bankCorr: client.bank_corr || '', bankBik: client.bank_bik || ''
+        };
         renderClientCard();
         saveDraft();
         hideModal(document.getElementById('clientsModal'));
@@ -1464,36 +1566,10 @@ document.getElementById('clientsList').addEventListener('click', async (e) => {
         return;
     }
 
-    const editBtn = e.target.closest('[data-client-edit]');
-    if (editBtn) {
-        const id = editBtn.dataset.clientEdit;
-        const client = savedClients.find(c => c.id === id);
-        if (!client) return;
-        hideModal(document.getElementById('clientsModal'));
-        setTimeout(() => openClientModal({
-            lastName: '',
-            firstName: '',
-            middleName: '',
-            full_name: client.full_name || '',
-            phone: client.phone || '',
-            email: client.email || '',
-            orgName: client.org_name || '',
-            orgAddress: client.org_address || '',
-            orgPhone: client.org_phone || '',
-            orgEmail: client.org_email || '',
-            orgInn: client.org_inn || '',
-            orgKpp: client.org_kpp || '',
-            orgOgrn: client.org_ogrn || '',
-            bankAccount: client.bank_account || '',
-            bankName: client.bank_name || '',
-            bankCorr: client.bank_corr || '',
-            bankBik: client.bank_bik || ''
-        }), 300);
-        return;
-    }
-
+    // Удалить
     const delBtn = e.target.closest('[data-client-delete]');
     if (delBtn) {
+        e.stopPropagation();
         const id = delBtn.dataset.clientDelete;
         if (!confirm('Удалить клиента из базы?')) return;
         try {
@@ -1505,28 +1581,124 @@ document.getElementById('clientsList').addEventListener('click', async (e) => {
             console.error(err);
             showToast('Ошибка: ' + err.message);
         }
+        return;
+    }
+
+    // Открыть карточку клиента
+    const row = e.target.closest('[data-client-open]');
+    if (row) {
+        const id = row.dataset.clientOpen;
+        await openClientCardModal(id);
+    }
+});
+
+async function openClientCardModal(clientId) {
+    const client = savedClients.find(c => c.id === clientId) || await cloudGetClient(clientId);
+    if (!client) { showToast('Клиент не найден'); return; }
+
+    document.getElementById('clientCardError').classList.add('d-none');
+    document.getElementById('clientCardSuccess').classList.add('d-none');
+    document.getElementById('clientCardId').value = client.id;
+    document.getElementById('clientCardModalTitle').textContent = client.full_name || client.org_name || 'Карточка клиента';
+
+    document.getElementById('ccFullName').value = client.full_name || '';
+    document.getElementById('ccPhone').value = client.phone || '';
+    document.getElementById('ccEmail').value = client.email || '';
+    document.getElementById('ccOrgName').value = client.org_name || '';
+    document.getElementById('ccOrgAddress').value = client.org_address || '';
+    document.getElementById('ccOrgPhone').value = client.org_phone || '';
+    document.getElementById('ccOrgEmail').value = client.org_email || '';
+    document.getElementById('ccOrgInn').value = client.org_inn || '';
+    document.getElementById('ccOrgKpp').value = client.org_kpp || '';
+    document.getElementById('ccOrgOgrn').value = client.org_ogrn || '';
+    document.getElementById('ccBankAccount').value = client.bank_account || '';
+    document.getElementById('ccBankName').value = client.bank_name || '';
+    document.getElementById('ccBankCorr').value = client.bank_corr || '';
+    document.getElementById('ccBankBik').value = client.bank_bik || '';
+
+    hideModal(document.getElementById('clientsModal'));
+    showModal(document.getElementById('clientCardModal'));
+
+    // Загружаем сметы этого клиента
+    const listEl = document.getElementById('clientEstimatesList');
+    listEl.innerHTML = '<div class="text-center text-muted py-3"><span class="spinner-border spinner-border-sm me-2"></span>Загружаем сметы…</div>';
+    const estimates = await cloudEstimatesByClient(client);
+    if (!estimates.length) {
+        listEl.innerHTML = '<div class="text-center text-muted py-3 fst-italic">Пока нет смет с этим клиентом.</div>';
+    } else {
+        listEl.innerHTML = estimates.map(e => {
+            const dt = e.updated_at ? new Date(e.updated_at).toLocaleDateString('ru-RU') : '—';
+            return `<div class="client-estimate-row">
+                <div>
+                    <div class="fw-semibold">${escapeHtml(e.title || 'Без названия')}</div>
+                    <div class="text-muted small">№${escapeHtml(e.number || '—')} · ${dt}</div>
+                </div>
+                <button type="button" class="btn btn-sm btn-brand" data-open-estimate="${e.id}">Открыть</button>
+            </div>`;
+        }).join('');
+    }
+}
+
+document.getElementById('clientEstimatesList').addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-open-estimate]');
+    if (!btn) return;
+    const id = btn.dataset.openEstimate;
+    const item = await cloudGetById(id);
+    if (!item) { showToast('Смета не найдена'); return; }
+    applyStateFromStorage(item.payload);
+    state.currentEstimateId = item.id;
+    if (item.payload) item.payload.currentEstimateId = item.id;
+    saveDraft();
+    hideModal(document.getElementById('clientCardModal'));
+    showToast('Загружена смета: «' + item.title + '»');
+});
+
+document.getElementById('clientCardSaveBtn').addEventListener('click', async () => {
+    const id = document.getElementById('clientCardId').value;
+    if (!id) return;
+    const btn = document.getElementById('clientCardSaveBtn');
+    const errEl = document.getElementById('clientCardError');
+    const succEl = document.getElementById('clientCardSuccess');
+    errEl.classList.add('d-none');
+    succEl.classList.add('d-none');
+    btn.disabled = true; btn.textContent = 'Сохраняем...';
+    try {
+        const update = {
+            full_name: document.getElementById('ccFullName').value.trim(),
+            phone: document.getElementById('ccPhone').value.trim(),
+            email: document.getElementById('ccEmail').value.trim(),
+            org_name: document.getElementById('ccOrgName').value.trim(),
+            org_address: document.getElementById('ccOrgAddress').value.trim(),
+            org_phone: document.getElementById('ccOrgPhone').value.trim(),
+            org_email: document.getElementById('ccOrgEmail').value.trim(),
+            org_inn: document.getElementById('ccOrgInn').value.trim(),
+            org_kpp: document.getElementById('ccOrgKpp').value.trim(),
+            org_ogrn: document.getElementById('ccOrgOgrn').value.trim(),
+            bank_account: document.getElementById('ccBankAccount').value.trim(),
+            bank_name: document.getElementById('ccBankName').value.trim(),
+            bank_corr: document.getElementById('ccBankCorr').value.trim(),
+            bank_bik: document.getElementById('ccBankBik').value.trim()
+        };
+        await cloudUpdateClient(id, update);
+        await loadClients();
+        succEl.textContent = 'Сохранено';
+        succEl.classList.remove('d-none');
+        showToast('Клиент обновлён');
+    } catch (err) {
+        errEl.textContent = err.message || 'Ошибка сохранения';
+        errEl.classList.remove('d-none');
+    } finally {
+        btn.disabled = false; btn.textContent = 'Сохранить';
     }
 });
 
 document.getElementById('btnAddClient').addEventListener('click', () => {
     hideModal(document.getElementById('clientsModal'));
     setTimeout(() => {
-        document.getElementById('cLastName').value = '';
-        document.getElementById('cFirstName').value = '';
-        document.getElementById('cMiddleName').value = '';
-        document.getElementById('cPhone').value = '';
-        document.getElementById('cEmail').value = '';
-        document.getElementById('orgName').value = '';
-        document.getElementById('orgAddress').value = '';
-        document.getElementById('orgPhone').value = '';
-        document.getElementById('orgEmail').value = '';
-        document.getElementById('orgInn').value = '';
-        document.getElementById('orgKpp').value = '';
-        document.getElementById('orgOgrn').value = '';
-        document.getElementById('bankAccount').value = '';
-        document.getElementById('bankName').value = '';
-        document.getElementById('bankCorr').value = '';
-        document.getElementById('bankBik').value = '';
+        ['cLastName','cFirstName','cMiddleName','cPhone','cEmail','orgName','orgAddress','orgPhone','orgEmail','orgInn','orgKpp','orgOgrn','bankAccount','bankName','bankCorr','bankBik'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
         showModal(document.getElementById('clientModal'));
     }, 300);
 });
@@ -1550,7 +1722,7 @@ document.getElementById('btnClientsMobile').addEventListener('click', async () =
     setTimeout(() => showModal(document.getElementById('clientsModal')), 300);
 });
 
-/* ===== продолжение логики (без изменений) ===== */
+/* ===== ОСТАЛЬНАЯ ЛОГИКА (без изменений) ===== */
 
 document.getElementById('taxToggleSwitch').addEventListener('change', (e) => {
     state.taxEnabled = e.target.checked; updateTotals(); saveDraft();
@@ -1564,10 +1736,10 @@ document.getElementById('addTaxBtn').addEventListener('click', () => {
     showToast(`Налог «${state.taxName}» ${state.taxRate}% применён`);
 });
 
-document.getElementById('pdfShowDirector').addEventListener('change', (e) => { state.pdfShowDirector = e.target.checked; saveDraft(); showToast(e.target.checked ? 'ФИО в PDF включено' : 'ФИО в PDF скрыто'); });
-document.getElementById('pdfShowEmail').addEventListener('change', (e) => { state.pdfShowEmail = e.target.checked; saveDraft(); showToast(e.target.checked ? 'Почта в PDF включена' : 'Почта в PDF скрыта'); });
-document.getElementById('pdfShowPhone').addEventListener('change', (e) => { state.pdfShowPhone = e.target.checked; saveDraft(); showToast(e.target.checked ? 'Телефон в PDF включён' : 'Телефон в PDF скрыт'); });
-document.getElementById('pdfShowBlocks').addEventListener('change', (e) => { state.pdfShowBlocks = e.target.checked; saveDraft(); showToast(e.target.checked ? 'Блоки в PDF включены' : 'Блоки в PDF скрыты'); });
+document.getElementById('pdfShowDirector').addEventListener('change', (e) => { state.pdfShowDirector = e.target.checked; saveDraft(); });
+document.getElementById('pdfShowEmail').addEventListener('change', (e) => { state.pdfShowEmail = e.target.checked; saveDraft(); });
+document.getElementById('pdfShowPhone').addEventListener('change', (e) => { state.pdfShowPhone = e.target.checked; saveDraft(); });
+document.getElementById('pdfShowBlocks').addEventListener('change', (e) => { state.pdfShowBlocks = e.target.checked; saveDraft(); });
 
 document.getElementById('settingsModal').addEventListener('show.bs.modal', () => {
     document.getElementById('taxToggleSwitch').checked = state.taxEnabled;
@@ -1995,7 +2167,6 @@ async function buildPDFDoc() {
     if (userProfile?.logo_url) logoData = await loadLogoAsDataURL(userProfile.logo_url);
     if (!logoData) logoData = await loadLogoAsDataURL(LOGO_URL);
     const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
-    
     doc.addFileToVFS('Montserrat.ttf', bufToB64(fonts.regular));
     doc.addFont('Montserrat.ttf', 'Montserrat', 'normal');
     doc.addFileToVFS('Montserrat-Bold.ttf', bufToB64(fonts.bold));
@@ -2257,10 +2428,10 @@ async function loadSubscription() {
     if (!currentUser) { currentSubscription = null; renderSubBanner(); return; }
     try {
         const { data, error } = await sb.from('subscriptions').select('*').eq('user_id', currentUser.id).limit(1);
-        if (error) { console.error('Ошибка загрузки подписки:', error); currentSubscription = null; }
+        if (error) { currentSubscription = null; }
         else if (data && data.length > 0) { currentSubscription = data[0]; }
         else { currentSubscription = null; }
-    } catch (e) { console.error('Ошибка loadSubscription:', e); currentSubscription = null; }
+    } catch (e) { currentSubscription = null; }
     renderSubBanner();
 }
 
@@ -2437,17 +2608,11 @@ document.getElementById('btnLogoutProfile').addEventListener('click', async () =
 
 function updateAuthUI() {
     const loggedIn = !!currentUser;
-    const userChip = document.getElementById('userChip');
-    if (userChip) userChip.classList.toggle('d-none', !loggedIn);
-    const btnLogout = document.getElementById('btnLogout');
-    if (btnLogout) btnLogout.classList.toggle('d-none', !loggedIn);
     const btnProfile = document.getElementById('btnProfile');
     if (btnProfile) btnProfile.classList.toggle('d-none', !loggedIn);
     const btnProfileMobile = document.getElementById('btnProfileMobile');
     if (btnProfileMobile) btnProfileMobile.classList.toggle('d-none', !loggedIn);
     if (loggedIn) {
-        const userEmail = document.getElementById('userEmail');
-        if (userEmail) userEmail.textContent = currentUser.email || '—';
         const profileEmailDisplay = document.getElementById('profileEmailDisplay');
         if (profileEmailDisplay) profileEmailDisplay.textContent = currentUser.email || '—';
     }
@@ -2456,12 +2621,10 @@ function updateAuthUI() {
         if (profileModal) hideModal(profileModal);
         setTimeout(() => {
             if (!currentUser) {
-                const authModalEl = document.getElementById('authModal');
                 if (authModalEl) showModal(authModalEl);
             }
         }, 500);
     } else {
-        const authModalEl = document.getElementById('authModal');
         if (authModalEl) hideModal(authModalEl);
     }
 }
