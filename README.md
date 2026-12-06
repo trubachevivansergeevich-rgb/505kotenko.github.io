@@ -75,16 +75,9 @@
         .btn-link:hover { color: var(--accent-dark); text-decoration: underline; }
         .text-primary { color: var(--brand) !important; }
 
-        .btn-settings {
-            background-color: #6c757d;
-            border-color: #6c757d;
-            color: #fff;
-        }
-        .btn-settings:hover {
-            background-color: #5a6268;
-            border-color: #545b62;
-            color: #fff;
-        }
+        /* Настройки — того же цвета, что и «Клиенты» */
+        .btn-settings { background-color: var(--brand); border-color: var(--brand); color: #fff; }
+        .btn-settings:hover { background-color: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
         
         .section-title {
             font-size: 16px; font-weight: 600; color: #1a1d29;
@@ -115,12 +108,8 @@
         }
         .estimate-meta { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #4a4f5c; flex-wrap: wrap; }
         .estimate-meta input[type="date"] { 
-            border: 1px solid var(--accent); 
-            border-radius: 6px; 
-            padding: 4px 8px; 
-            font-size: 14px;
-            color: var(--accent);
-            font-weight: 600;
+            border: 1px solid var(--accent); border-radius: 6px; padding: 4px 8px; font-size: 14px;
+            color: var(--accent); font-weight: 600;
         }
         .estimate-meta input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(192,80,60,.15); }
         .estimate-title-input {
@@ -159,9 +148,7 @@
         }
         .block-title i { color: var(--accent); }
         .block-title .badge-sum {
-            background-color: #f5f7fa;
-            color: #4a4f5c;
-            border: 1px solid #e3e6ed;
+            background-color: #f5f7fa; color: #4a4f5c; border: 1px solid #e3e6ed;
         }
         .block-actions { display: flex; gap: 8px; }
 
@@ -227,7 +214,6 @@
         .saved-table .actions { text-align: right; white-space: nowrap; }
         .saved-empty { text-align: center; color: #9aa0ac; padding: 30px; font-style: italic; }
 
-        /* Клиенты */
         .client-row {
             display: flex; justify-content: space-between; align-items: center;
             padding: 12px 14px; border-bottom: 1px solid #eef0f4; gap: 10px;
@@ -244,13 +230,9 @@
         .client-row-chevron { color: var(--accent); font-size: 14px; margin-left: 4px; opacity: 0.7; }
 
         .clients-hint {
-            background: #f8f9fa;
-            border: 1px dashed #d5dae3;
-            border-radius: 8px;
-            padding: 8px 12px;
-            font-size: 12px;
-            color: #6c757d;
-            margin-bottom: 12px;
+            background: #f8f9fa; border: 1px dashed #d5dae3;
+            border-radius: 8px; padding: 8px 12px; font-size: 12px;
+            color: #6c757d; margin-bottom: 12px;
         }
         .clients-hint i { color: var(--accent); }
 
@@ -261,7 +243,6 @@
         .client-estimate-row:last-child { border-bottom: none; }
         .client-estimate-row:hover { background: #fafbfd; }
 
-        /* Блок клиента в смете */
         .client-block {
             display: flex; justify-content: space-between; align-items: center;
             gap: 10px; flex-wrap: wrap;
@@ -271,7 +252,6 @@
         .client-block-sub { font-size: 12px; color: #9aa0ac; }
         .client-block-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
 
-        /* Список "Добавить из существующих" */
         .existing-client-row {
             display: flex; justify-content: space-between; align-items: center;
             padding: 10px 14px; border-bottom: 1px solid #eef0f4;
@@ -444,7 +424,6 @@
 
 <main class="estimate-wrap mt-3">
 
-    <!-- Блок клиента в смете -->
     <section class="card-soft d-none" id="clientCard">
         <div class="card-head">
             <i class="fas fa-user-tie text-primary"></i> Клиент
@@ -662,7 +641,7 @@
     </div>
 </div>
 
-<!-- Модалка формы клиента для сметы -->
+<!-- Форма клиента сметы -->
 <div class="modal fade" id="clientModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
@@ -671,6 +650,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
+                <input type="hidden" id="editingClientDbId">
                 <div class="form-divider"><span>Контактное лицо</span></div>
                 <div class="row g-2 mb-3">
                     <div class="col-4"><label class="form-label small">Фамилия</label><input class="form-control" id="cLastName"></div>
@@ -706,9 +686,14 @@
                 </div>
             </div>
             <div class="modal-footer flex-wrap">
-                <button type="button" class="btn btn-outline-secondary me-auto" id="btnPickExistingClient">
-                    <i class="fas fa-address-book me-1"></i>Добавить из существующих
-                </button>
+                <div class="d-flex gap-2 me-auto flex-wrap">
+                    <button type="button" class="btn btn-outline-secondary" id="btnPickExistingClient">
+                        <i class="fas fa-address-book me-1"></i>Добавить из существующих
+                    </button>
+                    <button type="button" class="btn btn-outline-primary d-none" id="btnSaveClientAsNew">
+                        <i class="fas fa-copy me-1"></i>Сохранить как нового
+                    </button>
+                </div>
                 <button type="button" class="btn btn-link text-secondary" data-bs-dismiss="modal">Отменить</button>
                 <button type="button" class="btn btn-brand" id="clientSave">Применить к смете</button>
             </div>
@@ -809,7 +794,7 @@
     </div>
 </div>
 
-<!-- Модалка выбора существующего клиента -->
+<!-- Выбор существующего клиента -->
 <div class="modal fade" id="pickExistingClientModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
@@ -1170,17 +1155,8 @@ async function cloudDelete(id) {
     return await sbFetch('estimates?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
 }
 
-/* ===== CLIENTS ===== */
-async function cloudListClients() {
-    if (!currentUser) return [];
-    try { return await sbFetch('clients?select=*&order=updated_at.desc'); }
-    catch (e) { console.warn(e); return []; }
-}
-async function cloudGetClient(id) {
-    if (!currentUser) return null;
-    try { const rows = await sbFetch('clients?id=eq.' + encodeURIComponent(id) + '&select=*'); return rows && rows[0] ? rows[0] : null; }
-    catch (e) { return null; }
-}
+async function cloudListClients() { if (!currentUser) return []; try { return await sbFetch('clients?select=*&order=updated_at.desc'); } catch (e) { return []; } }
+async function cloudGetClient(id) { if (!currentUser) return null; try { const rows = await sbFetch('clients?id=eq.' + encodeURIComponent(id) + '&select=*'); return rows && rows[0] ? rows[0] : null; } catch (e) { return null; } }
 async function cloudInsertClient(client) {
     if (!currentUser) throw new Error('Не авторизован');
     return await sbFetch('clients', { method: 'POST', body: JSON.stringify({ ...client, user_id: currentUser.id }) });
@@ -1189,10 +1165,7 @@ async function cloudUpdateClient(id, client) {
     if (!currentUser) throw new Error('Не авторизован');
     return await sbFetch('clients?id=eq.' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ ...client, updated_at: new Date().toISOString() }) });
 }
-async function cloudDeleteClient(id) {
-    if (!currentUser) throw new Error('Не авторизован');
-    return await sbFetch('clients?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
-}
+async function cloudDeleteClient(id) { if (!currentUser) throw new Error('Не авторизован'); return await sbFetch('clients?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); }
 
 async function cloudEstimatesByClient(client) {
     if (!currentUser) return [];
@@ -1202,13 +1175,12 @@ async function cloudEstimatesByClient(client) {
         const target = (client.full_name || client.org_name || '').toLowerCase().trim();
         if (!target) return [];
         return all.filter(e => {
-            const c = e.payload?.client;
-            if (!c) return false;
+            const c = e.payload?.client; if (!c) return false;
             const fio = (c.fullName || [c.lastName, c.firstName, c.middleName].filter(Boolean).join(' ')).toLowerCase().trim();
             const org = (c.orgName || '').toLowerCase().trim();
             return fio === target || org === target || fio.includes(target) || target.includes(fio);
         });
-    } catch (e) { console.warn(e); return []; }
+    } catch (e) { return []; }
 }
 
 function loadAllSaved() { try { const raw = localStorage.getItem(LS_KEY); return raw ? JSON.parse(raw) : []; } catch (e) { return []; } }
@@ -1223,8 +1195,7 @@ function loadCatalog() {
     try {
         const raw = localStorage.getItem(LS_CATALOG);
         if (!raw) { saveCatalog(CATALOG_SEED); return [...CATALOG_SEED]; }
-        const arr = JSON.parse(raw);
-        return Array.isArray(arr) ? arr : [];
+        const arr = JSON.parse(raw); return Array.isArray(arr) ? arr : [];
     } catch (e) { return []; }
 }
 function saveCatalog(list) { localStorage.setItem(LS_CATALOG, JSON.stringify(list)); }
@@ -1298,8 +1269,7 @@ function addFromCatalogByIndex(idx, targetBlockId = null) {
         if (block) { block.items.push(newItem); showToast(`«${it.name}» добавлено в блок «${block.name}»`); }
         else { state.structure.push({ type: 'item', data: newItem }); showToast(`«${it.name}» добавлено в смету`); }
     } else { state.structure.push({ type: 'item', data: newItem }); showToast(`«${it.name}» добавлено в смету`); }
-    renderItems();
-    saveDraft();
+    renderItems(); saveDraft();
 }
 
 function deleteCatalogItem(idx) {
@@ -1316,8 +1286,7 @@ function saveItemToCatalog(item) {
     const exists = list.some(x => x.name.trim().toLowerCase() === item.name.trim().toLowerCase());
     if (exists) { showToast('Такая позиция уже есть в номенклатуре'); return; }
     list.push({ name: item.name, sku: item.sku || '', unit: item.unit || 'шт', price: Number(item.price) || 0 });
-    saveCatalog(list);
-    showToast(`«${item.name}» сохранено в номенклатуру`);
+    saveCatalog(list); showToast(`«${item.name}» сохранено в номенклатуру`);
 }
 
 function showToast(msg) {
@@ -1346,13 +1315,11 @@ function hideModal(el) { const i = bootstrap.Modal.getInstance(el); if (i) i.hid
 function renderItems() {
     const container = document.getElementById('itemsContainer');
     document.getElementById('itemsCount').textContent = allItems().length;
-    const blocksCount = state.structure.filter(n => n.type === 'block').length;
-    document.getElementById('blocksCount').textContent = blocksCount;
+    document.getElementById('blocksCount').textContent = state.structure.filter(n => n.type === 'block').length;
 
     if (!state.structure.length) {
         container.innerHTML = '<div class="text-center text-muted py-5">Нет позиций. Нажмите «Добавить позицию» или «Добавить блок».</div>';
-        updateTotals();
-        return;
+        updateTotals(); return;
     }
 
     let html = '';
@@ -1389,10 +1356,7 @@ function renderItems() {
     state.structure.forEach((node, nodeIdx) => {
         if (node.type === 'item') { topLevelNodes.push({ data: node.data, nodeIdx }); }
         else if (node.type === 'block') {
-            if (topLevelNodes.length > 0) {
-                html += `<div class="mb-4">${generateTableHTML(topLevelNodes, false)}</div>`;
-                topLevelNodes = [];
-            }
+            if (topLevelNodes.length > 0) { html += `<div class="mb-4">${generateTableHTML(topLevelNodes, false)}</div>`; topLevelNodes = []; }
             blockNum++;
             const blockSum = node.items.reduce((a, it) => a + it.qty * it.price, 0);
             html += `
@@ -1464,7 +1428,7 @@ function renderClientCard() {
 
     if (!state.client) {
         wrap.classList.add('d-none');
-        mainName.textContent = '— не выбран —';
+        if (mainName) mainName.textContent = '— не выбран —';
         return;
     }
     const c = state.client;
@@ -1477,11 +1441,13 @@ function renderClientCard() {
     blockName.textContent = fio || c.orgName || '—';
     blockSub.textContent = subParts.join(' · ') || '';
     wrap.classList.remove('d-none');
-    mainName.textContent = fio || c.orgName || '— не выбран —';
+    if (mainName) mainName.textContent = fio || c.orgName || '— не выбран —';
 }
 
 function openClientModal(client = null) {
+    // editingClientDbId = id клиента из базы (если открыт из существующего)
     const c = client || state.client || {};
+    document.getElementById('editingClientDbId').value = c._dbId || '';
     document.getElementById('cLastName').value   = c.lastName || c.full_name || '';
     document.getElementById('cFirstName').value  = c.firstName || '';
     document.getElementById('cMiddleName').value = c.middleName || '';
@@ -1498,6 +1464,15 @@ function openClientModal(client = null) {
     document.getElementById('bankName').value    = c.bankName || c.bank_name || '';
     document.getElementById('bankCorr').value    = c.bankCorr || c.bank_corr || '';
     document.getElementById('bankBik').value     = c.bankBik || c.bank_bik || '';
+
+    // Показываем «Сохранить как нового», если редактируем клиента из базы
+    const btnAsNew = document.getElementById('btnSaveClientAsNew');
+    if (document.getElementById('editingClientDbId').value) {
+        btnAsNew.classList.remove('d-none');
+    } else {
+        btnAsNew.classList.add('d-none');
+    }
+
     showModal(document.getElementById('clientModal'));
 }
 
@@ -1522,38 +1497,45 @@ function readClientForm() {
     };
 }
 
-// "Применить к смете" — автоматически сохраняет в базу и применяет
+// «Применить к смете» — если редактировали из базы, UPDATE; если новый — INSERT
 document.getElementById('clientSave').addEventListener('click', async () => {
     const c = readClientForm();
     const fullName = [c.lastName, c.firstName, c.middleName].filter(Boolean).join(' ');
     if (!fullName && !c.orgName) { showToast('Укажите хотя бы имя или организацию'); return; }
 
-    // Применяем к смете сразу
+    const dbId = document.getElementById('editingClientDbId').value;
+
     state.client = c;
     renderClientCard();
     hideModal(document.getElementById('clientModal'));
     saveDraft();
 
-    // Сохраняем в базу клиентов (если авторизован)
     if (currentUser) {
         try {
-            const exists = savedClients.find(sc =>
-                (sc.full_name || '').toLowerCase().trim() === (fullName || c.orgName).toLowerCase().trim() &&
-                (sc.phone || '').trim() === c.phone.trim()
-            );
-            if (!exists) {
-                await cloudInsertClient({
-                    full_name: fullName || c.orgName,
-                    phone: c.phone, email: c.email,
-                    org_name: c.orgName, org_address: c.orgAddress, org_phone: c.orgPhone, org_email: c.orgEmail,
-                    org_inn: c.orgInn, org_kpp: c.orgKpp, org_ogrn: c.orgOgrn,
-                    bank_account: c.bankAccount, bank_name: c.bankName, bank_corr: c.bankCorr, bank_bik: c.bankBik
-                });
-                await loadClients();
+            const payload = {
+                full_name: fullName || c.orgName,
+                phone: c.phone, email: c.email,
+                org_name: c.orgName, org_address: c.orgAddress, org_phone: c.orgPhone, org_email: c.orgEmail,
+                org_inn: c.orgInn, org_kpp: c.orgKpp, org_ogrn: c.orgOgrn,
+                bank_account: c.bankAccount, bank_name: c.bankName, bank_corr: c.bankCorr, bank_bik: c.bankBik
+            };
+            if (dbId) {
+                // Обновляем существующего клиента в базе
+                await cloudUpdateClient(dbId, payload);
+                showToast('Клиент применён, изменения сохранены в базе');
+            } else {
+                // Создаём нового
+                const exists = savedClients.find(sc =>
+                    (sc.full_name || '').toLowerCase().trim() === (fullName || c.orgName).toLowerCase().trim() &&
+                    (sc.phone || '').trim() === c.phone.trim()
+                );
+                if (!exists) {
+                    await cloudInsertClient(payload);
+                }
+                showToast('Клиент применён и сохранён в базу');
             }
-            showToast('Клиент применён и сохранён в базу');
+            await loadClients();
         } catch (e) {
-            console.error(e);
             showToast('Клиент применён (в базу не сохранён: ' + e.message + ')');
         }
     } else {
@@ -1561,26 +1543,65 @@ document.getElementById('clientSave').addEventListener('click', async () => {
     }
 });
 
-document.querySelector('[data-bs-target="#clientModal"]').addEventListener('click', (e) => { e.preventDefault(); openClientModal(); });
-document.getElementById('btnEditClientInEstimate').addEventListener('click', () => { openClientModal(); });
+// «Сохранить как нового» — принудительный INSERT, даже если редактировали из базы
+document.getElementById('btnSaveClientAsNew').addEventListener('click', async () => {
+    const c = readClientForm();
+    const fullName = [c.lastName, c.firstName, c.middleName].filter(Boolean).join(' ');
+    if (!fullName && !c.orgName) { showToast('Укажите хотя бы имя или организацию'); return; }
 
-// Убрать клиента из сметы
-document.getElementById('btnRemoveClientFromEstimate').addEventListener('click', () => {
+    state.client = c;
+    renderClientCard();
+    hideModal(document.getElementById('clientModal'));
+    saveDraft();
+
+    if (!currentUser) { showToast('Клиент применён к смете (без сохранения в базу)'); return; }
+
+    try {
+        await cloudInsertClient({
+            full_name: fullName || c.orgName,
+            phone: c.phone, email: c.email,
+            org_name: c.orgName, org_address: c.orgAddress, org_phone: c.orgPhone, org_email: c.orgEmail,
+            org_inn: c.orgInn, org_kpp: c.orgKpp, org_ogrn: c.orgOgrn,
+            bank_account: c.bankAccount, bank_name: c.bankName, bank_corr: c.bankCorr, bank_bik: c.bankBik
+        });
+        await loadClients();
+        showToast('Создан новый клиент в базе');
+    } catch (e) {
+        showToast('Не удалось сохранить: ' + e.message);
+    }
+});
+
+document.querySelector('[data-bs-target="#clientModal"]').addEventListener('click', (e) => { e.preventDefault(); openClientModal(); });
+document.getElementById('btnEditClientInEstimate').addEventListener('click', (e) => {
+    e.preventDefault();
+    // Сохраняем _dbId, если клиент пришёл из базы
+    const c = { ...(state.client || {}) };
+    if (state.client && state.client._dbId) c._dbId = state.client._dbId;
+    openClientModal(c);
+});
+
+// «Убрать клиента из сметы» — с остановкой всплытия
+document.getElementById('btnRemoveClientFromEstimate').addEventListener('click', (e) => {
+    e.stopPropagation();
+    e.preventDefault();
     if (!state.client) return;
     if (!confirm('Убрать клиента из сметы?')) return;
     state.client = null;
     renderClientCard();
+    // Очищаем форму, чтобы не подтягивался старый клиент
+    document.getElementById('editingClientDbId').value = '';
+    ['cLastName','cFirstName','cMiddleName','cPhone','cEmail','orgName','orgAddress','orgPhone','orgEmail','orgInn','orgKpp','orgOgrn','bankAccount','bankName','bankCorr','bankBik'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
     saveDraft();
     showToast('Клиент убран из сметы');
 });
 
-/* "Добавить из существующих" в форме клиента */
+/* «Добавить из существующих» в форме клиента */
 document.getElementById('btnPickExistingClient').addEventListener('click', async () => {
     hideModal(document.getElementById('clientModal'));
-    if (!currentUser) {
-        showToast('Войдите в аккаунт, чтобы выбирать клиентов из базы');
-        return;
-    }
+    if (!currentUser) { showToast('Войдите в аккаунт, чтобы выбирать клиентов из базы'); return; }
     await loadClients();
     renderPickExistingList('');
     document.getElementById('pickExistingSearch').value = '';
@@ -1595,10 +1616,7 @@ function renderPickExistingList(query) {
         (c.org_name || '').toLowerCase().includes(q) ||
         (c.phone || '').toLowerCase().includes(q)
     );
-    if (!filtered.length) {
-        listEl.innerHTML = '<div class="saved-empty">Клиентов не найдено.</div>';
-        return;
-    }
+    if (!filtered.length) { listEl.innerHTML = '<div class="saved-empty">Клиентов не найдено.</div>'; return; }
     listEl.innerHTML = filtered.map(c => `
         <div class="existing-client-row" data-pick-client="${c.id}">
             <div>
@@ -1624,7 +1642,8 @@ document.getElementById('pickExistingList').addEventListener('click', (e) => {
     const client = savedClients.find(c => c.id === id);
     if (!client) return;
     const parts = (client.full_name || '').split(' ');
-    // Подставляем в форму клиента сметы
+    // Подставляем в форму
+    document.getElementById('editingClientDbId').value = client.id; // Запоминаем id из базы
     document.getElementById('cLastName').value = parts[0] || '';
     document.getElementById('cFirstName').value = parts[1] || '';
     document.getElementById('cMiddleName').value = parts.slice(2).join(' ');
@@ -1641,6 +1660,8 @@ document.getElementById('pickExistingList').addEventListener('click', (e) => {
     document.getElementById('bankName').value = client.bank_name || '';
     document.getElementById('bankCorr').value = client.bank_corr || '';
     document.getElementById('bankBik').value = client.bank_bik || '';
+    // Показываем кнопку «Сохранить как нового»
+    document.getElementById('btnSaveClientAsNew').classList.remove('d-none');
     hideModal(document.getElementById('pickExistingClientModal'));
     setTimeout(() => showModal(document.getElementById('clientModal')), 200);
     showToast('Клиент подставлен в форму');
@@ -1657,24 +1678,17 @@ function renderClientsList() {
     const loadingEl = document.getElementById('clientsLoading');
     const countEl = document.getElementById('clientsCount');
     const searchVal = (document.getElementById('clientsSearch').value || '').trim().toLowerCase();
-
     loadingEl.classList.add('d-none');
-
-    const filtered = !searchVal
-        ? savedClients
-        : savedClients.filter(c =>
-            (c.full_name || '').toLowerCase().includes(searchVal) ||
-            (c.org_name || '').toLowerCase().includes(searchVal) ||
-            (c.phone || '').toLowerCase().includes(searchVal)
-        );
-
+    const filtered = !searchVal ? savedClients : savedClients.filter(c =>
+        (c.full_name || '').toLowerCase().includes(searchVal) ||
+        (c.org_name || '').toLowerCase().includes(searchVal) ||
+        (c.phone || '').toLowerCase().includes(searchVal)
+    );
     countEl.textContent = filtered.length + ' из ' + savedClients.length;
-
     if (!filtered.length) {
         listEl.innerHTML = '<div class="saved-empty">Нет клиентов. Нажмите «Добавить клиента».</div>';
         return;
     }
-
     listEl.innerHTML = filtered.map(c => `
         <div class="client-row" data-client-open="${c.id}">
             <div class="client-row-info">
@@ -1704,21 +1718,15 @@ document.getElementById('clientsList').addEventListener('click', async (e) => {
         applyClientDataToEstimate(client);
         return;
     }
-
     const delBtn = e.target.closest('[data-client-delete]');
     if (delBtn) {
         e.stopPropagation();
         const id = delBtn.dataset.clientDelete;
         if (!confirm('Удалить клиента из базы?')) return;
-        try {
-            await cloudDeleteClient(id);
-            await loadClients();
-            renderClientsList();
-            showToast('Клиент удалён');
-        } catch (err) { showToast('Ошибка: ' + err.message); }
+        try { await cloudDeleteClient(id); await loadClients(); renderClientsList(); showToast('Клиент удалён'); }
+        catch (err) { showToast('Ошибка: ' + err.message); }
         return;
     }
-
     const row = e.target.closest('[data-client-open]');
     if (row) {
         const id = row.dataset.clientOpen;
@@ -1729,6 +1737,7 @@ document.getElementById('clientsList').addEventListener('click', async (e) => {
 function applyClientDataToEstimate(client) {
     const parts = (client.full_name || '').split(' ');
     state.client = {
+        _dbId: client.id,
         lastName: parts[0] || '', firstName: parts[1] || '', middleName: parts.slice(2).join(' '),
         fullName: client.full_name || '',
         phone: client.phone || '', email: client.email || '',
@@ -1831,24 +1840,22 @@ document.getElementById('clientCardSaveBtn').addEventListener('click', async () 
         };
         await cloudUpdateClient(id, update);
         await loadClients();
-        succEl.textContent = 'Сохранено';
-        succEl.classList.remove('d-none');
+        succEl.textContent = 'Сохранено'; succEl.classList.remove('d-none');
         showToast('Клиент обновлён');
     } catch (err) {
-        errEl.textContent = err.message || 'Ошибка сохранения';
-        errEl.classList.remove('d-none');
-    } finally {
-        btn.disabled = false; btn.textContent = 'Сохранить';
-    }
+        errEl.textContent = err.message || 'Ошибка сохранения'; errEl.classList.remove('d-none');
+    } finally { btn.disabled = false; btn.textContent = 'Сохранить'; }
 });
 
 document.getElementById('btnAddClient').addEventListener('click', () => {
     hideModal(document.getElementById('clientsModal'));
     setTimeout(() => {
+        document.getElementById('editingClientDbId').value = '';
         ['cLastName','cFirstName','cMiddleName','cPhone','cEmail','orgName','orgAddress','orgPhone','orgEmail','orgInn','orgKpp','orgOgrn','bankAccount','bankName','bankCorr','bankBik'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.value = '';
         });
+        document.getElementById('btnSaveClientAsNew').classList.add('d-none');
         showModal(document.getElementById('clientModal'));
     }, 300);
 });
@@ -1857,9 +1864,7 @@ document.getElementById('clientsSearch').addEventListener('input', renderClients
 
 document.getElementById('btnClients').addEventListener('click', async () => {
     if (!currentUser) { showToast('Войдите в аккаунт'); showModal(authModalEl); return; }
-    await loadClients();
-    renderClientsList();
-    showModal(document.getElementById('clientsModal'));
+    await loadClients(); renderClientsList(); showModal(document.getElementById('clientsModal'));
 });
 
 document.getElementById('btnClientsMobile').addEventListener('click', async () => {
@@ -1867,8 +1872,7 @@ document.getElementById('btnClientsMobile').addEventListener('click', async () =
     const offcanvasEl = document.getElementById('mobileSidebar');
     const offcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
     if (offcanvas) offcanvas.hide();
-    await loadClients();
-    renderClientsList();
+    await loadClients(); renderClientsList();
     setTimeout(() => showModal(document.getElementById('clientsModal')), 300);
 });
 
@@ -1936,8 +1940,7 @@ function saveItem() {
     if (!name) { nameEl.classList.add('is-invalid'); nameEl.focus(); showToast('Введите наименование'); return; }
     nameEl.classList.remove('is-invalid');
     const item = {
-        name,
-        desc: document.getElementById('itemDesc').value.trim(),
+        name, desc: document.getElementById('itemDesc').value.trim(),
         sku: document.getElementById('itemSku').value.trim(),
         unit: document.getElementById('itemUnit').value,
         qty: parseFloat(document.getElementById('itemQty').value) || 0,
@@ -2102,10 +2105,7 @@ async function saveCurrentEstimate() {
     const isLocalId = isUpdate && state.currentEstimateId.startsWith('local_');
     const localItem = {
         id: isUpdate ? state.currentEstimateId : ('local_' + Date.now()),
-        title, number,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        payload
+        title, number, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), payload
     };
     const list = loadAllSaved();
     if (isUpdate) {
@@ -2124,11 +2124,7 @@ async function saveCurrentEstimate() {
                 state.currentEstimateId = saved[0].id;
                 const lst = loadAllSaved();
                 const i = lst.findIndex(x => x.id === localItem.id);
-                if (i !== -1) {
-                    lst[i].id = saved[0].id;
-                    lst[i].payload = { ...lst[i].payload, currentEstimateId: saved[0].id };
-                    saveAllSaved(lst);
-                }
+                if (i !== -1) { lst[i].id = saved[0].id; lst[i].payload = { ...lst[i].payload, currentEstimateId: saved[0].id }; saveAllSaved(lst); }
             }
             showToast('Смета сохранена в облако');
         }
@@ -2166,9 +2162,7 @@ async function renderSavedList() {
     body.innerHTML = list.map(item => {
         const dt = item.updated_at ? new Date(item.updated_at).toLocaleString('ru-RU') : item.updatedAt ? new Date(item.updatedAt).toLocaleString('ru-RU') : '—';
         return `<tr>
-            <td>${escapeHtml(item.title)}</td>
-            <td>${escapeHtml(item.number || '')}</td>
-            <td>${dt}</td>
+            <td>${escapeHtml(item.title)}</td><td>${escapeHtml(item.number || '')}</td><td>${dt}</td>
             <td class="actions">
                 <button type="button" class="btn btn-sm btn-outline-primary me-1" data-saved-open="${item.id}"><i class="fas fa-folder-open"></i></button>
                 <button type="button" class="btn btn-sm btn-outline-danger" data-saved-delete="${item.id}" title="Удалить"><i class="far fa-trash"></i></button>
@@ -2280,7 +2274,7 @@ async function loadLogoAsDataURL(url) {
         });
         logoCache = { url, dataUrl };
         return dataUrl;
-    } catch (e) { console.warn('Логотип не загружен', e); return null; }
+    } catch (e) { return null; }
 }
 
 async function buildPDFDoc() {
@@ -2295,24 +2289,17 @@ async function buildPDFDoc() {
     doc.addFont('Montserrat.ttf', 'Montserrat', 'normal');
     doc.addFileToVFS('Montserrat-Bold.ttf', bufToB64(fonts.bold));
     doc.addFont('Montserrat-Bold.ttf', 'Montserrat', 'bold');
-
     const pageW = doc.internal.pageSize.getWidth();
     const pageH = doc.internal.pageSize.getHeight();
-    const marginX = 15;
-    const fontName = 'Montserrat'; 
-    let y = 15;
-    
+    const marginX = 15; const fontName = 'Montserrat'; let y = 15;
     if (logoData) {
         try {
             const imgProps = doc.getImageProperties(logoData);
             const maxW = 60; const maxH = 30;
             let w = maxW; let h = (imgProps.height * w) / imgProps.width;
             if (h > maxH) { h = maxH; w = (imgProps.width * h) / imgProps.height; }
-            doc.addImage(logoData, 'PNG', marginX, y - 4, w, h);
-            y += h + 10;
-        } catch (e) {
-            doc.setFont(fontName, 'bold'); doc.setFontSize(16); doc.text('СМЕТЧИК', marginX, y); y += 12;
-        }
+            doc.addImage(logoData, 'PNG', marginX, y - 4, w, h); y += h + 10;
+        } catch (e) { doc.setFont(fontName, 'bold'); doc.setFontSize(16); doc.text('СМЕТЧИК', marginX, y); y += 12; }
     } else { doc.setFont(fontName, 'bold'); doc.setFontSize(16); doc.text('СМЕТЧИК', marginX, y); y += 12; }
     doc.setFont(fontName, 'bold'); doc.setFontSize(14);
     doc.text(`${d.title} №${d.number}`, marginX, y); y += 6;
@@ -2511,12 +2498,10 @@ document.getElementById('authSubmit').addEventListener('click', async () => {
     const password = document.getElementById('authPassword').value;
     if (!email || !password) { showAuthError('Заполните e-mail и пароль'); return; }
     if (password.length < 8) { showAuthError('Пароль минимум 8 символов'); return; }
-    
     const btn = document.getElementById('authSubmit');
     const originalText = btn.textContent;
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Подключение...';
-    
     try {
         if (authMode === 'login') {
             await loginWithRetry(email, password);
@@ -2645,11 +2630,8 @@ document.getElementById('profLogoFile').addEventListener('change', (e) => {
     const errEl = document.getElementById('profileError');
     if (!file) return;
     const check = checkFileSize(file, 2);
-    if (!check.ok) {
-        errEl.textContent = check.message; errEl.classList.remove('d-none');
-        e.target.value = '';
-        showToast('Файл слишком большой (макс. 2 МБ)');
-    } else errEl.classList.add('d-none');
+    if (!check.ok) { errEl.textContent = check.message; errEl.classList.remove('d-none'); e.target.value = ''; showToast('Файл слишком большой (макс. 2 МБ)'); }
+    else errEl.classList.add('d-none');
 });
 
 document.getElementById('profSaveBtn').addEventListener('click', async () => {
@@ -2676,8 +2658,7 @@ document.getElementById('profSaveBtn').addEventListener('click', async () => {
             if (error) throw error;
         }
         userProfile = { ...(userProfile || {}), ...update };
-        succEl.textContent = 'Профиль сохранён!';
-        succEl.classList.remove('d-none');
+        succEl.textContent = 'Профиль сохранён!'; succEl.classList.remove('d-none');
         showToast('Профиль сохранён');
         await loadProfile();
         setTimeout(() => hideModal(document.getElementById('profileModal')), 800);
@@ -2747,10 +2728,7 @@ sb.auth.onAuthStateChange(async (event, session) => {
 (async function init() {
     setTimeout(() => {
         const splash = document.getElementById('splashScreen');
-        if (splash) {
-            splash.classList.add('fade-out');
-            setTimeout(() => splash.style.display = 'none', 300);
-        }
+        if (splash) { splash.classList.add('fade-out'); setTimeout(() => splash.style.display = 'none', 300); }
     }, 500);
 
     const draft = loadDraft();
