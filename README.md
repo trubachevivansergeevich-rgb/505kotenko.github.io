@@ -16,6 +16,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
     <style>
         :root {
             --font-sans: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -259,40 +261,45 @@
         .existing-client-row:hover { background: var(--accent-light); }
         .existing-client-row:last-child { border-bottom: none; }
 
-        #previewFrame {
-            width: 100%; height: calc(100vh - 180px);
-            border: 1px solid #e3e6ed; border-radius: 8px; background: #f5f7fa;
+        /* PDF Preview */
+        #pdfPreviewContainer {
+            background: #525659;
+            padding: 10px;
+            border-radius: 8px;
+            overflow: auto;
+            height: calc(100vh - 200px);
+            -webkit-overflow-scrolling: touch;
+            text-align: center;
         }
-        @supports (-webkit-touch-callout: none) {
-            #previewFrame { height: calc(100vh - 200px); }
+        #pdfPreviewContainer canvas {
+            display: block;
+            margin: 0 auto 10px auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+            background: #fff;
+        }
+        #pdfPreviewContainer .pdf-loading {
+            color: #fff; padding: 40px 20px; text-align: center;
         }
 
         @media (max-width: 767.98px) {
             .desktop-topbar { display: none !important; }
             .mobile-topbar { display: flex; }
-
             .section-title { font-size: 14px; margin: 15px auto 8px; }
-
             .estimate-wrap { padding: 0 10px 15px; }
             .card-soft .card-head { padding: 12px 14px; font-size: 14px; }
             .card-soft .card-body-soft { padding: 14px; }
             .estimate-title-input { font-size: 20px; }
             .estimate-meta input[type="date"] { font-size: 13px; }
-            
             .toolbar { padding: 10px 14px; gap: 6px; }
             .toolbar .btn { font-size: 13px; flex: 1 1 45%; }
-
             .estimate-table { table-layout: fixed; width: 100%; font-size: 11px; }
             .estimate-table th, .estimate-table td { padding: 6px 2px; word-break: break-word; vertical-align: middle; }
-
             .estimate-table th.col-name, .estimate-table td.col-name { width: 43%; }
             .estimate-table th.col-qty, .estimate-table td.col-qty { width: 10%; text-align: center; font-size: 10px; }
             .estimate-table th.col-price-sum, .estimate-table td.col-price-sum { width: 27%; text-align: right; padding-right: 4px; }
             .estimate-table th.actions, .estimate-table td.actions { width: 20%; padding: 4px 0; text-align: center; }
-
             .estimate-table th.col-price-sum { font-size: 9px; line-height: 1.1; text-align: center; }
             .estimate-table th.col-price-sum .divider { display: block; border-top: 1px solid #ccc; margin: 2px auto; width: 80%; }
-
             .actions-wrapper { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
             .actions-wrapper .btn {
                 width: 24px; height: 24px; padding: 0;
@@ -300,41 +307,31 @@
                 margin: 0 !important; font-size: 10px;
             }
             .actions-wrapper .btn i { margin: 0 !important; }
-
             .estimate-table td.col-price-sum div { text-align: right; }
             .estimate-table td.col-price-sum .sum-val { border-top: 1px solid #eee; margin-top: 2px; padding-top: 2px; }
-
             .estimate-table .item-in-block td.col-name { padding-left: 20px; }
             .estimate-table .item-in-block td.col-name::before { left: 4px; }
-
             .block-header-container { padding: 10px; margin-top: 15px !important; }
             .block-title { font-size: 14px; }
-            
             .block-actions { width: 100%; justify-content: space-between; margin-top: 8px; gap: 4px; }
             .block-actions .btn { flex: 1; font-size: 9px; padding: 3px 4px; min-height: 24px; }
             .block-actions .btn i { font-size: 10px; margin-right: 2px !important; }
-
             .saved-table th, .saved-table td { padding: 6px 4px; font-size: 11px; }
             .saved-table .btn { font-size: 10px; padding: 2px 6px; }
             .saved-table .actions { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
-
-            #previewFrame { height: calc(100vh - 160px); }
+            #pdfPreviewContainer { height: calc(100vh - 240px); }
             .client-card-table th, .client-card-table td { padding: 6px 8px; font-size: 12px; }
-
             .offcanvas { max-width: 80vw; }
             .offcanvas-header { border-bottom: 1px solid #eef0f4; }
             .offcanvas-body { padding: 15px; }
             .offcanvas-body .btn { width: 100%; justify-content: flex-start; padding: 10px 15px; font-size: 14px; }
-
             .client-row { padding: 10px 12px; }
             .client-row-name { font-size: 13px; }
             .client-row-sub { font-size: 11px; }
             .client-row-actions .btn { padding: 2px 6px; font-size: 11px; }
             .client-row-chevron { font-size: 16px; }
-
             .client-block { flex-direction: column; align-items: stretch; }
             .client-block-actions { justify-content: flex-end; }
-
             .catalog-table th:nth-child(1) { width: 35%; }
             .catalog-table th:nth-child(2) { width: 20%; }
             .catalog-table th:nth-child(3) { width: 15%; }
@@ -377,7 +374,6 @@
             <div class="text-muted small mb-1">Статус подписки:</div>
             <span class="sub-badge d-none" id="subBadgeMobile"></span>
         </div>
-
         <div class="d-flex flex-column gap-2">
             <button type="button" class="btn btn-brand" id="btnClientsMobile">
                 <i class="fas fa-users me-2"></i> Клиенты
@@ -563,13 +559,31 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-2">
-                <iframe id="previewFrame" title="Предпросмотр PDF"></iframe>
+                <div id="pdfPreviewContainer">
+                    <div class="pdf-loading">
+                        <span class="spinner-border spinner-border-sm me-2"></span>
+                        Загружаем предпросмотр…
+                    </div>
+                </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-link text-secondary" data-bs-dismiss="modal">Закрыть</button>
-                <button type="button" class="btn btn-brand" id="previewDownload">
-                    <i class="fas fa-download me-1"></i>Скачать PDF
-                </button>
+            <div class="modal-footer justify-content-between flex-wrap gap-2">
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="previewZoomOut" title="Уменьшить">
+                        <i class="fas fa-search-minus"></i>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="previewZoomFit" title="По ширине">
+                        <i class="fas fa-arrows-alt-h"></i> По ширине
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="previewZoomIn" title="Увеличить">
+                        <i class="fas fa-search-plus"></i>
+                    </button>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-link text-secondary" data-bs-dismiss="modal">Закрыть</button>
+                    <button type="button" class="btn btn-brand" id="previewDownload">
+                        <i class="fas fa-download me-1"></i>Скачать PDF
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -628,7 +642,6 @@
                         <input class="form-control" id="itemQty" type="number" value="1" min="0" step="0.01">
                     </div>
                 </div>
-
                 <div class="form-divider"><span>Финансовая информация</span></div>
                 <div class="row g-2">
                     <div class="col-6"><label class="form-label small">Цена</label><input class="form-control" id="itemPrice" type="number" value="0" min="0" step="0.01"></div>
@@ -665,7 +678,6 @@
                     <div class="col-6"><label class="form-label small">Телефон</label><input class="form-control" id="cPhone" type="tel"></div>
                     <div class="col-6"><label class="form-label small">E-mail</label><input class="form-control" id="cEmail" type="email"></div>
                 </div>
-
                 <div class="form-divider"><span>Организация</span></div>
                 <div class="mb-3"><label class="form-label small">Название</label><input class="form-control" id="orgName"></div>
                 <div class="mb-3"><label class="form-label small">Адрес</label><input class="form-control" id="orgAddress"></div>
@@ -678,7 +690,6 @@
                     <div class="col-4"><label class="form-label small">КПП</label><input class="form-control" id="orgKpp" maxlength="9"></div>
                     <div class="col-4"><label class="form-label small">ОГРН</label><input class="form-control" id="orgOgrn" maxlength="15"></div>
                 </div>
-
                 <div class="form-divider"><span>Банк</span></div>
                 <div class="row g-2 mb-3">
                     <div class="col-6"><label class="form-label small">Счет</label><input class="form-control" id="bankAccount" maxlength="20"></div>
@@ -751,7 +762,6 @@
                 <div id="clientCardError" class="alert alert-danger d-none py-2"></div>
                 <div id="clientCardSuccess" class="alert alert-success d-none py-2"></div>
                 <input type="hidden" id="clientCardId">
-
                 <div class="form-divider"><span>Контактное лицо</span></div>
                 <div class="row g-2 mb-3">
                     <div class="col-4"><label class="form-label small">Фамилия</label><input class="form-control" id="ccLastName"></div>
@@ -762,7 +772,6 @@
                     <div class="col-6"><label class="form-label small">Телефон</label><input class="form-control" id="ccPhone" type="tel"></div>
                     <div class="col-6"><label class="form-label small">E-mail</label><input class="form-control" id="ccEmail" type="email"></div>
                 </div>
-
                 <div class="form-divider"><span>Организация</span></div>
                 <div class="mb-3"><label class="form-label small">Название</label><input class="form-control" id="ccOrgName"></div>
                 <div class="mb-3"><label class="form-label small">Адрес</label><input class="form-control" id="ccOrgAddress"></div>
@@ -775,7 +784,6 @@
                     <div class="col-4"><label class="form-label small">КПП</label><input class="form-control" id="ccOrgKpp" maxlength="9"></div>
                     <div class="col-4"><label class="form-label small">ОГРН</label><input class="form-control" id="ccOrgOgrn" maxlength="15"></div>
                 </div>
-
                 <div class="form-divider"><span>Банк</span></div>
                 <div class="row g-2 mb-3">
                     <div class="col-6"><label class="form-label small">Счет</label><input class="form-control" id="ccBankAccount" maxlength="20"></div>
@@ -785,7 +793,6 @@
                     <div class="col-6"><label class="form-label small">Корр. счет</label><input class="form-control" id="ccBankCorr" maxlength="20"></div>
                     <div class="col-6"><label class="form-label small">БИК</label><input class="form-control" id="ccBankBik" maxlength="9"></div>
                 </div>
-
                 <div class="form-divider"><span>Сметы с этим клиентом</span></div>
                 <div id="clientEstimatesList">
                     <div class="text-center text-muted py-3">
@@ -840,6 +847,27 @@
                     <div class="col-7"><label class="form-label small">Название налога</label><input class="form-control" id="taxName" placeholder="УСН (6%)" value="УСН (6%)"></div>
                     <div class="col-3"><label class="form-label small">Ставка, %</label><input class="form-control" id="taxRate" type="number" value="6"></div>
                     <div class="col-2"><button type="button" class="btn btn-outline-success w-100" id="addTaxBtn"><i class="fas fa-check"></i></button></div>
+                </div>
+
+                <div class="form-divider mt-4"><span>Оформление PDF</span></div>
+                <div class="setting-row">
+                    <label class="form-label" for="pdfBgColor">Цвет фона страницы</label>
+                    <input type="color" class="form-control form-control-color" id="pdfBgColor" value="#FFFFFF" style="width: 60px; padding: 2px;">
+                </div>
+                <div class="setting-row flex-column align-items-start gap-2">
+                    <label class="form-label" for="pdfLogoSize">Размер логотипа, мм</label>
+                    <input type="range" class="form-range" id="pdfLogoSize" min="30" max="120" step="5" value="60" style="width: 100%;">
+                    <small class="text-muted" id="pdfLogoSizeLabel">60 мм</small>
+                </div>
+                <div class="setting-row flex-column align-items-start gap-2">
+                    <label class="form-label" for="pdfFontSelect">Шрифт в PDF</label>
+                    <select class="form-select" id="pdfFontSelect">
+                        <option value="montserrat">Montserrat</option>
+                        <option value="ptserif">PT Serif (с засечками)</option>
+                        <option value="roboto">Roboto</option>
+                        <option value="opensans">Open Sans</option>
+                    </select>
+                    <small class="text-muted">Для доп. шрифтов загрузите .ttf в Supabase Storage → fonts/</small>
                 </div>
 
                 <div class="form-divider mt-4"><span>Формирование PDF</span></div>
@@ -1014,7 +1042,6 @@
             <div class="modal-body">
                 <div id="profileError" class="alert alert-danger d-none py-2"></div>
                 <div id="profileSuccess" class="alert alert-success d-none py-2"></div>
-
                 <div class="d-flex justify-content-between align-items-center mb-4 p-3 bg-light rounded border">
                     <div class="d-flex align-items-center gap-2 overflow-hidden">
                         <i class="fas fa-user-circle fa-2x text-secondary flex-shrink-0"></i>
@@ -1027,7 +1054,6 @@
                         <i class="fas fa-sign-out-alt me-1"></i>Выйти
                     </button>
                 </div>
-
                 <div class="form-divider"><span>Руководитель</span></div>
                 <div class="mb-3">
                     <label class="form-label small">ФИО руководителя (как в PDF)</label>
@@ -1043,7 +1069,6 @@
                         <input class="form-control" id="profEmail" type="email" placeholder="info@company.ru" autocomplete="email">
                     </div>
                 </div>
-
                 <div class="form-divider"><span>Логотип</span></div>
                 <div class="mb-3">
                     <label class="form-label small">Загрузить логотип (PNG/JPG, до 2 МБ)</label>
@@ -1086,7 +1111,8 @@ function saveGlobalSettings() {
         localStorage.setItem(LS_SETTINGS, JSON.stringify({
             taxEnabled: state.taxEnabled, taxRate: state.taxRate, taxName: state.taxName,
             pdfShowDirector: state.pdfShowDirector, pdfShowEmail: state.pdfShowEmail,
-            pdfShowPhone: state.pdfShowPhone, pdfShowBlocks: state.pdfShowBlocks
+            pdfShowPhone: state.pdfShowPhone, pdfShowBlocks: state.pdfShowBlocks,
+            pdfBgColor: state.pdfBgColor, pdfLogoSize: state.pdfLogoSize, pdfFont: state.pdfFont
         }));
     } catch (e) {}
 }
@@ -1102,7 +1128,8 @@ const state = {
     structure: [], taxRate: 6, taxName: 'УСН (6%)', taxEnabled: true, currency: '₽',
     blockSeq: 0, editing: { mode: 'create', blockId: null, itemIndex: null },
     client: null, currentEstimateId: null,
-    pdfShowDirector: true, pdfShowEmail: true, pdfShowPhone: true, pdfShowBlocks: true
+    pdfShowDirector: true, pdfShowEmail: true, pdfShowPhone: true, pdfShowBlocks: true,
+    pdfBgColor: '#FFFFFF', pdfLogoSize: 60, pdfFont: 'montserrat'
 };
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -1174,21 +1201,14 @@ async function cloudEstimatesByClient(client) {
     try {
         const all = await sbFetch('estimates?select=*&order=updated_at.desc');
         if (!Array.isArray(all)) return [];
-
         const clientFullName = (client.full_name || '').toLowerCase().trim();
         const clientOrg = (client.org_name || '').toLowerCase().trim();
-
         return all.filter(e => {
             const c = e.payload?.client;
             if (!c) return false;
-
-            // 1. Главный критерий — совпадение id из базы клиентов
             if (c._dbId && client.id && c._dbId === client.id) return true;
-
-            // 2. Fallback по имени/организации
             const fio = (c.fullName || [c.lastName, c.firstName, c.middleName].filter(Boolean).join(' ')).toLowerCase().trim();
             const org = (c.orgName || '').toLowerCase().trim();
-
             if (clientFullName) {
                 if (fio === clientFullName || org === clientFullName) return true;
                 if (fio && (fio.includes(clientFullName) || clientFullName.includes(fio))) return true;
@@ -1317,6 +1337,11 @@ const fmt = n => fmtNum(n) + ' ' + state.currency;
 
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
+function hexToRgb(hex) {
+    const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '#FFFFFF');
+    return m ? { r: parseInt(m[1], 16), g: parseInt(m[2], 16), b: parseInt(m[3], 16) } : { r: 255, g: 255, b: 255 };
+}
+
 function allItems() {
     const out = [];
     state.structure.forEach(n => { if (n.type === 'item') out.push(n.data); else out.push(...n.items); });
@@ -1441,7 +1466,6 @@ function renderClientCard() {
     const blockName = document.getElementById('clientBlockName');
     const blockSub = document.getElementById('clientBlockSub');
     const mainName = document.getElementById('clientName');
-
     if (!state.client) {
         wrap.classList.add('d-none');
         if (mainName) mainName.textContent = '— не выбран —';
@@ -1453,7 +1477,6 @@ function renderClientCard() {
     if (c.orgName) subParts.push(c.orgName);
     if (c.phone) subParts.push(c.phone);
     if (c.email) subParts.push(c.email);
-
     blockName.textContent = fio || c.orgName || '—';
     blockSub.textContent = subParts.join(' · ') || '';
     wrap.classList.remove('d-none');
@@ -1479,11 +1502,9 @@ function openClientModal(client = null) {
     document.getElementById('bankName').value    = c.bankName || c.bank_name || '';
     document.getElementById('bankCorr').value    = c.bankCorr || c.bank_corr || '';
     document.getElementById('bankBik').value     = c.bankBik || c.bank_bik || '';
-
     const btnAsNew = document.getElementById('btnSaveClientAsNew');
     if (document.getElementById('editingClientDbId').value) btnAsNew.classList.remove('d-none');
     else btnAsNew.classList.add('d-none');
-
     showModal(document.getElementById('clientModal'));
 }
 
@@ -1512,16 +1533,13 @@ document.getElementById('clientSave').addEventListener('click', async () => {
     const c = readClientForm();
     const fullName = [c.lastName, c.firstName, c.middleName].filter(Boolean).join(' ');
     if (!fullName && !c.orgName) { showToast('Укажите хотя бы имя или организацию'); return; }
-
     const dbId = document.getElementById('editingClientDbId').value;
-
     c.fullName = fullName || c.orgName;
     if (dbId) c._dbId = dbId;
     state.client = c;
     renderClientCard();
     hideModal(document.getElementById('clientModal'));
     saveDraft();
-
     if (currentUser) {
         try {
             const payload = {
@@ -1541,35 +1559,25 @@ document.getElementById('clientSave').addEventListener('click', async () => {
                 );
                 if (!exists) {
                     const inserted = await cloudInsertClient(payload);
-                    if (inserted && inserted[0] && inserted[0].id) {
-                        state.client._dbId = inserted[0].id;
-                        saveDraft();
-                    }
+                    if (inserted && inserted[0] && inserted[0].id) { state.client._dbId = inserted[0].id; saveDraft(); }
                 }
                 showToast('Клиент применён и сохранён в базу');
             }
             await loadClients();
-        } catch (e) {
-            showToast('Клиент применён (в базу не сохранён: ' + e.message + ')');
-        }
-    } else {
-        showToast('Клиент применён к смете');
-    }
+        } catch (e) { showToast('Клиент применён (в базу не сохранён: ' + e.message + ')'); }
+    } else { showToast('Клиент применён к смете'); }
 });
 
 document.getElementById('btnSaveClientAsNew').addEventListener('click', async () => {
     const c = readClientForm();
     const fullName = [c.lastName, c.firstName, c.middleName].filter(Boolean).join(' ');
     if (!fullName && !c.orgName) { showToast('Укажите хотя бы имя или организацию'); return; }
-
     c.fullName = fullName || c.orgName;
     state.client = c;
     renderClientCard();
     hideModal(document.getElementById('clientModal'));
     saveDraft();
-
     if (!currentUser) { showToast('Клиент применён к смете (без сохранения в базу)'); return; }
-
     try {
         const inserted = await cloudInsertClient({
             full_name: fullName || c.orgName,
@@ -1578,15 +1586,10 @@ document.getElementById('btnSaveClientAsNew').addEventListener('click', async ()
             org_inn: c.orgInn, org_kpp: c.orgKpp, org_ogrn: c.orgOgrn,
             bank_account: c.bankAccount, bank_name: c.bankName, bank_corr: c.bankCorr, bank_bik: c.bankBik
         });
-        if (inserted && inserted[0] && inserted[0].id) {
-            state.client._dbId = inserted[0].id;
-            saveDraft();
-        }
+        if (inserted && inserted[0] && inserted[0].id) { state.client._dbId = inserted[0].id; saveDraft(); }
         await loadClients();
         showToast('Создан новый клиент в базе');
-    } catch (e) {
-        showToast('Не удалось сохранить: ' + e.message);
-    }
+    } catch (e) { showToast('Не удалось сохранить: ' + e.message); }
 });
 
 document.querySelector('[data-bs-target="#clientModal"]').addEventListener('click', (e) => { e.preventDefault(); openClientModal(); });
@@ -1596,8 +1599,7 @@ document.getElementById('btnEditClientInEstimate').addEventListener('click', (e)
 });
 
 document.getElementById('btnRemoveClientFromEstimate').addEventListener('click', (e) => {
-    e.stopPropagation();
-    e.preventDefault();
+    e.stopPropagation(); e.preventDefault();
     if (!state.client) return;
     state.client = null;
     renderClientCard();
@@ -1736,10 +1738,7 @@ document.getElementById('clientsList').addEventListener('click', async (e) => {
         return;
     }
     const row = e.target.closest('[data-client-open]');
-    if (row) {
-        const id = row.dataset.clientOpen;
-        await openClientCardModal(id);
-    }
+    if (row) { await openClientCardModal(row.dataset.clientOpen); }
 });
 
 function applyClientDataToEstimate(client) {
@@ -1764,12 +1763,10 @@ function applyClientDataToEstimate(client) {
 async function openClientCardModal(clientId) {
     const client = savedClients.find(c => c.id === clientId) || await cloudGetClient(clientId);
     if (!client) { showToast('Клиент не найден'); return; }
-
     document.getElementById('clientCardError').classList.add('d-none');
     document.getElementById('clientCardSuccess').classList.add('d-none');
     document.getElementById('clientCardId').value = client.id;
     document.getElementById('clientCardModalTitle').textContent = client.full_name || client.org_name || 'Карточка клиента';
-
     const nameParts = (client.full_name || '').trim().split(/\s+/);
     document.getElementById('ccLastName').value = nameParts[0] || '';
     document.getElementById('ccFirstName').value = nameParts[1] || '';
@@ -1787,10 +1784,8 @@ async function openClientCardModal(clientId) {
     document.getElementById('ccBankName').value = client.bank_name || '';
     document.getElementById('ccBankCorr').value = client.bank_corr || '';
     document.getElementById('ccBankBik').value = client.bank_bik || '';
-
     hideModal(document.getElementById('clientsModal'));
     showModal(document.getElementById('clientCardModal'));
-
     const listEl = document.getElementById('clientEstimatesList');
     listEl.innerHTML = '<div class="text-center text-muted py-3"><span class="spinner-border spinner-border-sm me-2"></span>Загружаем сметы…</div>';
     const estimates = await cloudEstimatesByClient(client);
@@ -1837,7 +1832,6 @@ document.getElementById('clientCardSaveBtn').addEventListener('click', async () 
         const ccFirst = document.getElementById('ccFirstName').value.trim();
         const ccMid = document.getElementById('ccMiddleName').value.trim();
         const ccFull = [ccLast, ccFirst, ccMid].filter(Boolean).join(' ');
-
         const update = {
             full_name: ccFull,
             phone: document.getElementById('ccPhone').value.trim(),
@@ -1903,6 +1897,21 @@ document.getElementById('pdfShowDirector').addEventListener('change', (e) => { s
 document.getElementById('pdfShowEmail').addEventListener('change', (e) => { state.pdfShowEmail = e.target.checked; saveDraft(); });
 document.getElementById('pdfShowPhone').addEventListener('change', (e) => { state.pdfShowPhone = e.target.checked; saveDraft(); });
 document.getElementById('pdfShowBlocks').addEventListener('change', (e) => { state.pdfShowBlocks = e.target.checked; saveDraft(); });
+
+document.getElementById('pdfBgColor').addEventListener('input', (e) => {
+    state.pdfBgColor = e.target.value;
+    saveDraft();
+});
+document.getElementById('pdfLogoSize').addEventListener('input', (e) => {
+    state.pdfLogoSize = parseInt(e.target.value);
+    document.getElementById('pdfLogoSizeLabel').textContent = state.pdfLogoSize + ' мм';
+    saveDraft();
+});
+document.getElementById('pdfFontSelect').addEventListener('change', (e) => {
+    state.pdfFont = e.target.value;
+    saveDraft();
+});
+
 document.getElementById('settingsModal').addEventListener('show.bs.modal', () => {
     document.getElementById('taxToggleSwitch').checked = state.taxEnabled;
     document.getElementById('taxRate').value = state.taxRate;
@@ -1911,6 +1920,10 @@ document.getElementById('settingsModal').addEventListener('show.bs.modal', () =>
     document.getElementById('pdfShowEmail').checked = state.pdfShowEmail !== false;
     document.getElementById('pdfShowPhone').checked = state.pdfShowPhone !== false;
     document.getElementById('pdfShowBlocks').checked = state.pdfShowBlocks !== false;
+    document.getElementById('pdfBgColor').value = state.pdfBgColor || '#FFFFFF';
+    document.getElementById('pdfLogoSize').value = state.pdfLogoSize || 60;
+    document.getElementById('pdfLogoSizeLabel').textContent = (state.pdfLogoSize || 60) + ' мм';
+    document.getElementById('pdfFontSelect').value = state.pdfFont || 'montserrat';
 });
 
 function openItemModal(opts = {}) {
@@ -2247,19 +2260,33 @@ function collectEstimateData() {
              pdfShowPhone: state.pdfShowPhone, pdfShowBlocks: state.pdfShowBlocks };
 }
 
-let fontCache = null;
 let logoCache = null;
+const fontCacheMap = {};
+const warnedFonts = new Set();
 
-async function loadFontPair() {
-    if (fontCache) return fontCache;
-    const src = {
+const FONT_MAP = {
+    montserrat: {
+        name: 'Montserrat',
         regular: 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/fonts/Montserrat-Regular.ttf',
-        bold:    'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/fonts/Montserrat-Bold.ttf'
-    };
-    const [regBuf, boldBuf] = await Promise.all([fetchFont(src.regular), fetchFont(src.bold)]);
-    fontCache = { regular: regBuf, bold: boldBuf };
-    return fontCache;
-}
+        bold: 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/fonts/Montserrat-Bold.ttf'
+    },
+    ptserif: {
+        name: 'PTSerif',
+        regular: 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/fonts/PT_Serif-Web-Regular.ttf',
+        bold: 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/fonts/PT_Serif-Web-Bold.ttf'
+    },
+    roboto: {
+        name: 'Roboto',
+        regular: 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/fonts/Roboto-Regular.ttf',
+        bold: 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/fonts/Roboto-Bold.ttf'
+    },
+    opensans: {
+        name: 'OpenSans',
+        regular: 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/fonts/OpenSans-Regular.ttf',
+        bold: 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/fonts/OpenSans-Bold.ttf'
+    }
+};
+
 async function fetchFont(url) {
     const r = await fetch(url, { mode: 'cors' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -2271,6 +2298,25 @@ function bufToB64(buf) {
     const chunk = 0x8000;
     for (let i = 0; i < bytes.length; i += chunk) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
     return btoa(binary);
+}
+
+async function loadFontFor(key) {
+    if (fontCacheMap[key]) return fontCacheMap[key];
+    const cfg = FONT_MAP[key] || FONT_MAP.montserrat;
+    try {
+        const [regBuf, boldBuf] = await Promise.all([fetchFont(cfg.regular), fetchFont(cfg.bold)]);
+        fontCacheMap[key] = { regular: regBuf, bold: boldBuf, name: cfg.name };
+        return fontCacheMap[key];
+    } catch (e) {
+        if (key !== 'montserrat') {
+            if (!warnedFonts.has(key)) {
+                warnedFonts.add(key);
+                showToast('Шрифт "' + key + '" не загружен, используется Montserrat');
+            }
+            return await loadFontFor('montserrat');
+        }
+        throw e;
+    }
 }
 
 async function loadLogoAsDataURL(url) {
@@ -2294,31 +2340,73 @@ async function loadLogoAsDataURL(url) {
 async function buildPDFDoc() {
     const d = collectEstimateData();
     const { jsPDF } = window.jspdf;
-    const fonts = await loadFontPair();
+
+    const fontKey = state.pdfFont || 'montserrat';
+    const fontData = await loadFontFor(fontKey);
+    const fontName = fontData.name;
+
     let logoData = null;
     if (userProfile?.logo_url) logoData = await loadLogoAsDataURL(userProfile.logo_url);
     if (!logoData) logoData = await loadLogoAsDataURL(LOGO_URL);
+
     const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
-    doc.addFileToVFS('Montserrat.ttf', bufToB64(fonts.regular));
-    doc.addFont('Montserrat.ttf', 'Montserrat', 'normal');
-    doc.addFileToVFS('Montserrat-Bold.ttf', bufToB64(fonts.bold));
-    doc.addFont('Montserrat-Bold.ttf', 'Montserrat', 'bold');
+
+    doc.addFileToVFS(fontName + '-Regular.ttf', bufToB64(fontData.regular));
+    doc.addFont(fontName + '-Regular.ttf', fontName, 'normal');
+    doc.addFileToVFS(fontName + '-Bold.ttf', bufToB64(fontData.bold));
+    doc.addFont(fontName + '-Bold.ttf', fontName, 'bold');
+
     const pageW = doc.internal.pageSize.getWidth();
     const pageH = doc.internal.pageSize.getHeight();
-    const marginX = 15; const fontName = 'Montserrat'; let y = 15;
+    const marginX = 15;
+    let y = 15;
+
+    // Background painting
+    const bgHex = state.pdfBgColor || '#FFFFFF';
+    const bgRgb = hexToRgb(bgHex);
+    const isWhiteBg = bgHex.toUpperCase() === '#FFFFFF';
+    const paintedPages = new Set();
+
+    function paintPageBg(pageNum) {
+        if (isWhiteBg) return;
+        if (paintedPages.has(pageNum)) return;
+        paintedPages.add(pageNum);
+        doc.setPage(pageNum);
+        doc.setFillColor(bgRgb.r, bgRgb.g, bgRgb.b);
+        doc.rect(0, 0, pageW, pageH, 'F');
+    }
+    function addPageWithBg() {
+        doc.addPage();
+        const pn = doc.internal.getCurrentPageInfo().pageNumber;
+        paintPageBg(pn);
+    }
+
+    paintPageBg(1);
+
+    // Logo
+    const logoMm = state.pdfLogoSize || 60;
     if (logoData) {
         try {
             const imgProps = doc.getImageProperties(logoData);
-            const maxW = 60; const maxH = 30;
+            const maxW = logoMm;
+            const maxH = logoMm * 0.5;
             let w = maxW; let h = (imgProps.height * w) / imgProps.width;
             if (h > maxH) { h = maxH; w = (imgProps.width * h) / imgProps.height; }
-            doc.addImage(logoData, 'PNG', marginX, y - 4, w, h); y += h + 10;
-        } catch (e) { doc.setFont(fontName, 'bold'); doc.setFontSize(16); doc.text('СМЕТЧИК', marginX, y); y += 12; }
-    } else { doc.setFont(fontName, 'bold'); doc.setFontSize(16); doc.text('СМЕТЧИК', marginX, y); y += 12; }
+            doc.addImage(logoData, 'PNG', marginX, y - 4, w, h);
+            y += h + 10;
+        } catch (e) {
+            doc.setFont(fontName, 'bold'); doc.setFontSize(16); doc.text('СМЕТЧИК', marginX, y); y += 12;
+        }
+    } else {
+        doc.setFont(fontName, 'bold'); doc.setFontSize(16); doc.text('СМЕТЧИК', marginX, y); y += 12;
+    }
+
     doc.setFont(fontName, 'bold'); doc.setFontSize(14);
     doc.text(`${d.title} №${d.number}`, marginX, y); y += 6;
     doc.setFont(fontName, 'normal'); doc.setFontSize(10);
     doc.text(`от ${d.dateStr}`, marginX, y); y += 8;
+
+    // Client
     if (d.client) {
         const c = d.client;
         const rows = [];
@@ -2331,10 +2419,18 @@ async function buildPDFDoc() {
         push('Счет', c.bankAccount); push('Банк', c.bankName);
         push('Корр. счет', c.bankCorr); push('БИК', c.bankBik);
         if (rows.length) {
-            doc.autoTable({ startY: y, body: rows, theme: 'grid', styles: { font: fontName, fontSize: 9, cellPadding: 2 }, columnStyles: { 0: { cellWidth: 45, fontStyle: 'bold', fillColor: [245, 247, 250] }, 1: { cellWidth: 'auto' } }, margin: { left: marginX, right: marginX } });
+            doc.autoTable({
+                startY: y, body: rows, theme: 'grid',
+                styles: { font: fontName, fontSize: 9, cellPadding: 2 },
+                columnStyles: { 0: { cellWidth: 45, fontStyle: 'bold', fillColor: [245, 247, 250] }, 1: { cellWidth: 'auto' } },
+                margin: { left: marginX, right: marginX },
+                willDrawPage: (data) => paintPageBg(data.pageNumber)
+            });
             y = doc.lastAutoTable.finalY + 8;
         }
     }
+
+    // Positions
     const body = [];
     let blockNum = 0; let topItemNum = 0;
     d.structure.forEach(node => {
@@ -2355,23 +2451,47 @@ async function buildPDFDoc() {
             node.items.forEach((it, idx) => body.push([`${blockNum}.${idx + 1}`, '    ' + it.name + (it.desc ? '\n' + it.desc : ''), String(it.qty), it.unit, fmtNum(it.price) + ' ₽', fmtNum(it.qty * it.price) + ' ₽']));
         }
     });
-    doc.autoTable({ startY: y, head: [['№', 'Наименование', 'Кол-во', 'Ед.', 'Стоимость', 'Сумма']], body, theme: 'grid', styles: { font: fontName, fontSize: 9, cellPadding: 2, valign: 'middle' }, headStyles: { font: fontName, fontStyle: 'bold', fillColor: [240, 240, 240], textColor: 20 }, columnStyles: { 0: { cellWidth: 12, halign: 'center' }, 1: { cellWidth: 'auto' }, 2: { cellWidth: 18, halign: 'center' }, 3: { cellWidth: 18, halign: 'center' }, 4: { cellWidth: 30, halign: 'right' }, 5: { cellWidth: 30, halign: 'right' } }, margin: { left: marginX, right: marginX } });
+
+    doc.autoTable({
+        startY: y,
+        head: [['№', 'Наименование', 'Кол-во', 'Ед.', 'Стоимость', 'Сумма']],
+        body, theme: 'grid',
+        styles: { font: fontName, fontSize: 9, cellPadding: 2, valign: 'middle' },
+        headStyles: { font: fontName, fontStyle: 'bold', fillColor: [240, 240, 240], textColor: 20 },
+        columnStyles: {
+            0: { cellWidth: 12, halign: 'center' }, 1: { cellWidth: 'auto' },
+            2: { cellWidth: 18, halign: 'center' }, 3: { cellWidth: 18, halign: 'center' },
+            4: { cellWidth: 30, halign: 'right' }, 5: { cellWidth: 30, halign: 'right' }
+        },
+        margin: { left: marginX, right: marginX },
+        willDrawPage: (data) => paintPageBg(data.pageNumber)
+    });
+
     y = doc.lastAutoTable.finalY + 10;
+
     if (d.pdfShowBlocks !== false) {
         const blockRows = [];
         let bNum = 0;
         d.structure.forEach(node => { if (node.type === 'block') { bNum++; const blockSum = node.items.reduce((a, it) => a + it.qty * it.price, 0); blockRows.push([String(bNum), node.name, fmtNum(blockSum) + ' ₽']); } });
         const topItemsSum = d.structure.filter(n => n.type === 'item').reduce((a, n) => a + n.data.qty * n.data.price, 0);
         if (blockRows.length || topItemsSum > 0) {
-            if (y > pageH - 60) { doc.addPage(); y = 20; }
+            if (y > pageH - 60) { addPageWithBg(); y = 20; }
             doc.setFont(fontName, 'bold'); doc.setFontSize(11); doc.text('Краткая смета по блокам', marginX, y); y += 4;
             const summaryBody = [...blockRows];
             if (topItemsSum > 0) summaryBody.push(['', 'Позиции вне блоков', fmtNum(topItemsSum) + ' ₽']);
-            doc.autoTable({ startY: y, head: [['№', 'Блок', 'Сумма']], body: summaryBody, theme: 'grid', styles: { font: fontName, fontSize: 9, cellPadding: 2 }, headStyles: { font: fontName, fontStyle: 'bold', fillColor: [240, 240, 240], textColor: 20 }, columnStyles: { 0: { cellWidth: 12, halign: 'center' }, 1: { cellWidth: 'auto' }, 2: { cellWidth: 40, halign: 'right' } }, margin: { left: marginX, right: marginX } });
+            doc.autoTable({
+                startY: y, head: [['№', 'Блок', 'Сумма']], body: summaryBody, theme: 'grid',
+                styles: { font: fontName, fontSize: 9, cellPadding: 2 },
+                headStyles: { font: fontName, fontStyle: 'bold', fillColor: [240, 240, 240], textColor: 20 },
+                columnStyles: { 0: { cellWidth: 12, halign: 'center' }, 1: { cellWidth: 'auto' }, 2: { cellWidth: 40, halign: 'right' } },
+                margin: { left: marginX, right: marginX },
+                willDrawPage: (data) => paintPageBg(data.pageNumber)
+            });
             y = doc.lastAutoTable.finalY + 8;
         }
     }
-    if (y > pageH - 45) { doc.addPage(); y = 20; }
+
+    if (y > pageH - 45) { addPageWithBg(); y = 20; }
     const totalsX = pageW - marginX - 80;
     doc.setFont(fontName, 'normal'); doc.setFontSize(10);
     doc.text('Подытог:', totalsX, y);
@@ -2380,10 +2500,10 @@ async function buildPDFDoc() {
     doc.setFont(fontName, 'bold'); doc.setFontSize(12);
     doc.text('Итого:', totalsX, y); doc.text(fmtNum(d.total) + ' ₽', pageW - marginX, y, { align: 'right' });
     y += 12;
-    if (d.payment) { if (y > pageH - 40) { doc.addPage(); y = 20; } doc.setFont(fontName, 'normal'); doc.setFontSize(10); doc.text('Условия оплаты: ' + d.payment, marginX, y); y += 5; }
-    if (d.deadline) { if (y > pageH - 40) { doc.addPage(); y = 20; } doc.setFont(fontName, 'normal'); doc.setFontSize(10); doc.text('Сроки выполнения: ' + d.deadline, marginX, y); y += 5; }
+    if (d.payment) { if (y > pageH - 40) { addPageWithBg(); y = 20; } doc.setFont(fontName, 'normal'); doc.setFontSize(10); doc.text('Условия оплаты: ' + d.payment, marginX, y); y += 5; }
+    if (d.deadline) { if (y > pageH - 40) { addPageWithBg(); y = 20; } doc.setFont(fontName, 'normal'); doc.setFontSize(10); doc.text('Сроки выполнения: ' + d.deadline, marginX, y); y += 5; }
     const signBlockHeight = 25;
-    if (y > pageH - signBlockHeight) { doc.addPage(); y = 20; }
+    if (y > pageH - signBlockHeight) { addPageWithBg(); y = 20; }
     const bottomY = pageH - 25;
     let signLine = bottomY;
     doc.setFont(fontName, 'normal'); doc.setFontSize(10);
@@ -2395,30 +2515,91 @@ async function buildPDFDoc() {
     if (d.pdfShowPhone !== false) { const contactPhone = userProfile?.contact_phone?.trim() || '+7 999 634 04 29'; doc.text(contactPhone, marginX, signLine); signLine += 5; }
     if (d.pdfShowEmail !== false) { const contactEmail = userProfile?.contact_email?.trim(); if (contactEmail) { doc.text(contactEmail, marginX, signLine); signLine += 5; } }
     doc.text(d.dateStr, pageW - marginX, bottomY + 10, { align: 'right' });
+
     return { doc, fileName: `Смета_${d.number}_${d.dateStr.replace(/\./g, '-')}.pdf` };
+}
+
+// PDF Preview via PDF.js
+let previewPdfDoc = null;
+let previewScale = 1.0;
+let previewPdfDocObj = null;
+
+async function renderPdfPages() {
+    const container = document.getElementById('pdfPreviewContainer');
+    if (!previewPdfDoc) return;
+    container.innerHTML = '';
+    const containerWidth = (container.clientWidth - 20) || (window.innerWidth - 40);
+    const dpr = window.devicePixelRatio || 1;
+
+    for (let i = 1; i <= previewPdfDoc.numPages; i++) {
+        const page = await previewPdfDoc.getPage(i);
+        const baseViewport = page.getViewport({ scale: 1 });
+        const fitScale = containerWidth / baseViewport.width;
+        const finalScale = fitScale * previewScale;
+        const viewport = page.getViewport({ scale: finalScale * dpr });
+
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        canvas.style.width = (viewport.width / dpr) + 'px';
+        canvas.style.height = 'auto';
+        canvas.style.display = 'block';
+        canvas.style.margin = '0 auto 10px auto';
+        canvas.style.boxShadow = '0 2px 10px rgba(0,0,0,0.4)';
+        canvas.style.background = '#fff';
+        container.appendChild(canvas);
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+    }
 }
 
 async function openPreview() {
     showToast('Готовим предпросмотр…');
     try {
+        if (typeof pdfjsLib === 'undefined') throw new Error('PDF.js не загружен');
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
         const { doc, fileName } = await buildPDFDoc();
-        const blobUrl = doc.output('bloburl');
-        const previewUrl = blobUrl + '#zoom=page-fit&view=FitH&toolbar=1&navpanes=0';
-        document.getElementById('previewFrame').src = previewUrl;
+        previewPdfDocObj = doc;
+        const arrayBuffer = doc.output('arraybuffer');
+        previewPdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        previewScale = 1.0;
+
+        const container = document.getElementById('pdfPreviewContainer');
+        container.innerHTML = '<div class="pdf-loading"><span class="spinner-border spinner-border-sm me-2"></span>Загружаем…</div>';
+
         showModal(document.getElementById('previewModal'));
+        await renderPdfPages();
+
         document.getElementById('previewDownload').onclick = () => {
             if (window.FlutterPDFBridge) {
                 const dataUri = doc.output('datauristring');
                 const base64String = dataUri.split(',')[1];
                 window.FlutterPDFBridge.postMessage(JSON.stringify({ base64: base64String, filename: fileName }));
             } else {
+                const blobUrl = doc.output('bloburl');
                 const a = document.createElement('a');
                 a.href = blobUrl; a.download = fileName; a.target = '_blank';
                 document.body.appendChild(a); a.click(); a.remove();
             }
         };
-    } catch (err) { showToast('Ошибка предпросмотра: ' + err.message); }
+    } catch (err) {
+        console.error(err);
+        showToast('Ошибка предпросмотра: ' + err.message);
+    }
 }
+
+document.getElementById('previewZoomIn').addEventListener('click', async () => {
+    previewScale = Math.min(previewScale + 0.25, 3);
+    await renderPdfPages();
+});
+document.getElementById('previewZoomOut').addEventListener('click', async () => {
+    previewScale = Math.max(previewScale - 0.25, 0.5);
+    await renderPdfPages();
+});
+document.getElementById('previewZoomFit').addEventListener('click', async () => {
+    previewScale = 1.0;
+    await renderPdfPages();
+});
 
 async function downloadPDF() {
     showToast('Готовим PDF…');
@@ -2438,7 +2619,7 @@ async function downloadPDF() {
             }
         }
         showToast('PDF готов');
-    } catch (err) { showToast('Ошибка: ' + err.message); }
+    } catch (err) { console.error(err); showToast('Ошибка: ' + err.message); }
 }
 
 document.getElementById('btnPreview').addEventListener('click', openPreview);
@@ -2744,6 +2925,20 @@ sb.auth.onAuthStateChange(async (event, session) => {
         const splash = document.getElementById('splashScreen');
         if (splash) { splash.classList.add('fade-out'); setTimeout(() => splash.style.display = 'none', 300); }
     }, 500);
+
+    const saved = loadGlobalSettings();
+    if (saved) {
+        if (saved.pdfShowDirector !== undefined) state.pdfShowDirector = saved.pdfShowDirector;
+        if (saved.pdfShowEmail !== undefined) state.pdfShowEmail = saved.pdfShowEmail;
+        if (saved.pdfShowPhone !== undefined) state.pdfShowPhone = saved.pdfShowPhone;
+        if (saved.pdfShowBlocks !== undefined) state.pdfShowBlocks = saved.pdfShowBlocks;
+        if (saved.pdfBgColor) state.pdfBgColor = saved.pdfBgColor;
+        if (saved.pdfLogoSize) state.pdfLogoSize = saved.pdfLogoSize;
+        if (saved.pdfFont) state.pdfFont = saved.pdfFont;
+        if (saved.taxEnabled !== undefined) state.taxEnabled = saved.taxEnabled;
+        if (saved.taxRate !== undefined) state.taxRate = saved.taxRate;
+        if (saved.taxName) state.taxName = saved.taxName;
+    }
 
     const draft = loadDraft();
     if (draft) applyStateFromStorage(draft);
