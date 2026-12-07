@@ -261,7 +261,6 @@
         .existing-client-row:hover { background: var(--accent-light); }
         .existing-client-row:last-child { border-bottom: none; }
 
-        /* PDF Preview */
         #pdfPreviewContainer {
             background: #525659;
             padding: 10px;
@@ -2361,10 +2360,15 @@ async function buildPDFDoc() {
     const marginX = 15;
     let y = 15;
 
-    // Background painting
     const bgHex = state.pdfBgColor || '#FFFFFF';
     const bgRgb = hexToRgb(bgHex);
     const isWhiteBg = bgHex.toUpperCase() === '#FFFFFF';
+    
+    // Автоматический выбор цвета текста (черный или белый) для контраста
+    const luminance = (0.299 * bgRgb.r + 0.587 * bgRgb.g + 0.114 * bgRgb.b) / 255;
+    const textColor = isWhiteBg ? [0, 0, 0] : (luminance < 0.5 ? [255, 255, 255] : [20, 20, 20]);
+    const tableFill = isWhiteBg ? false : [bgRgb.r, bgRgb.g, bgRgb.b];
+
     const paintedPages = new Set();
 
     function paintPageBg(pageNum) {
@@ -2383,7 +2387,6 @@ async function buildPDFDoc() {
 
     paintPageBg(1);
 
-    // Logo
     const logoMm = state.pdfLogoSize || 60;
     if (logoData) {
         try {
@@ -2395,18 +2398,20 @@ async function buildPDFDoc() {
             doc.addImage(logoData, 'PNG', marginX, y - 4, w, h);
             y += h + 10;
         } catch (e) {
-            doc.setFont(fontName, 'bold'); doc.setFontSize(16); doc.text('СМЕТЧИК', marginX, y); y += 12;
+            doc.setFont(fontName, 'bold'); doc.setFontSize(16); doc.setTextColor(textColor[0], textColor[1], textColor[2]);
+            doc.text('СМЕТЧИК', marginX, y); y += 12;
         }
     } else {
-        doc.setFont(fontName, 'bold'); doc.setFontSize(16); doc.text('СМЕТЧИК', marginX, y); y += 12;
+        doc.setFont(fontName, 'bold'); doc.setFontSize(16); doc.setTextColor(textColor[0], textColor[1], textColor[2]);
+        doc.text('СМЕТЧИК', marginX, y); y += 12;
     }
 
+    doc.setTextColor(textColor[0], textColor[1], textColor[2]);
     doc.setFont(fontName, 'bold'); doc.setFontSize(14);
     doc.text(`${d.title} №${d.number}`, marginX, y); y += 6;
     doc.setFont(fontName, 'normal'); doc.setFontSize(10);
     doc.text(`от ${d.dateStr}`, marginX, y); y += 8;
 
-    // Client
     if (d.client) {
         const c = d.client;
         const rows = [];
@@ -2421,8 +2426,11 @@ async function buildPDFDoc() {
         if (rows.length) {
             doc.autoTable({
                 startY: y, body: rows, theme: 'grid',
-                styles: { font: fontName, fontSize: 9, cellPadding: 2 },
-                columnStyles: { 0: { cellWidth: 45, fontStyle: 'bold', fillColor: [245, 247, 250] }, 1: { cellWidth: 'auto' } },
+                styles: { font: fontName, fontSize: 9, cellPadding: 2, fillColor: tableFill, textColor: textColor },
+                columnStyles: {
+                    0: { cellWidth: 45, fontStyle: 'bold', fillColor: isWhiteBg ? [245, 247, 250] : [Math.max(0, bgRgb.r - 15), Math.max(0, bgRgb.g - 15), Math.max(0, bgRgb.b - 15)] },
+                    1: { cellWidth: 'auto' }
+                },
                 margin: { left: marginX, right: marginX },
                 willDrawPage: (data) => paintPageBg(data.pageNumber)
             });
@@ -2430,7 +2438,6 @@ async function buildPDFDoc() {
         }
     }
 
-    // Positions
     const body = [];
     let blockNum = 0; let topItemNum = 0;
     d.structure.forEach(node => {
@@ -2441,12 +2448,12 @@ async function buildPDFDoc() {
             blockNum++;
             const blockSum = node.items.reduce((a, it) => a + it.qty * it.price, 0);
             body.push([
-                { content: String(blockNum), styles: { fontStyle: 'bold', fillColor: [238, 244, 253] } },
-                { content: 'БЛОК: ' + node.name, styles: { fontStyle: 'bold', fillColor: [238, 244, 253] } },
+                { content: String(blockNum), styles: { fontStyle: 'bold', fillColor: [238, 244, 253], textColor: 20 } },
+                { content: 'БЛОК: ' + node.name, styles: { fontStyle: 'bold', fillColor: [238, 244, 253], textColor: 20 } },
                 { content: '', styles: { fillColor: [238, 244, 253] } },
                 { content: '', styles: { fillColor: [238, 244, 253] } },
                 { content: '', styles: { fillColor: [238, 244, 253] } },
-                { content: fmtNum(blockSum) + ' ₽', styles: { fontStyle: 'bold', fillColor: [238, 244, 253] } }
+                { content: fmtNum(blockSum) + ' ₽', styles: { fontStyle: 'bold', fillColor: [238, 244, 253], textColor: 20 } }
             ]);
             node.items.forEach((it, idx) => body.push([`${blockNum}.${idx + 1}`, '    ' + it.name + (it.desc ? '\n' + it.desc : ''), String(it.qty), it.unit, fmtNum(it.price) + ' ₽', fmtNum(it.qty * it.price) + ' ₽']));
         }
@@ -2456,7 +2463,7 @@ async function buildPDFDoc() {
         startY: y,
         head: [['№', 'Наименование', 'Кол-во', 'Ед.', 'Стоимость', 'Сумма']],
         body, theme: 'grid',
-        styles: { font: fontName, fontSize: 9, cellPadding: 2, valign: 'middle' },
+        styles: { font: fontName, fontSize: 9, cellPadding: 2, valign: 'middle', fillColor: tableFill, textColor: textColor },
         headStyles: { font: fontName, fontStyle: 'bold', fillColor: [240, 240, 240], textColor: 20 },
         columnStyles: {
             0: { cellWidth: 12, halign: 'center' }, 1: { cellWidth: 'auto' },
@@ -2476,12 +2483,13 @@ async function buildPDFDoc() {
         const topItemsSum = d.structure.filter(n => n.type === 'item').reduce((a, n) => a + n.data.qty * n.data.price, 0);
         if (blockRows.length || topItemsSum > 0) {
             if (y > pageH - 60) { addPageWithBg(); y = 20; }
-            doc.setFont(fontName, 'bold'); doc.setFontSize(11); doc.text('Краткая смета по блокам', marginX, y); y += 4;
+            doc.setFont(fontName, 'bold'); doc.setFontSize(11); doc.setTextColor(textColor[0], textColor[1], textColor[2]);
+            doc.text('Краткая смета по блокам', marginX, y); y += 4;
             const summaryBody = [...blockRows];
             if (topItemsSum > 0) summaryBody.push(['', 'Позиции вне блоков', fmtNum(topItemsSum) + ' ₽']);
             doc.autoTable({
                 startY: y, head: [['№', 'Блок', 'Сумма']], body: summaryBody, theme: 'grid',
-                styles: { font: fontName, fontSize: 9, cellPadding: 2 },
+                styles: { font: fontName, fontSize: 9, cellPadding: 2, fillColor: tableFill, textColor: textColor },
                 headStyles: { font: fontName, fontStyle: 'bold', fillColor: [240, 240, 240], textColor: 20 },
                 columnStyles: { 0: { cellWidth: 12, halign: 'center' }, 1: { cellWidth: 'auto' }, 2: { cellWidth: 40, halign: 'right' } },
                 margin: { left: marginX, right: marginX },
@@ -2493,7 +2501,7 @@ async function buildPDFDoc() {
 
     if (y > pageH - 45) { addPageWithBg(); y = 20; }
     const totalsX = pageW - marginX - 80;
-    doc.setFont(fontName, 'normal'); doc.setFontSize(10);
+    doc.setFont(fontName, 'normal'); doc.setFontSize(10); doc.setTextColor(textColor[0], textColor[1], textColor[2]);
     doc.text('Подытог:', totalsX, y);
     doc.text(fmtNum(d.subtotal) + ' ₽', pageW - marginX, y, { align: 'right' }); y += 5;
     if (d.taxEnabled) { doc.text(`${d.taxName}:`, totalsX, y); doc.text(fmtNum(d.tax) + ' ₽', pageW - marginX, y, { align: 'right' }); y += 6; }
@@ -2550,6 +2558,9 @@ async function renderPdfPages() {
         container.appendChild(canvas);
         await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
     }
+    
+    // Принудительный скролл вверх
+    setTimeout(() => { container.scrollTop = 0; }, 50);
 }
 
 async function openPreview() {
