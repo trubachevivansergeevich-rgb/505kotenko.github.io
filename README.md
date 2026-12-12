@@ -434,6 +434,54 @@
             .client-footer .btn { width: 100%; padding: 10px 14px; font-size: 14px; }
             .client-footer-left { order: 2; }
             .client-footer-right { order: 1; }
+			/* ===== ФИКС: растянуть именно таблицу позиций на ПК ===== */
+		@media (min-width: 992px) {
+			/* Обёртка таблицы (bootstrap .table-responsive) — на всю ширину */
+			#itemsContainer .table-responsive {
+				width: 100% !important;
+				max-width: none !important;
+				display: block !important;
+			}
+			/* Сама таблица — фиксированно 100% и без ограничений по ширине ячеек */
+			#itemsContainer .estimate-table {
+				width: 100% !important;
+				min-width: 100% !important;
+				table-layout: auto !important;
+			}
+			/* Ячейка наименования — забирает всё свободное место */
+			#itemsContainer .estimate-table th.col-name,
+			#itemsContainer .estimate-table td.col-name {
+				width: auto !important;
+				min-width: 300px;
+			}
+			/* Числовые колонки — компактные */
+			#itemsContainer .estimate-table th.col-unit,
+			#itemsContainer .estimate-table td.col-unit {
+				width: 80px;
+			}
+			#itemsContainer .estimate-table th.col-qty,
+			#itemsContainer .estimate-table td.col-qty {
+				width: 90px;
+			}
+			#itemsContainer .estimate-table th.col-price,
+			#itemsContainer .estimate-table td.col-price {
+				width: 140px;
+			}
+			#itemsContainer .estimate-table th.col-sum,
+			#itemsContainer .estimate-table td.col-sum {
+				width: 150px;
+			}
+			/* Колонка действий — не раздувается */
+			#itemsContainer .estimate-table th.actions,
+			#itemsContainer .estimate-table td.actions {
+				width: 130px;
+			}
+			/* Карточка «Позиции сметы» — точно на всю ширину */
+			#itemsContainer {
+				width: 100% !important;
+				max-width: none !important;
+			}
+		}
         }
     </style>
 	</head>
