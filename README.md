@@ -30,6 +30,100 @@
         }
         body { font-family: var(--font-sans); background: var(--bg-main); margin: 0; }
 
+        /* ========== АНИМАЦИИ ========== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes ripple {
+            to { transform: scale(4); opacity: 0; }
+        }
+        @keyframes pop {
+            0% { transform: scale(0.95); opacity: 0; }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .btn {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .btn:active::before {
+            animation: ripple 0.5s ease-out;
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .btn-brand:active, .btn-accent:active, .btn-danger:active {
+            filter: brightness(0.9);
+        }
+        .btn-outline-secondary:active, .btn-outline-primary:active,
+        .btn-outline-danger:active, .btn-outline-success:active {
+            background: rgba(0,0,0,0.05);
+        }
+
+        .modal.fade .modal-dialog {
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+        .modal.show .modal-dialog {
+            animation: pop 0.3s ease-out;
+        }
+
+        .card-soft {
+            transition: box-shadow 0.2s ease, transform 0.15s ease;
+        }
+        .card-soft:hover {
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+
+        .client-row {
+            transition: background 0.15s, transform 0.15s;
+        }
+        .client-row:active {
+            transform: scale(0.99);
+        }
+
+        .actions-wrapper .btn:active {
+            transform: scale(0.9);
+        }
+
+        .app-toast {
+            animation: fadeInUp 0.3s ease-out;
+        }
+
+        .shaking {
+            animation: shake 0.3s ease;
+        }
+
+        .pulse-highlight {
+            animation: pulse 0.5s ease;
+        }
+
+        /* ========== БАЗА ========== */
         #github-banner, .github-banner, .github-fork-ribbon,
         .project-title, .repository-name, .site-title, .repo-name,
         .repo-header, .repository-header,
@@ -662,11 +756,12 @@
     <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Клиент сметы</h5>
+                <h5 class="modal-title" id="clientModalTitle">Клиент сметы</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <input type="hidden" id="editingClientDbId">
+                <input type="hidden" id="clientModalMode" value="estimate">
                 <div class="form-divider"><span>Контактное лицо</span></div>
                 <div class="row g-2 mb-3">
                     <div class="col-4"><label class="form-label small">Фамилия</label><input class="form-control" id="cLastName"></div>
@@ -865,11 +960,19 @@
                         <option value="ptserif">PT Serif (с засечками)</option>
                         <option value="roboto">Roboto</option>
                         <option value="opensans">Open Sans</option>
+                        <option value="liberationsans">Liberation Sans (аналог Arial)</option>
+                        <option value="liberationserif">Liberation Serif (аналог Times New Roman)</option>
                     </select>
                     <small class="text-muted" id="pdfFontHint">Для доп. шрифтов загрузите .ttf в Supabase Storage → fonts/</small>
                 </div>
 
                 <div class="form-divider mt-4"><span>Формирование PDF</span></div>
+                <div class="setting-row">
+                    <label class="form-label" for="pdfShowLogo">Выводить логотип</label>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="pdfShowLogo" checked>
+                    </div>
+                </div>
                 <div class="setting-row">
                     <label class="form-label" for="pdfShowDirector">Выводить ФИО руководителя</label>
                     <div class="form-check form-switch">
@@ -981,7 +1084,6 @@
     </div>
 </div>
 
-<!-- Универсальная модалка подтверждения -->
 <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-sm">
         <div class="modal-content">
@@ -1096,7 +1198,12 @@
                 </div>
                 <div class="mb-3 d-none" id="profLogoPreviewWrap">
                     <label class="form-label small">Текущий логотип:</label><br>
-                    <img id="profLogoPreview" src="" alt="Логотип" style="max-height:80px; border:1px solid #e3e6ed; border-radius:8px; padding:4px;">
+                    <div class="d-flex align-items-center gap-2 mt-2">
+                        <img id="profLogoPreview" src="" alt="Логотип" style="max-height:80px; border:1px solid #e3e6ed; border-radius:8px; padding:4px; background:#fff;">
+                        <button type="button" class="btn btn-sm btn-outline-danger" id="btnRemoveLogo">
+                            <i class="far fa-trash-alt me-1"></i>Удалить
+                        </button>
+                    </div>
                 </div>
             </div>
             <div class="modal-footer">
@@ -1131,6 +1238,7 @@ function saveGlobalSettings() {
             taxEnabled: state.taxEnabled, taxRate: state.taxRate, taxName: state.taxName,
             pdfShowDirector: state.pdfShowDirector, pdfShowEmail: state.pdfShowEmail,
             pdfShowPhone: state.pdfShowPhone, pdfShowBlocks: state.pdfShowBlocks,
+            pdfShowLogo: state.pdfShowLogo,
             pdfBgColor: state.pdfBgColor, pdfLogoSize: state.pdfLogoSize, pdfFont: state.pdfFont
         }));
     } catch (e) {}
@@ -1148,6 +1256,7 @@ const state = {
     blockSeq: 0, editing: { mode: 'create', blockId: null, itemIndex: null },
     client: null, currentEstimateId: null,
     pdfShowDirector: true, pdfShowEmail: true, pdfShowPhone: true, pdfShowBlocks: true,
+    pdfShowLogo: true,
     pdfBgColor: '#FFFFFF', pdfLogoSize: 60, pdfFont: 'montserrat'
 };
 
@@ -1352,17 +1461,14 @@ function showToast(msg) {
     t._tm = setTimeout(() => t.classList.remove('show'), 3500);
 }
 
-// Универсальная замена нативного confirm()
 function askConfirm(message, title = 'Подтверждение', okText = 'Да, удалить') {
     return new Promise((resolve) => {
         document.getElementById('confirmModalTitle').textContent = title;
         document.getElementById('confirmModalMessage').textContent = message;
         const okBtn = document.getElementById('confirmModalBtn');
         okBtn.textContent = okText;
-
         const modalEl = document.getElementById('confirmModal');
         const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-
         let resolved = false;
         const finish = (result) => {
             if (resolved) return;
@@ -1374,7 +1480,6 @@ function askConfirm(message, title = 'Подтверждение', okText = 'Д�
         };
         const onOk = () => finish(true);
         const onHide = () => finish(false);
-
         okBtn.addEventListener('click', onOk);
         modalEl.addEventListener('hidden.bs.modal', onHide);
         modal.show();
@@ -1532,9 +1637,20 @@ function renderClientCard() {
     if (mainName) mainName.textContent = fio || c.orgName || '— не выбран —';
 }
 
-function openClientModal(client = null) {
+// mode: 'estimate' (из сметы) или 'clients' (из раздела клиентов)
+function openClientModal(client = null, mode = 'estimate') {
     const c = client || state.client || {};
     document.getElementById('editingClientDbId').value = c._dbId || '';
+    document.getElementById('clientModalMode').value = mode;
+
+    const isClientsMode = mode === 'clients';
+    document.getElementById('clientModalTitle').textContent = isClientsMode
+        ? (document.getElementById('editingClientDbId').value ? 'Редактировать клиента' : 'Новый клиент')
+        : 'Клиент сметы';
+
+    const saveBtn = document.getElementById('clientSave');
+    saveBtn.textContent = isClientsMode ? 'Сохранить' : 'Применить к смете';
+
     document.getElementById('cLastName').value   = c.lastName || '';
     document.getElementById('cFirstName').value  = c.firstName || '';
     document.getElementById('cMiddleName').value = c.middleName || '';
@@ -1583,6 +1699,37 @@ document.getElementById('clientSave').addEventListener('click', async () => {
     const fullName = [c.lastName, c.firstName, c.middleName].filter(Boolean).join(' ');
     if (!fullName && !c.orgName) { showToast('Укажите хотя бы имя или организацию'); return; }
     const dbId = document.getElementById('editingClientDbId').value;
+    const mode = document.getElementById('clientModalMode').value || 'estimate';
+    const isClientsMode = mode === 'clients';
+
+    // В режиме "clients" — только сохраняем в базу, смету не трогаем
+    if (isClientsMode) {
+        if (!currentUser) { showToast('Войдите в аккаунт'); return; }
+        try {
+            const payload = {
+                full_name: fullName || c.orgName,
+                phone: c.phone, email: c.email,
+                org_name: c.orgName, org_address: c.orgAddress, org_phone: c.orgPhone, org_email: c.orgEmail,
+                org_inn: c.orgInn, org_kpp: c.orgKpp, org_ogrn: c.orgOgrn,
+                bank_account: c.bankAccount, bank_name: c.bankName, bank_corr: c.bankCorr, bank_bik: c.bankBik
+            };
+            if (dbId) {
+                await cloudUpdateClient(dbId, payload);
+                showToast('Клиент обновлён');
+            } else {
+                await cloudInsertClient(payload);
+                showToast('Клиент сохранён в базу');
+            }
+            await loadClients();
+            renderClientsList();
+            hideModal(document.getElementById('clientModal'));
+        } catch (e) {
+            showToast('Ошибка: ' + e.message);
+        }
+        return;
+    }
+
+    // Режим "estimate" — применяем к смете (и сохраняем в базу, как раньше)
     c.fullName = fullName || c.orgName;
     if (dbId) c._dbId = dbId;
     state.client = c;
@@ -1641,15 +1788,20 @@ document.getElementById('btnSaveClientAsNew').addEventListener('click', async ()
     } catch (e) { showToast('Не удалось сохранить: ' + e.message); }
 });
 
-document.querySelector('[data-bs-target="#clientModal"]').addEventListener('click', (e) => { e.preventDefault(); openClientModal(); });
+document.querySelector('[data-bs-target="#clientModal"]').addEventListener('click', (e) => {
+    e.preventDefault();
+    openClientModal(null, 'estimate');
+});
 document.getElementById('btnEditClientInEstimate').addEventListener('click', (e) => {
     e.preventDefault();
-    openClientModal(state.client || null);
+    openClientModal(state.client || null, 'estimate');
 });
 
-document.getElementById('btnRemoveClientFromEstimate').addEventListener('click', (e) => {
+document.getElementById('btnRemoveClientFromEstimate').addEventListener('click', async (e) => {
     e.stopPropagation(); e.preventDefault();
     if (!state.client) return;
+    const ok = await askConfirm('Убрать клиента из сметы?', 'Убрать клиента', 'Да, убрать');
+    if (!ok) return;
     state.client = null;
     renderClientCard();
     document.getElementById('editingClientDbId').value = '';
@@ -1781,10 +1933,22 @@ document.getElementById('clientsList').addEventListener('click', async (e) => {
     if (delBtn) {
         e.stopPropagation();
         const id = delBtn.dataset.clientDelete;
-        const ok = await askConfirm('Удалить клиента из базы?', 'Удаление клиента', 'Да, удалить');
+        const ok = await askConfirm('Удалить клиента из базы? Если он выбран в текущей смете — он будет убран из сметы.', 'Удаление клиента', 'Да, удалить');
         if (!ok) return;
-        try { await cloudDeleteClient(id); await loadClients(); renderClientsList(); showToast('Клиент удалён'); }
-        catch (err) { showToast('Ошибка: ' + err.message); }
+        try {
+            await cloudDeleteClient(id);
+            // Если удалённый клиент был выбран в текущей смете — убираем его
+            if (state.client && state.client._dbId === id) {
+                state.client = null;
+                renderClientCard();
+                saveDraft();
+            }
+            await loadClients();
+            renderClientsList();
+            showToast('Клиент удалён');
+        } catch (err) {
+            showToast('Ошибка: ' + err.message);
+        }
         return;
     }
     const row = e.target.closest('[data-client-open]');
@@ -1911,6 +2075,9 @@ document.getElementById('btnAddClient').addEventListener('click', () => {
     hideModal(document.getElementById('clientsModal'));
     setTimeout(() => {
         document.getElementById('editingClientDbId').value = '';
+        document.getElementById('clientModalMode').value = 'clients';
+        document.getElementById('clientModalTitle').textContent = 'Новый клиент';
+        document.getElementById('clientSave').textContent = 'Сохранить';
         ['cLastName','cFirstName','cMiddleName','cPhone','cEmail','orgName','orgAddress','orgPhone','orgEmail','orgInn','orgKpp','orgOgrn','bankAccount','bankName','bankCorr','bankBik'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.value = '';
@@ -1943,6 +2110,7 @@ document.getElementById('addTaxBtn').addEventListener('click', () => {
     updateTotals(); saveDraft();
     showToast(`Налог «${state.taxName}» ${state.taxRate}% применён`);
 });
+document.getElementById('pdfShowLogo').addEventListener('change', (e) => { state.pdfShowLogo = e.target.checked; saveDraft(); });
 document.getElementById('pdfShowDirector').addEventListener('change', (e) => { state.pdfShowDirector = e.target.checked; saveDraft(); });
 document.getElementById('pdfShowEmail').addEventListener('change', (e) => { state.pdfShowEmail = e.target.checked; saveDraft(); });
 document.getElementById('pdfShowPhone').addEventListener('change', (e) => { state.pdfShowPhone = e.target.checked; saveDraft(); });
@@ -1958,7 +2126,6 @@ document.getElementById('pdfLogoSize').addEventListener('input', (e) => {
     saveDraft();
 });
 
-// Проверка доступности шрифта при выборе
 document.getElementById('pdfFontSelect').addEventListener('change', async (e) => {
     state.pdfFont = e.target.value;
     saveDraft();
@@ -1989,6 +2156,7 @@ document.getElementById('settingsModal').addEventListener('show.bs.modal', async
     document.getElementById('taxToggleSwitch').checked = state.taxEnabled;
     document.getElementById('taxRate').value = state.taxRate;
     document.getElementById('taxName').value = state.taxName;
+    document.getElementById('pdfShowLogo').checked = state.pdfShowLogo !== false;
     document.getElementById('pdfShowDirector').checked = state.pdfShowDirector !== false;
     document.getElementById('pdfShowEmail').checked = state.pdfShowEmail !== false;
     document.getElementById('pdfShowPhone').checked = state.pdfShowPhone !== false;
@@ -1998,7 +2166,6 @@ document.getElementById('settingsModal').addEventListener('show.bs.modal', async
     document.getElementById('pdfLogoSizeLabel').textContent = (state.pdfLogoSize || 60) + ' мм';
     document.getElementById('pdfFontSelect').value = state.pdfFont || 'montserrat';
 
-    // Проверить текущий выбранный шрифт
     const sel = document.getElementById('pdfFontSelect');
     const hint = document.getElementById('pdfFontHint');
     sel.classList.remove('is-invalid');
@@ -2377,6 +2544,16 @@ const FONT_MAP = {
         name: 'OpenSans',
         regular: 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/fonts/OpenSans-Regular.ttf',
         bold: 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/fonts/OpenSans-Bold.ttf'
+    },
+    liberationsans: {
+        name: 'LiberationSans',
+        regular: 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/fonts/LiberationSans-Regular.ttf',
+        bold: 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/fonts/LiberationSans-Bold.ttf'
+    },
+    liberationserif: {
+        name: 'LiberationSerif',
+        regular: 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/fonts/LiberationSerif-Regular.ttf',
+        bold: 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/fonts/LiberationSerif-Bold.ttf'
     }
 };
 
@@ -2440,8 +2617,10 @@ async function buildPDFDoc() {
     const fontName = fontData.name;
 
     let logoData = null;
-    if (userProfile?.logo_url) logoData = await loadLogoAsDataURL(userProfile.logo_url);
-    if (!logoData) logoData = await loadLogoAsDataURL(LOGO_URL);
+    if (state.pdfShowLogo !== false) {
+        if (userProfile?.logo_url) logoData = await loadLogoAsDataURL(userProfile.logo_url);
+        if (!logoData) logoData = await loadLogoAsDataURL(LOGO_URL);
+    }
 
     const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
 
@@ -2459,7 +2638,6 @@ async function buildPDFDoc() {
     const bgRgb = hexToRgb(bgHex);
     const isWhiteBg = bgHex.toUpperCase() === '#FFFFFF';
 
-    // Контраст текста
     const luminance = (0.299 * bgRgb.r + 0.587 * bgRgb.g + 0.114 * bgRgb.b) / 255;
     const textColor = isWhiteBg ? [0, 0, 0] : (luminance < 0.5 ? [255, 255, 255] : [20, 20, 20]);
     const tableFill = isWhiteBg ? false : [bgRgb.r, bgRgb.g, bgRgb.b];
@@ -2934,6 +3112,19 @@ document.getElementById('profLogoFile').addEventListener('change', (e) => {
     else errEl.classList.add('d-none');
 });
 
+document.getElementById('btnRemoveLogo').addEventListener('click', async () => {
+    if (!currentUser) return;
+    const ok = await askConfirm('Удалить логотип из профиля?', 'Удаление логотипа', 'Да, удалить');
+    if (!ok) return;
+    try {
+        const { error } = await sb.from('profiles').update({ logo_url: null }).eq('id', currentUser.id);
+        if (error) throw error;
+        userProfile = { ...(userProfile || {}), logo_url: null };
+        document.getElementById('profLogoPreviewWrap').classList.add('d-none');
+        showToast('Логотип удалён');
+    } catch (e) { showToast('Ошибка: ' + e.message); }
+});
+
 document.getElementById('profSaveBtn').addEventListener('click', async () => {
     if (!currentUser) { showToast('Войдите в аккаунт'); return; }
     const btn = document.getElementById('profSaveBtn');
@@ -3033,6 +3224,7 @@ sb.auth.onAuthStateChange(async (event, session) => {
 
     const saved = loadGlobalSettings();
     if (saved) {
+        if (saved.pdfShowLogo !== undefined) state.pdfShowLogo = saved.pdfShowLogo;
         if (saved.pdfShowDirector !== undefined) state.pdfShowDirector = saved.pdfShowDirector;
         if (saved.pdfShowEmail !== undefined) state.pdfShowEmail = saved.pdfShowEmail;
         if (saved.pdfShowPhone !== undefined) state.pdfShowPhone = saved.pdfShowPhone;
@@ -3045,8 +3237,9 @@ sb.auth.onAuthStateChange(async (event, session) => {
         if (saved.taxName) state.taxName = saved.taxName;
     }
 
-    const draft = loadDraft();
-    if (draft) applyStateFromStorage(draft);
+    // ВАЖНО: черновик НЕ подгружаем — начинаем с новой пустой сметы
+    // const draft = loadDraft();
+    // if (draft) applyStateFromStorage(draft);
     renderItems();
     renderClientCard();
 
