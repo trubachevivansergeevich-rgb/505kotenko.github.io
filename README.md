@@ -1337,17 +1337,19 @@ function markClean() {
     if (b) b.classList.add('d-none');
 }
 
-async function getAuthToken() {
-    try { const { data: { session } } = await sb.auth.getSession(); return session ? session.access_token : SUPABASE_PUBLISHABLE_KEY; }
-    catch (e) { return SUPABASE_PUBLISHABLE_KEY; }
-}
-
+// ============================================================
+// FIX 1: sbFetch больше не откатывается на publishable-key,
+//        а требует реальную сессию. getAuthToken удалён.
+// ============================================================
 async function sbFetch(path, opts = {}) {
-    const token = await getAuthToken();
+    let session = null;
+    try { const res = await sb.auth.getSession(); session = res.data?.session || null; }
+    catch (e) { session = null; }
+    if (!session?.access_token) throw new Error('Войдите в аккаунт');
     const url = SUPABASE_URL + '/rest/v1/' + path;
     const headers = {
         'apikey': SUPABASE_PUBLISHABLE_KEY,
-        'Authorization': 'Bearer ' + token,
+        'Authorization': 'Bearer ' + session.access_token,
         'Content-Type': 'application/json',
         'Prefer': 'return=representation',
         ...(opts.headers || {})
@@ -1392,23 +1394,26 @@ async function cloudUpdateClient(id, client) {
 }
 async function cloudDeleteClient(id) { if (!currentUser) throw new Error('Не авторизован'); return await sbFetch('clients?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); }
 
+// ============================================================
+// FIX 2: точное совпадение (без includes), приоритет по _dbId/clientId
+// ============================================================
 async function cloudEstimatesByClient(client) {
-    if (!currentUser) return [];
+    if (!currentUser || !client) return [];
     try {
         const all = await sbFetch('estimates?select=*&order=updated_at.desc');
         if (!Array.isArray(all)) return [];
+        const clientId = client.id;
         const clientFullName = (client.full_name || '').toLowerCase().trim();
         const clientOrg = (client.org_name || '').toLowerCase().trim();
         return all.filter(e => {
-            const c = e.payload?.client;
+            const c = e.payload && e.payload.client;
             if (!c) return false;
-            if (c._dbId && client.id && c._dbId === client.id) return true;
+            // 1) точное совпадение по идентификатору из БД (приоритет)
+            if (clientId && (c._dbId === clientId || c.clientId === clientId)) return true;
+            // 2) точное совпадение по ФИО или организации (без includes)
             const fio = (c.fullName || [c.lastName, c.firstName, c.middleName].filter(Boolean).join(' ')).toLowerCase().trim();
             const org = (c.orgName || '').toLowerCase().trim();
-            if (clientFullName) {
-                if (fio === clientFullName || org === clientFullName) return true;
-                if (fio && (fio.includes(clientFullName) || clientFullName.includes(fio))) return true;
-            }
+            if (clientFullName && fio === clientFullName) return true;
             if (clientOrg && org === clientOrg) return true;
             return false;
         });
@@ -1819,6 +1824,11 @@ document.getElementById('clientSave').addEventListener('click', async () => {
                 if (!exists) {
                     const inserted = await cloudInsertClient(payload);
                     if (inserted && inserted[0] && inserted[0].id) { state.client._dbId = inserted[0].id; saveDraft(); }
+                // ==== FIX 3: если клиент уже есть в базе — проставляем _dbId,
+                //             иначе смета не находила своего клиента ====
+                } else if (exists.id) {
+                    state.client._dbId = exists.id;
+                    saveDraft();
                 }
                 showToast('Клиент применён и сохранён в базу');
             }
@@ -2437,7 +2447,9 @@ function collectStateForStorage() {
     };
 }
 
+// ==== FIX 4: защита от null payload (старые/битые записи) ====
 function applyStateFromStorage(payload) {
+    payload = payload || {};
     document.getElementById('estimateNumber').value = payload.estimateNumber || '';
     document.getElementById('estimateDate').value = payload.estimateDate || '';
     document.getElementById('estimateTitle').value = payload.estimateTitle || '';
@@ -2451,48 +2463,57 @@ function applyStateFromStorage(payload) {
     markClean();
 }
 
+// ==== FIX 5: защита от двойного клика по «Сохранить» / «Сохранить как новую» ====
+let _saveInProgress = false;
 async function saveCurrentEstimate() {
+    if (_saveInProgress) return;
     if (!currentUser) { showToast('Войдите в аккаунт'); showModal(authModalEl); return; }
-    const title = document.getElementById('estimateTitle').value.trim() || 'Без названия';
-    const number = document.getElementById('estimateNumber').value.trim() || '—';
-    const payload = collectStateForStorage();
-    const isUpdate = !!state.currentEstimateId;
-    const isLocalId = isUpdate && state.currentEstimateId.startsWith('local_');
-    const localItem = {
-        id: isUpdate ? state.currentEstimateId : ('local_' + Date.now()),
-        title, number, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), payload
-    };
-    const list = loadAllSaved();
-    if (isUpdate) {
-        const idx = list.findIndex(x => x.id === localItem.id);
-        if (idx !== -1) { localItem.createdAt = list[idx].createdAt || localItem.createdAt; list[idx] = { ...list[idx], ...localItem }; }
-        else list.unshift(localItem);
-    } else { list.unshift(localItem); state.currentEstimateId = localItem.id; }
-    saveAllSaved(list);
+    _saveInProgress = true;
     try {
-        if (isUpdate && !isLocalId) {
-            await cloudUpdate(state.currentEstimateId, localItem);
-            showToast('Смета обновлена в облаке');
-        } else {
-            const saved = await cloudInsert(localItem);
-            if (saved && saved[0] && saved[0].id) {
-                state.currentEstimateId = saved[0].id;
-                const lst = loadAllSaved();
-                const i = lst.findIndex(x => x.id === localItem.id);
-                if (i !== -1) { lst[i].id = saved[0].id; lst[i].payload = { ...lst[i].payload, currentEstimateId: saved[0].id }; saveAllSaved(lst); }
+        const title = document.getElementById('estimateTitle').value.trim() || 'Без названия';
+        const number = document.getElementById('estimateNumber').value.trim() || '—';
+        const payload = collectStateForStorage();
+        const isUpdate = !!state.currentEstimateId;
+        const isLocalId = isUpdate && state.currentEstimateId.startsWith('local_');
+        const localItem = {
+            id: isUpdate ? state.currentEstimateId : ('local_' + Date.now()),
+            title, number, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), payload
+        };
+        const list = loadAllSaved();
+        if (isUpdate) {
+            const idx = list.findIndex(x => x.id === localItem.id);
+            if (idx !== -1) { localItem.createdAt = list[idx].createdAt || localItem.createdAt; list[idx] = { ...list[idx], ...localItem }; }
+            else list.unshift(localItem);
+        } else { list.unshift(localItem); state.currentEstimateId = localItem.id; }
+        saveAllSaved(list);
+        try {
+            if (isUpdate && !isLocalId) {
+                await cloudUpdate(state.currentEstimateId, localItem);
+                showToast('Смета обновлена в облаке');
+            } else {
+                const saved = await cloudInsert(localItem);
+                if (saved && saved[0] && saved[0].id) {
+                    state.currentEstimateId = saved[0].id;
+                    const lst = loadAllSaved();
+                    const i = lst.findIndex(x => x.id === localItem.id);
+                    if (i !== -1) { lst[i].id = saved[0].id; lst[i].payload = { ...lst[i].payload, currentEstimateId: saved[0].id }; saveAllSaved(lst); }
+                }
+                showToast('Смета сохранена в облако');
             }
-            showToast('Смета сохранена в облако');
-        }
-        markClean();
-    } catch (e) { showToast('Сохранено локально (нет связи с облаком)'); }
-    finally { saveGlobalSettings(); }
+            markClean();
+        } catch (e) { showToast('Сохранено локально (нет связи с облаком)'); }
+        finally { saveGlobalSettings(); }
+    } finally {
+        _saveInProgress = false;
+    }
 }
 
 async function saveAsNewEstimate() {
     if (!currentUser) { showToast('Войдите в аккаунт'); showModal(authModalEl); return; }
+    if (_saveInProgress) return;
     state.currentEstimateId = null;
-    try { await saveCurrentEstimate(); showToast('Создана новая смета (копия текущей)'); }
-    catch (e) { showToast('Не удалось создать новую смету'); }
+    await saveCurrentEstimate();
+    showToast('Создана новая смета (копия текущей)');
 }
 
 function clearAllFields() {
