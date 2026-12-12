@@ -17,6 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
     <style>
     :root {
@@ -30,44 +31,22 @@
     }
     body { font-family: var(--font-sans); background: var(--bg-main); margin: 0; }
 
-    /* ========== АНИМАЦИИ ========== */
-    @keyframes fadeInUp {
-        from { opacity: 0; transform: translateY(10px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes ripple { to { transform: scale(4); opacity: 0; } }
-    @keyframes pop {
-        0% { transform: scale(0.95); opacity: 0; }
-        50% { transform: scale(1.02); }
-        100% { transform: scale(1); opacity: 1; }
-    }
-    @keyframes shake {
-        0%, 100% { transform: translateX(0); }
-        25% { transform: translateX(-4px); }
-        75% { transform: translateX(4px); }
-    }
-    @keyframes pulse {
-        0%, 100% { transform: scale(1); }
-        50% { transform: scale(1.05); }
-    }
+    @keyframes pop { 0% { transform: scale(0.95); opacity: 0; } 50% { transform: scale(1.02); } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 
     .btn { position: relative; overflow: hidden; transition: all 0.2s ease; -webkit-tap-highlight-color: transparent; }
-    .btn::before {
-        content: ''; position: absolute; top: 50%; left: 50%;
-        width: 5px; height: 5px; background: rgba(255,255,255,0.5);
-        border-radius: 50%; transform: translate(-50%, -50%) scale(0);
-        opacity: 0; pointer-events: none;
-    }
+    .btn::before { content: ''; position: absolute; top: 50%; left: 50%; width: 5px; height: 5px; background: rgba(255,255,255,0.5); border-radius: 50%; transform: translate(-50%, -50%) scale(0); opacity: 0; pointer-events: none; }
     .btn:active::before { animation: ripple 0.5s ease-out; }
     .btn:active { transform: scale(0.97); }
     .btn-brand:active, .btn-accent:active, .btn-danger:active { filter: brightness(0.9); }
-    .btn-outline-secondary:active, .btn-outline-primary:active,
-    .btn-outline-danger:active, .btn-outline-success:active { background: rgba(0,0,0,0.05); }
 
     .modal.fade .modal-dialog { transition: transform 0.25s ease, opacity 0.25s ease; }
     .modal.show .modal-dialog { animation: pop 0.3s ease-out; }
 
-    .card-soft { transition: box-shadow 0.2s ease, transform 0.15s ease; }
+    .card-soft { background: #fff; border: 1px solid #e3e6ed; border-radius: 10px; margin-bottom: 18px; transition: box-shadow 0.2s ease, transform 0.15s ease; }
     .card-soft:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
     .client-row { transition: background 0.15s, transform 0.15s; }
     .client-row:active { transform: scale(0.99); }
@@ -75,15 +54,6 @@
     .app-toast { animation: fadeInUp 0.3s ease-out; }
     .shaking { animation: shake 0.3s ease; }
     .pulse-highlight { animation: pulse 0.5s ease; }
-
-    /* ========== БАЗА ========== */
-    #github-banner, .github-banner, .github-fork-ribbon,
-    .project-title, .repository-name, .site-title, .repo-name,
-    .repo-header, .repository-header,
-    a[href*="trubachevivansergeevich-rgb.github.io"] {
-        display: none !important; visibility: hidden !important;
-        height: 0 !important; overflow: hidden !important;
-    }
 
     #splashScreen {
         position: fixed; top: 0; left: 0; width: 100%; height: 100%;
@@ -93,85 +63,49 @@
     #splashScreen img { max-width: 200px; margin-bottom: 20px; border-radius: 12px; }
     #splashScreen.fade-out { opacity: 0; pointer-events: none; }
 
-    .desktop-topbar {
-        display: flex; gap: 8px; width: 100%; padding: 10px 15px; margin-bottom: 12px;
-        max-width: 1100px; margin-left: auto; margin-right: auto; box-sizing: border-box;
-        flex-wrap: wrap; align-items: center;
-    }
-    .mobile-topbar {
-        display: none; justify-content: space-between; align-items: center;
-        padding: 10px 15px; background: #fff; border-bottom: 1px solid #e3e6ed;
-        position: relative; gap: 15px;
-    }
+    .desktop-topbar { display: flex; gap: 8px; width: 100%; padding: 10px 15px; margin-bottom: 12px; max-width: 1100px; margin-left: auto; margin-right: auto; box-sizing: border-box; flex-wrap: wrap; align-items: center; }
+    .mobile-topbar { display: none; justify-content: space-between; align-items: center; padding: 10px 15px; background: #fff; border-bottom: 1px solid #e3e6ed; position: relative; gap: 15px; }
     .mobile-topbar .right-actions { display: flex; gap: 8px; }
 
     .btn-brand { background: var(--brand); border-color: var(--brand); color: #fff; }
     .btn-brand:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
-
     .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn-accent:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
-
     .btn-outline-green { background-color: transparent; border-color: #198754; color: #198754; }
     .btn-outline-green:hover { background-color: #198754; color: #fff; }
-
     .btn-outline-danger { border-color: var(--accent); color: var(--accent); }
     .btn-outline-danger:hover { background-color: var(--accent); border-color: var(--accent); color: #fff; }
-
     .btn-link { color: var(--accent); text-decoration: none; }
     .btn-link:hover { color: var(--accent-dark); text-decoration: underline; }
     .text-primary { color: var(--brand) !important; }
-
     .btn-settings { background-color: var(--brand); border-color: var(--brand); color: #fff; }
     .btn-settings:hover { background-color: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
 
-    .section-title {
-        font-size: 16px; font-weight: 600; color: #1a1d29;
-        margin: 20px auto 12px; padding-bottom: 6px;
-        border-bottom: 2px solid #eef0f4;
-        max-width: 1100px; padding-left: 15px; padding-right: 15px; box-sizing: border-box;
-    }
+    .section-title { font-size: 16px; font-weight: 600; color: #1a1d29; margin: 20px auto 12px; padding-bottom: 6px; border-bottom: 2px solid #eef0f4; max-width: 1100px; padding-left: 15px; padding-right: 15px; box-sizing: border-box; }
 
-    .sub-badge { font-size: 12px; padding: 4px 10px; border-radius: 6px; font-weight: 600; text-align: center; }
+    .sub-badge { font-size: 12px; padding: 4px 10px; border-radius: 6px; font-weight: 600; text-align: center; cursor: pointer; transition: filter 0.15s; }
+    .sub-badge:hover { filter: brightness(0.95); }
     .sub-badge.trial { background: #fff3cd; color: #856404; border: 1px solid #ffe69c; }
     .sub-badge.active { background: var(--accent-light); color: var(--accent-dark); border: 1px solid #e8c4bc; }
     .sub-badge.expired { background: #f8d7da; color: #842029; border: 1px solid #f5c2c7; }
 
     .estimate-wrap { padding: 0 15px 20px; max-width: 1100px; margin: 0 auto; }
-
-    .card-soft { background: #fff; border: 1px solid #e3e6ed; border-radius: 10px; margin-bottom: 18px; }
-    .card-soft .card-head {
-        display: flex; align-items: center; gap: 10px;
-        padding: 14px 18px; border-bottom: 1px solid #eef0f4; font-weight: 600; color: #1a1d29;
-    }
+    .card-soft .card-head { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid #eef0f4; font-weight: 600; color: #1a1d29; }
     .card-soft .card-body-soft { padding: 18px; }
 
     .estimate-header-card { position: relative; overflow: hidden; }
-    .estimate-header-card::before {
-        content: ""; position: absolute; right: 0; top: 0; width: 260px; height: 100%;
-        background: linear-gradient(120deg, rgba(192,80,60,.08), rgba(192,80,60,.02));
-        pointer-events: none;
-    }
+    .estimate-header-card::before { content: ""; position: absolute; right: 0; top: 0; width: 260px; height: 100%; background: linear-gradient(120deg, rgba(192,80,60,.08), rgba(192,80,60,.02)); pointer-events: none; }
     .estimate-meta { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #4a4f5c; flex-wrap: wrap; }
-    .estimate-meta input[type="date"] {
-        border: 1px solid var(--accent); border-radius: 6px; padding: 4px 8px; font-size: 14px;
-        color: var(--accent); font-weight: 600;
-    }
+    .estimate-meta input[type="date"] { border: 1px solid var(--accent); border-radius: 6px; padding: 4px 8px; font-size: 14px; color: var(--accent); font-weight: 600; }
     .estimate-meta input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(192,80,60,.15); }
-    .estimate-title-input {
-        width: 100%; border: none; font-size: 24px; font-weight: 700; color: #1a1d29;
-        padding: 6px 0; background: transparent;
-    }
+    .estimate-title-input { width: 100%; border: none; font-size: 24px; font-weight: 700; color: #1a1d29; padding: 6px 0; background: transparent; }
     .estimate-title-input:focus { outline: none; }
 
     .estimate-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    .estimate-table th {
-        background: #f5f7fa; color: #4a4f5c; font-weight: 600;
-        font-size: 12px; text-transform: uppercase; letter-spacing: .03em;
-        padding: 10px 12px; text-align: left; border-bottom: 1px solid #e3e6ed;
-    }
+    .estimate-table th { background: #f5f7fa; color: #4a4f5c; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; padding: 10px 12px; text-align: left; border-bottom: 1px solid #e3e6ed; }
     .estimate-table td { padding: 10px 12px; border-bottom: 1px solid #eef0f4; vertical-align: middle; }
     .estimate-table .num { text-align: right; white-space: nowrap; }
-    .estimate-table .actions { text-align: right; width: 110px; }
+    .estimate-table .actions { text-align: right; width: 130px; }
 
     .catalog-table th:nth-child(1) { width: 40%; }
     .catalog-table th:nth-child(2) { width: 20%; }
@@ -182,237 +116,98 @@
     .catalog-table td:nth-child(4) { text-align: right; }
     .catalog-table td:nth-child(5) { text-align: center; }
 
-    .block-header-container {
-        background-color: #f8fbff; border: 1px solid #e3e6ed;
-        border-left: 4px solid var(--accent); border-radius: 8px; padding: 12px 16px;
-    }
-    .block-title {
-        display: flex; align-items: center; gap: 8px;
-        font-weight: 700; color: #1a1d29; font-size: 15px; flex-wrap: wrap;
-    }
+    .block-header-container { background-color: #f8fbff; border: 1px solid #e3e6ed; border-left: 4px solid var(--accent); border-radius: 8px; padding: 12px 16px; }
+    .block-title { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #1a1d29; font-size: 15px; flex-wrap: wrap; }
     .block-title i { color: var(--accent); }
     .block-title .badge-sum { background-color: #f5f7fa; color: #4a4f5c; border: 1px solid #e3e6ed; }
     .block-actions { display: flex; gap: 8px; }
 
     .item-in-block td:first-child { padding-left: 38px; position: relative; }
-    .item-in-block td:first-child::before {
-        content: "\2514"; position: absolute; left: 18px; color: #b8c0cf; font-size: 16px;
-    }
-    .item-index {
-        display: inline-block; min-width: 28px;
-        color: #9aa0ac; font-size: 12px; font-weight: 600; margin-right: 6px;
-    }
+    .item-in-block td:first-child::before { content: "\2514"; position: absolute; left: 18px; color: #b8c0cf; font-size: 16px; }
+    .item-index { display: inline-block; min-width: 28px; color: #9aa0ac; font-size: 12px; font-weight: 600; margin-right: 6px; }
 
-    .client-card-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .client-card-table th {
-        background: #f5f7fa; color: #4a4f5c; font-weight: 600;
-        font-size: 11px; text-transform: uppercase; letter-spacing: .03em;
-        padding: 8px 12px; text-align: left; border-bottom: 1px solid #e3e6ed; width: 30%;
-    }
-    .client-card-table td { padding: 8px 12px; border-bottom: 1px solid #eef0f4; vertical-align: top; }
-    .client-card-table tr:last-child th,
-    .client-card-table tr:last-child td { border-bottom: none; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px; background: #fff; border: 1px solid #e3e6ed; border-radius: 10px; margin-bottom: 18px; }
 
-    .toolbar {
-        display: flex; flex-wrap: wrap; gap: 8px;
-        padding: 12px 18px; background: #fff;
-        border: 1px solid #e3e6ed; border-radius: 10px; margin-bottom: 18px;
-    }
-
-    .totals-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; }
-    .totals-row.total-final {
-        border-top: 2px solid #1a1d29; margin-top: 8px; padding-top: 12px;
-        font-size: 18px; font-weight: 700;
-    }
+    .totals-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 14px; gap: 8px; flex-wrap: wrap; }
+    .totals-row.total-final { border-top: 2px solid #1a1d29; margin-top: 8px; padding-top: 12px; font-size: 18px; font-weight: 700; }
 
     .modal-header { border-bottom: 1px solid #eef0f4; }
     .modal-footer { border-top: 1px solid #eef0f4; }
-    .form-divider {
-        display: flex; align-items: center; gap: 12px;
-        color: #9aa0ac; font-size: 12px; text-transform: uppercase;
-        letter-spacing: .05em; margin: 16px 0 12px;
-    }
-    .form-divider::before, .form-divider::after {
-        content: ""; flex: 1; height: 1px; background: #eef0f4;
-    }
+    .form-divider { display: flex; align-items: center; gap: 12px; color: #9aa0ac; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; margin: 16px 0 12px; }
+    .form-divider::before, .form-divider::after { content: ""; flex: 1; height: 1px; background: #eef0f4; }
 
-    .app-toast {
-        position: fixed; bottom: 20px; right: 20px; z-index: 2000;
-        background: #1a1d29; color: #fff; padding: 12px 18px;
-        border-radius: 8px; font-size: 14px; opacity: 0;
-        transform: translateY(12px); transition: all .25s;
-        pointer-events: none; max-width: calc(100% - 40px);
-    }
+    .app-toast { position: fixed; bottom: 20px; right: 20px; z-index: 2000; background: #1a1d29; color: #fff; padding: 12px 18px; border-radius: 8px; font-size: 14px; opacity: 0; transform: translateY(12px); transition: all .25s; pointer-events: none; max-width: calc(100% - 40px); }
     .app-toast.show { opacity: 1; transform: translateY(0); }
 
     .saved-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    .saved-table th {
-        background: #f5f7fa; color: #4a4f5c; font-weight: 600;
-        font-size: 12px; text-transform: uppercase; letter-spacing: .03em;
-        padding: 10px 12px; text-align: left; border-bottom: 1px solid #e3e6ed;
-    }
+    .saved-table th { background: #f5f7fa; color: #4a4f5c; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; padding: 10px 12px; text-align: left; border-bottom: 1px solid #e3e6ed; }
     .saved-table td { padding: 10px 12px; border-bottom: 1px solid #eef0f4; }
     .saved-table tr:hover td { background: #fafbfd; }
     .saved-table .actions { text-align: right; white-space: nowrap; }
     .saved-empty { text-align: center; color: #9aa0ac; padding: 30px; font-style: italic; }
 
-    .client-row {
-        display: flex; justify-content: space-between; align-items: center;
-        padding: 12px 14px; border-bottom: 1px solid #eef0f4; gap: 10px;
-        cursor: pointer; transition: background 0.15s, transform 0.15s;
-    }
+    .client-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid #eef0f4; gap: 10px; cursor: pointer; }
     .client-row:last-child { border-bottom: none; }
     .client-row:hover { background: var(--accent-light); transform: translateX(2px); }
-    .client-row:active { background: #f0d8d1; }
     .client-row-info { flex: 1; min-width: 0; }
     .client-row-name { font-weight: 600; color: #1a1d29; margin-bottom: 2px; }
     .client-row-sub { font-size: 12px; color: #9aa0ac; }
     .client-row-actions { display: flex; gap: 4px; flex-shrink: 0; align-items: center; }
     .client-row-chevron { color: var(--accent); font-size: 14px; margin-left: 4px; opacity: 0.7; }
 
-    .clients-hint {
-        background: #f8f9fa; border: 1px dashed #d5dae3;
-        border-radius: 8px; padding: 8px 12px; font-size: 12px;
-        color: #6c757d; margin-bottom: 12px;
-    }
+    .clients-hint { background: #f8f9fa; border: 1px dashed #d5dae3; border-radius: 8px; padding: 8px 12px; font-size: 12px; color: #6c757d; margin-bottom: 12px; }
     .clients-hint i { color: var(--accent); }
 
-    .client-estimate-row {
-        display: flex; justify-content: space-between; align-items: center;
-        padding: 8px 12px; border-bottom: 1px solid #eef0f4; gap: 8px;
-    }
+    .client-estimate-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid #eef0f4; gap: 8px; }
     .client-estimate-row:last-child { border-bottom: none; }
     .client-estimate-row:hover { background: #fafbfd; }
 
-    .client-block {
-        display: flex; justify-content: space-between; align-items: center;
-        gap: 10px; flex-wrap: wrap;
-    }
+    .client-block { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .client-block-info { flex: 1; min-width: 0; }
     .client-block-name { font-weight: 600; color: #1a1d29; }
     .client-block-sub { font-size: 12px; color: #9aa0ac; }
     .client-block-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
 
-    .existing-client-row {
-        display: flex; justify-content: space-between; align-items: center;
-        padding: 10px 14px; border-bottom: 1px solid #eef0f4;
-        cursor: pointer; transition: background 0.15s;
-    }
+    .existing-client-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid #eef0f4; cursor: pointer; transition: background 0.15s; }
     .existing-client-row:hover { background: var(--accent-light); }
     .existing-client-row:last-child { border-bottom: none; }
 
-    #pdfPreviewContainer {
-        background: #525659; padding: 10px; border-radius: 8px;
-        overflow: auto; height: calc(100vh - 200px);
-        -webkit-overflow-scrolling: touch; text-align: center;
-    }
-    #pdfPreviewContainer canvas {
-        display: block; margin: 0 auto 10px auto;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.4); background: #fff;
-    }
+    #pdfPreviewContainer { background: #525659; padding: 10px; border-radius: 8px; overflow: auto; height: calc(100vh - 200px); -webkit-overflow-scrolling: touch; text-align: center; }
+    #pdfPreviewContainer canvas { display: block; margin: 0 auto 10px auto; box-shadow: 0 2px 10px rgba(0,0,0,0.4); background: #fff; }
     #pdfPreviewContainer .pdf-loading { color: #fff; padding: 40px 20px; text-align: center; }
 
-    /* ==== П.2: z-index для профиля и подтверждения ==== */
     #profileModal { z-index: 1080 !important; }
     #confirmModal { z-index: 2000 !important; }
     #confirmModal + .modal-backdrop { z-index: 1990 !important; }
     #profLogoPreviewWrap .btn { min-height: 38px; }
 
-    /* ==== П.4: красивые футеры в окнах клиентов ==== */
-    .btn-outline-brand {
-        background: transparent;
-        border: 1px solid var(--brand);
-        color: var(--brand);
-    }
-    .btn-outline-brand:hover {
-        background: var(--brand);
-        color: #fff;
-        border-color: var(--brand);
-    }
-    .client-footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-        padding: 14px 18px;
-        border-top: 1px solid #eef0f4;
-        background: #fbfcfd;
-    }
-    .client-footer-left,
-    .client-footer-right {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        flex-wrap: wrap;
-    }
+    .btn-outline-brand { background: transparent; border: 1px solid var(--brand); color: var(--brand); }
+    .btn-outline-brand:hover { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .client-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; border-top: 1px solid #eef0f4; background: #fbfcfd; }
+    .client-footer-left, .client-footer-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .client-footer-right { margin-left: auto; }
 
-    /* ==== П.3 + фикс широкой сметы на ПК (≥992px) ==== */
+    .pricing-card { transition: transform 0.15s, box-shadow 0.15s; cursor: pointer; }
+    .pricing-card:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+    .discount-input { width: 80px; }
+    .discount-type { width: 60px; }
+
     @media (min-width: 992px) {
-        .desktop-topbar,
-        .section-title,
-        .estimate-wrap,
-        .sticky-group {
-            max-width: 100% !important;
-            padding-left: 24px;
-            padding-right: 24px;
-        }
-        .estimate-table th,
-        .estimate-table td { padding: 12px 16px; }
-
-        #itemModal .modal-dialog,
-        #clientModal .modal-dialog,
-        #clientCardModal .modal-dialog,
-        #settingsModal .modal-dialog,
-        #clientsModal .modal-dialog { max-width: 900px; }
-
-        /* Карточки сметы — на всю ширину */
-        main.estimate-wrap > section.card-soft {
-            width: 100% !important;
-            max-width: none !important;
-        }
-        main.estimate-wrap > section.card-soft > .card-body-soft,
-        main.estimate-wrap > section.card-soft > #itemsContainer {
-            width: 100% !important;
-            max-width: none !important;
-            box-sizing: border-box;
-        }
-
-        /* Обёртки таблиц внутри #itemsContainer */
-        #itemsContainer,
-        #itemsContainer > div,
-        #itemsContainer .table-responsive {
-            width: 100% !important;
-            max-width: none !important;
-            display: block !important;
-            box-sizing: border-box;
-        }
-
-        /* Сама таблица */
-        #itemsContainer .estimate-table {
-            width: 100% !important;
-            min-width: 100% !important;
-            table-layout: auto !important;
-        }
-        #itemsContainer .estimate-table th.col-name,
-        #itemsContainer .estimate-table td.col-name {
-            width: auto !important;
-            min-width: 320px;
-        }
-        #itemsContainer .estimate-table th.col-unit,
-        #itemsContainer .estimate-table td.col-unit { width: 80px; }
-        #itemsContainer .estimate-table th.col-qty,
-        #itemsContainer .estimate-table td.col-qty  { width: 90px; }
-        #itemsContainer .estimate-table th.col-price,
-        #itemsContainer .estimate-table td.col-price { width: 140px; }
-        #itemsContainer .estimate-table th.col-sum,
-        #itemsContainer .estimate-table td.col-sum   { width: 150px; }
-        #itemsContainer .estimate-table th.actions,
-        #itemsContainer .estimate-table td.actions   { width: 140px; text-align: center; }
+        .desktop-topbar, .section-title, .estimate-wrap, .sticky-group { max-width: 100% !important; padding-left: 24px; padding-right: 24px; }
+        .estimate-table th, .estimate-table td { padding: 12px 16px; }
+        #itemModal .modal-dialog, #clientModal .modal-dialog, #clientCardModal .modal-dialog, #settingsModal .modal-dialog, #clientsModal .modal-dialog { max-width: 900px; }
+        main.estimate-wrap > section.card-soft { width: 100% !important; max-width: none !important; }
+        main.estimate-wrap > section.card-soft > .card-body-soft, main.estimate-wrap > section.card-soft > #itemsContainer { width: 100% !important; max-width: none !important; box-sizing: border-box; }
+        #itemsContainer, #itemsContainer > div, #itemsContainer .table-responsive { width: 100% !important; max-width: none !important; display: block !important; box-sizing: border-box; }
+        #itemsContainer .estimate-table { width: 100% !important; min-width: 100% !important; table-layout: auto !important; }
+        #itemsContainer .estimate-table th.col-name, #itemsContainer .estimate-table td.col-name { width: auto !important; min-width: 320px; }
+        #itemsContainer .estimate-table th.col-unit, #itemsContainer .estimate-table td.col-unit { width: 80px; }
+        #itemsContainer .estimate-table th.col-qty, #itemsContainer .estimate-table td.col-qty  { width: 90px; }
+        #itemsContainer .estimate-table th.col-price, #itemsContainer .estimate-table td.col-price { width: 140px; }
+        #itemsContainer .estimate-table th.col-sum, #itemsContainer .estimate-table td.col-sum   { width: 150px; }
+        #itemsContainer .estimate-table th.actions, #itemsContainer .estimate-table td.actions   { width: 170px; text-align: center; }
     }
 
-    /* ==== Мобилка и приложение (<768px) — без изменений ==== */
     @media (max-width: 767.98px) {
         .desktop-topbar { display: none !important; }
         .mobile-topbar { display: flex; }
@@ -426,18 +221,14 @@
         .toolbar .btn { font-size: 13px; flex: 1 1 45%; }
         .estimate-table { table-layout: fixed; width: 100%; font-size: 11px; }
         .estimate-table th, .estimate-table td { padding: 6px 2px; word-break: break-word; vertical-align: middle; }
-        .estimate-table th.col-name, .estimate-table td.col-name { width: 43%; }
+        .estimate-table th.col-name, .estimate-table td.col-name { width: 40%; }
         .estimate-table th.col-qty, .estimate-table td.col-qty { width: 10%; text-align: center; font-size: 10px; }
-        .estimate-table th.col-price-sum, .estimate-table td.col-price-sum { width: 27%; text-align: right; padding-right: 4px; }
-        .estimate-table th.actions, .estimate-table td.actions { width: 20%; padding: 4px 0; text-align: center; }
+        .estimate-table th.col-price-sum, .estimate-table td.col-price-sum { width: 25%; text-align: right; padding-right: 4px; }
+        .estimate-table th.actions, .estimate-table td.actions { width: 25%; padding: 4px 0; text-align: center; }
         .estimate-table th.col-price-sum { font-size: 9px; line-height: 1.1; text-align: center; }
         .estimate-table th.col-price-sum .divider { display: block; border-top: 1px solid #ccc; margin: 2px auto; width: 80%; }
-        .actions-wrapper { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-        .actions-wrapper .btn {
-            width: 24px; height: 24px; padding: 0;
-            display: flex; align-items: center; justify-content: center;
-            margin: 0 !important; font-size: 10px;
-        }
+        .actions-wrapper { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px; }
+        .actions-wrapper .btn { width: 22px; height: 22px; padding: 0; display: flex; align-items: center; justify-content: center; margin: 0 !important; font-size: 9px; }
         .actions-wrapper .btn i { margin: 0 !important; }
         .estimate-table td.col-price-sum div { text-align: right; }
         .estimate-table td.col-price-sum .sum-val { border-top: 1px solid #eee; margin-top: 2px; padding-top: 2px; }
@@ -452,7 +243,6 @@
         .saved-table .btn { font-size: 10px; padding: 2px 6px; }
         .saved-table .actions { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
         #pdfPreviewContainer { height: calc(100vh - 240px); }
-        .client-card-table th, .client-card-table td { padding: 6px 8px; font-size: 12px; }
         .offcanvas { max-width: 80vw; }
         .offcanvas-header { border-bottom: 1px solid #eef0f4; }
         .offcanvas-body { padding: 15px; }
@@ -470,12 +260,7 @@
         .catalog-table th:nth-child(4) { width: 15%; }
         .catalog-table th:nth-child(5) { width: 15%; }
         .client-footer { flex-direction: column-reverse; align-items: stretch; padding: 12px; }
-        .client-footer-left,
-        .client-footer-right {
-            flex-direction: column;
-            align-items: stretch;
-            width: 100%;
-        }
+        .client-footer-left, .client-footer-right { flex-direction: column; align-items: stretch; width: 100%; }
         .client-footer .btn { width: 100%; padding: 10px 14px; font-size: 14px; }
         .client-footer-left { order: 2; }
         .client-footer-right { order: 1; }
@@ -501,7 +286,7 @@
             <i class="fas fa-file-circle-plus"></i> Сохранить как новую
         </button>
         <button type="button" class="btn btn-sm btn-accent" id="btnExportPdfMobile">
-            <i class="fas fa-file-pdf"></i> Выгрузить PDF
+            <i class="fas fa-file-pdf"></i> PDF
         </button>
     </div>
 </div>
@@ -517,6 +302,9 @@
             <span class="sub-badge d-none" id="subBadgeMobile"></span>
         </div>
         <div class="d-flex flex-column gap-2">
+            <button type="button" class="btn btn-accent" id="btnPricingMobile">
+                <i class="fas fa-crown me-2"></i> Тарифы
+            </button>
             <button type="button" class="btn btn-brand" id="btnClientsMobile">
                 <i class="fas fa-users me-2"></i> Клиенты
             </button>
@@ -535,6 +323,9 @@
 
 <div class="desktop-topbar">
     <span class="sub-badge d-none" id="subBadge"></span>
+    <button type="button" class="btn btn-sm btn-accent" id="btnPricing">
+        <i class="fas fa-crown"></i> Тарифы
+    </button>
     <button type="button" class="btn btn-sm btn-brand d-none" id="btnProfile" data-bs-toggle="modal" data-bs-target="#profileModal">
         <i class="fas fa-user-cog"></i> Профиль
     </button>
@@ -570,9 +361,7 @@
 <main class="estimate-wrap mt-3">
 
     <section class="card-soft d-none" id="clientCard">
-        <div class="card-head">
-            <i class="fas fa-user-tie text-primary"></i> Клиент
-        </div>
+        <div class="card-head"><i class="fas fa-user-tie text-primary"></i> Клиент</div>
         <div class="card-body-soft">
             <div class="client-block">
                 <div class="client-block-info">
@@ -580,12 +369,8 @@
                     <div class="client-block-sub" id="clientBlockSub"></div>
                 </div>
                 <div class="client-block-actions">
-                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnEditClientInEstimate">
-                        <i class="fas fa-pen"></i> Изменить
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-danger" id="btnRemoveClientFromEstimate">
-                        <i class="far fa-trash-alt"></i> Убрать
-                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnEditClientInEstimate"><i class="fas fa-pen"></i> Изменить</button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" id="btnRemoveClientFromEstimate"><i class="far fa-trash-alt"></i> Убрать</button>
                 </div>
             </div>
         </div>
@@ -598,7 +383,10 @@
             <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
                 <div class="estimate-meta">
                     <span>№</span>
-                    <input type="text" id="estimateNumber" value="712" style="width:70px" placeholder="Номер">
+                    <input type="text" id="estimateNumber" style="width:70px" placeholder="Номер">
+                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="btnAutoNumber" title="Автонумерация">
+                        <i class="fas fa-magic"></i>
+                    </button>
                     <span>от</span>
                     <input type="date" id="estimateDate" style="width:150px">
                 </div>
@@ -617,15 +405,10 @@
     <div class="section-title">Редактирование сметы</div>
 
     <div class="toolbar">
-        <button type="button" class="btn btn-sm btn-accent" id="btnAddItem">
-            <i class="fas fa-plus me-1"></i>Добавить позицию
-        </button>
-        <button type="button" class="btn btn-sm btn-brand" id="btnAddBlock">
-            <i class="fas fa-folder-plus me-1"></i>Добавить блок
-        </button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#itemSelectModal">
-            <i class="fas fa-list me-1"></i>Из номенклатуры
-        </button>
+        <button type="button" class="btn btn-sm btn-accent" id="btnAddItem"><i class="fas fa-plus me-1"></i>Добавить позицию</button>
+        <button type="button" class="btn btn-sm btn-brand" id="btnAddBlock"><i class="fas fa-folder-plus me-1"></i>Добавить блок</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#itemSelectModal"><i class="fas fa-list me-1"></i>Из номенклатуры</button>
+        <button type="button" class="btn btn-sm btn-outline-green" id="btnExportExcel"><i class="fas fa-file-excel me-1"></i>В Excel</button>
     </div>
 
     <section class="card-soft">
@@ -646,7 +429,22 @@
         <div class="card-head"><i class="fas fa-sigma text-primary"></i> Итого</div>
         <div class="card-body-soft">
             <div class="totals-row"><span>Сумма по позициям</span><span id="sumItems">0 ₽</span></div>
-            <div class="totals-row"><span>Скидка</span><span id="sumDiscount">0 ₽</span></div>
+            <div class="totals-row">
+                <span class="d-flex align-items-center gap-2">
+                    <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" role="switch" id="discountToggle">
+                    </div>
+                    Скидка
+                </span>
+                <span class="d-flex align-items-center gap-1">
+                    <input type="number" class="form-control form-control-sm text-end discount-input" id="discountValue" value="0" min="0" step="0.01" disabled>
+                    <select class="form-select form-select-sm discount-type" id="discountType" disabled>
+                        <option value="percent">%</option>
+                        <option value="rub">₽</option>
+                    </select>
+                    <span class="small text-muted ms-2" id="sumDiscount" style="min-width:80px; text-align:right;">0 ₽</span>
+                </span>
+            </div>
             <div class="totals-row" id="taxRow"><span id="taxLabel">Налог</span><span id="sumTax">0 ₽</span></div>
             <div class="totals-row total-final"><span>Итого к оплате</span><span id="sumTotal">0 ₽</span></div>
         </div>
@@ -664,6 +462,49 @@
 
 </main>
 
+<!-- ============ Modals ============ -->
+
+<div class="modal fade" id="pricingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-crown me-2 text-warning"></i>Тарифы</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="pricingInfo" class="alert alert-warning d-none py-2"></div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="card h-100 pricing-card border-primary">
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title">Месяц</h5>
+                                <p class="text-muted small mb-2">Доступ ко всем функциям на 30 дней</p>
+                                <div class="display-6 fw-bold mb-1">399 ₽</div>
+                                <div class="text-muted small mb-3">в месяц</div>
+                                <button type="button" class="btn btn-brand mt-auto" data-plan="month">Выбрать</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100 pricing-card border-success">
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title">Год <span class="badge bg-success">−40%</span></h5>
+                                <p class="text-muted small mb-2">Доступ ко всем функциям на 12 месяцев</p>
+                                <div class="display-6 fw-bold mb-1">2 990 ₽</div>
+                                <div class="text-muted small mb-3">в год</div>
+                                <button type="button" class="btn btn-accent mt-auto" data-plan="year">Выбрать</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-muted small mt-3">
+                    После оплаты подписка активируется автоматически. Чек приходит на e-mail.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="modal fade" id="savedModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
@@ -672,26 +513,15 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <div id="savedLoading" class="text-center text-muted py-4 d-none">
-                    <span class="spinner-border spinner-border-sm me-2"></span>Загружаем сметы…
-                </div>
+                <div id="savedLoading" class="text-center text-muted py-4 d-none"><span class="spinner-border spinner-border-sm me-2"></span>Загружаем сметы…</div>
                 <div class="table-responsive" id="savedTableWrap">
                     <table class="saved-table">
-                        <thead>
-                            <tr>
-                                <th>Название</th>
-                                <th>№</th>
-                                <th>Дата</th>
-                                <th class="actions">Действия</th>
-                            </tr>
-                        </thead>
+                        <thead><tr><th>Название</th><th>№</th><th>Дата</th><th class="actions">Действия</th></tr></thead>
                         <tbody id="savedBody"></tbody>
                     </table>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-brand" data-bs-dismiss="modal">Закрыть</button>
-            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-brand" data-bs-dismiss="modal">Закрыть</button></div>
         </div>
     </div>
 </div>
@@ -704,30 +534,17 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-2">
-                <div id="pdfPreviewContainer">
-                    <div class="pdf-loading">
-                        <span class="spinner-border spinner-border-sm me-2"></span>
-                        Загружаем предпросмотр…
-                    </div>
-                </div>
+                <div id="pdfPreviewContainer"><div class="pdf-loading"><span class="spinner-border spinner-border-sm me-2"></span>Загружаем предпросмотр…</div></div>
             </div>
             <div class="modal-footer justify-content-between flex-wrap gap-2">
                 <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-sm btn-outline-secondary" id="previewZoomOut" title="Уменьшить">
-                        <i class="fas fa-search-minus"></i>
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" id="previewZoomFit" title="По ширине">
-                        <i class="fas fa-arrows-alt-h"></i> По ширине
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" id="previewZoomIn" title="Увеличить">
-                        <i class="fas fa-search-plus"></i>
-                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="previewZoomOut" title="Уменьшить"><i class="fas fa-search-minus"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="previewZoomFit" title="По ширине"><i class="fas fa-arrows-alt-h"></i> По ширине</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="previewZoomIn" title="Увеличить"><i class="fas fa-search-plus"></i></button>
                 </div>
                 <div class="d-flex gap-2">
                     <button type="button" class="btn btn-link text-secondary" data-bs-dismiss="modal">Закрыть</button>
-                    <button type="button" class="btn btn-brand" id="previewDownload">
-                        <i class="fas fa-download me-1"></i>Скачать PDF
-                    </button>
+                    <button type="button" class="btn btn-brand" id="previewDownload"><i class="fas fa-download me-1"></i>Скачать PDF</button>
                 </div>
             </div>
         </div>
@@ -737,10 +554,7 @@
 <div class="modal fade" id="blockModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-fullscreen-sm-down">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="blockModalTitle">Новый блок</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
+            <div class="modal-header"><h5 class="modal-title" id="blockModalTitle">Новый блок</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
             <div class="modal-body">
                 <label class="form-label small">Название блока *</label>
                 <input class="form-control" id="blockName" placeholder="Например: Черновые работы">
@@ -757,35 +571,19 @@
 <div class="modal fade" id="itemModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="itemModalTitle">Позиция сметы</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
+            <div class="modal-header"><h5 class="modal-title" id="itemModalTitle">Позиция сметы</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
             <div class="modal-body">
                 <div id="itemBlockInfo" class="alert alert-info d-none py-2 mb-3"></div>
-                <div class="mb-3">
-                    <label class="form-label small">Наименование *</label>
-                    <input class="form-control" id="itemName" placeholder="Товар, услуга или работа">
-                    <div class="invalid-feedback">Введите наименование</div>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label small">Описание</label>
-                    <textarea class="form-control" id="itemDesc" rows="2"></textarea>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label small">Артикул</label>
-                    <input class="form-control" id="itemSku" placeholder="Укажите артикул">
-                </div>
+                <div class="mb-3"><label class="form-label small">Наименование *</label><input class="form-control" id="itemName" placeholder="Товар, услуга или работа"><div class="invalid-feedback">Введите наименование</div></div>
+                <div class="mb-3"><label class="form-label small">Описание</label><textarea class="form-control" id="itemDesc" rows="2"></textarea></div>
+                <div class="mb-3"><label class="form-label small">Артикул</label><input class="form-control" id="itemSku" placeholder="Укажите артикул"></div>
                 <div class="row g-2 mb-3">
                     <div class="col-6"><label class="form-label small">Ед. изм.</label>
                         <select class="form-select" id="itemUnit">
-                            <option>шт</option><option>м²</option><option>м³</option>
-                            <option>пог.м</option><option>кг</option><option>усл</option><option>час</option><option>рулон</option><option>комплект</option>
+                            <option>шт</option><option>м²</option><option>м³</option><option>пог.м</option><option>кг</option><option>усл</option><option>час</option><option>рулон</option><option>комплект</option>
                         </select>
                     </div>
-                    <div class="col-6"><label class="form-label small">Количество</label>
-                        <input class="form-control" id="itemQty" type="number" value="1" min="0" step="0.01">
-                    </div>
+                    <div class="col-6"><label class="form-label small">Количество</label><input class="form-control" id="itemQty" type="number" value="1" min="0" step="0.01"></div>
                 </div>
                 <div class="form-divider"><span>Финансовая информация</span></div>
                 <div class="row g-2">
@@ -794,9 +592,7 @@
                 </div>
             </div>
             <div class="modal-footer flex-wrap">
-                <button type="button" class="btn btn-outline-secondary me-auto" id="itemFromCatalog">
-                    <i class="fas fa-list me-1"></i>Из номенклатуры
-                </button>
+                <button type="button" class="btn btn-outline-secondary me-auto" id="itemFromCatalog"><i class="fas fa-list me-1"></i>Из номенклатуры</button>
                 <button type="button" class="btn btn-link text-secondary" data-bs-dismiss="modal">Отменить</button>
                 <button type="button" class="btn btn-brand" id="itemCreate">Создать строку</button>
             </div>
@@ -807,10 +603,7 @@
 <div class="modal fade" id="clientModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="clientModalTitle">Клиент сметы</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
+            <div class="modal-header"><h5 class="modal-title" id="clientModalTitle">Клиент сметы</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
             <div class="modal-body">
                 <input type="hidden" id="editingClientDbId">
                 <input type="hidden" id="clientModalMode" value="estimate">
@@ -848,12 +641,8 @@
             </div>
             <div class="modal-footer client-footer">
                 <div class="client-footer-left">
-                    <button type="button" class="btn btn-outline-brand btn-sm" id="btnPickExistingClient">
-                        <i class="fas fa-address-book me-1"></i>Из существующих
-                    </button>
-                    <button type="button" class="btn btn-outline-green btn-sm d-none" id="btnSaveClientAsNew">
-                        <i class="fas fa-copy me-1"></i>Как нового
-                    </button>
+                    <button type="button" class="btn btn-outline-brand btn-sm" id="btnPickExistingClient"><i class="fas fa-address-book me-1"></i>Из существующих</button>
+                    <button type="button" class="btn btn-outline-green btn-sm d-none" id="btnSaveClientAsNew"><i class="fas fa-copy me-1"></i>Как нового</button>
                 </div>
                 <div class="client-footer-right">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Отменить</button>
@@ -867,34 +656,20 @@
 <div class="modal fade" id="clientsModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Клиенты</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
+            <div class="modal-header"><h5 class="modal-title">Клиенты</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
             <div class="modal-body">
-                <div class="clients-hint">
-                    <i class="fas fa-info-circle me-1"></i>
-                    Нажмите на клиента, чтобы открыть его карточку
-                </div>
+                <div class="clients-hint"><i class="fas fa-info-circle me-1"></i>Нажмите на клиента, чтобы открыть его карточку</div>
                 <div class="d-flex gap-2 mb-3 flex-wrap align-items-center">
-                    <button type="button" class="btn btn-sm btn-accent" id="btnAddClient">
-                        <i class="fas fa-plus me-1"></i>Добавить клиента
-                    </button>
-                    <div class="flex-grow-1" style="min-width:200px">
-                        <input type="search" class="form-control form-control-sm" id="clientsSearch" placeholder="Поиск по имени или организации…">
-                    </div>
+                    <button type="button" class="btn btn-sm btn-accent" id="btnAddClient"><i class="fas fa-plus me-1"></i>Добавить клиента</button>
+                    <div class="flex-grow-1" style="min-width:200px"><input type="search" class="form-control form-control-sm" id="clientsSearch" placeholder="Поиск по имени или организации…"></div>
                     <span class="text-muted small" id="clientsCount"></span>
                 </div>
                 <div id="clientsListWrap">
-                    <div class="text-center text-muted py-4" id="clientsLoading">
-                        <span class="spinner-border spinner-border-sm me-2"></span>Загружаем клиентов…
-                    </div>
+                    <div class="text-center text-muted py-4" id="clientsLoading"><span class="spinner-border spinner-border-sm me-2"></span>Загружаем клиентов…</div>
                     <div id="clientsList"></div>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-brand" data-bs-dismiss="modal">Закрыть</button>
-            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-brand" data-bs-dismiss="modal">Закрыть</button></div>
         </div>
     </div>
 </div>
@@ -902,10 +677,7 @@
 <div class="modal fade" id="clientCardModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="clientCardModalTitle">Карточка клиента</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
+            <div class="modal-header"><h5 class="modal-title" id="clientCardModalTitle">Карточка клиента</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
             <div class="modal-body">
                 <div id="clientCardError" class="alert alert-danger d-none py-2"></div>
                 <div id="clientCardSuccess" class="alert alert-success d-none py-2"></div>
@@ -942,11 +714,7 @@
                     <div class="col-6"><label class="form-label small">БИК</label><input class="form-control" id="ccBankBik" maxlength="9"></div>
                 </div>
                 <div class="form-divider"><span>Сметы с этим клиентом</span></div>
-                <div id="clientEstimatesList">
-                    <div class="text-center text-muted py-3">
-                        <span class="spinner-border spinner-border-sm me-2"></span>Загружаем сметы…
-                    </div>
-                </div>
+                <div id="clientEstimatesList"><div class="text-center text-muted py-3"><span class="spinner-border spinner-border-sm me-2"></span>Загружаем сметы…</div></div>
             </div>
             <div class="modal-footer client-footer">
                 <div class="client-footer-left"></div>
@@ -962,19 +730,12 @@
 <div class="modal fade" id="pickExistingClientModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Выбрать клиента из базы</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
+            <div class="modal-header"><h5 class="modal-title">Выбрать клиента из базы</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
             <div class="modal-body">
-                <div class="mb-3">
-                    <input type="search" class="form-control form-control-sm" id="pickExistingSearch" placeholder="Поиск по имени или организации…">
-                </div>
+                <div class="mb-3"><input type="search" class="form-control form-control-sm" id="pickExistingSearch" placeholder="Поиск по имени или организации…"></div>
                 <div id="pickExistingList"></div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-link text-secondary" data-bs-dismiss="modal">Закрыть</button>
-            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-link text-secondary" data-bs-dismiss="modal">Закрыть</button></div>
         </div>
     </div>
 </div>
@@ -982,35 +743,29 @@
 <div class="modal fade" id="settingsModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Настройки</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
+            <div class="modal-header"><h5 class="modal-title">Настройки</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
             <div class="modal-body">
                 <div class="form-divider"><span>Налоги</span></div>
-                <div class="setting-row">
+                <div class="setting-row d-flex justify-content-between align-items-center">
                     <label class="form-label" for="taxToggleSwitch">Учитывать налог</label>
-                    <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" role="switch" id="taxToggleSwitch" checked>
-                    </div>
+                    <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="taxToggleSwitch" checked></div>
                 </div>
                 <div class="row g-2 align-items-end mt-2" id="taxFields">
                     <div class="col-7"><label class="form-label small">Название налога</label><input class="form-control" id="taxName" placeholder="УСН (6%)" value="УСН (6%)"></div>
                     <div class="col-3"><label class="form-label small">Ставка, %</label><input class="form-control" id="taxRate" type="number" value="6"></div>
                     <div class="col-2"><button type="button" class="btn btn-outline-success w-100" id="addTaxBtn"><i class="fas fa-check"></i></button></div>
                 </div>
-
                 <div class="form-divider mt-4"><span>Оформление PDF</span></div>
-                <div class="setting-row">
+                <div class="setting-row d-flex justify-content-between align-items-center">
                     <label class="form-label" for="pdfBgColor">Цвет фона страницы</label>
                     <input type="color" class="form-control form-control-color" id="pdfBgColor" value="#FFFFFF" style="width: 60px; padding: 2px;">
                 </div>
-                <div class="setting-row flex-column align-items-start gap-2">
+                <div class="setting-row d-flex flex-column align-items-start gap-2 mt-2">
                     <label class="form-label" for="pdfLogoSize">Размер логотипа, мм</label>
                     <input type="range" class="form-range" id="pdfLogoSize" min="30" max="120" step="5" value="60" style="width: 100%;">
                     <small class="text-muted" id="pdfLogoSizeLabel">60 мм</small>
                 </div>
-                <div class="setting-row flex-column align-items-start gap-2">
+                <div class="setting-row d-flex flex-column align-items-start gap-2 mt-2">
                     <label class="form-label" for="pdfFontSelect">Шрифт в PDF</label>
                     <select class="form-select" id="pdfFontSelect">
                         <option value="montserrat">Montserrat</option>
@@ -1019,42 +774,14 @@
                     </select>
                     <small class="text-muted" id="pdfFontHint">Montserrat — фирменный. Arial и Times встроены в PDF.</small>
                 </div>
-
                 <div class="form-divider mt-4"><span>Формирование PDF</span></div>
-                <div class="setting-row">
-                    <label class="form-label" for="pdfShowLogo">Выводить логотип</label>
-                    <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" role="switch" id="pdfShowLogo" checked>
-                    </div>
-                </div>
-                <div class="setting-row">
-                    <label class="form-label" for="pdfShowDirector">Выводить ФИО руководителя</label>
-                    <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" role="switch" id="pdfShowDirector" checked>
-                    </div>
-                </div>
-                <div class="setting-row">
-                    <label class="form-label" for="pdfShowEmail">Выводить почту компании</label>
-                    <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" role="switch" id="pdfShowEmail" checked>
-                    </div>
-                </div>
-                <div class="setting-row">
-                    <label class="form-label" for="pdfShowPhone">Выводить телефон компании</label>
-                    <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" role="switch" id="pdfShowPhone" checked>
-                    </div>
-                </div>
-                <div class="setting-row">
-                    <label class="form-label" for="pdfShowBlocks">Выводить сумму по блокам</label>
-                    <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" role="switch" id="pdfShowBlocks" checked>
-                    </div>
-                </div>
+                <div class="setting-row d-flex justify-content-between align-items-center"><label class="form-label" for="pdfShowLogo">Выводить логотип</label><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="pdfShowLogo" checked></div></div>
+                <div class="setting-row d-flex justify-content-between align-items-center"><label class="form-label" for="pdfShowDirector">Выводить ФИО руководителя</label><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="pdfShowDirector" checked></div></div>
+                <div class="setting-row d-flex justify-content-between align-items-center"><label class="form-label" for="pdfShowEmail">Выводить почту компании</label><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="pdfShowEmail" checked></div></div>
+                <div class="setting-row d-flex justify-content-between align-items-center"><label class="form-label" for="pdfShowPhone">Выводить телефон компании</label><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="pdfShowPhone" checked></div></div>
+                <div class="setting-row d-flex justify-content-between align-items-center"><label class="form-label" for="pdfShowBlocks">Выводить сумму по блокам</label><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="pdfShowBlocks" checked></div></div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-brand" data-bs-dismiss="modal">Готово</button>
-            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-brand" data-bs-dismiss="modal">Готово</button></div>
         </div>
     </div>
 </div>
@@ -1062,38 +789,21 @@
 <div class="modal fade" id="itemSelectModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Номенклатура</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
+            <div class="modal-header"><h5 class="modal-title">Номенклатура</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
             <div class="modal-body">
                 <div class="d-flex gap-2 mb-3 flex-wrap align-items-center">
-                    <button type="button" class="btn btn-sm btn-accent" id="btnCatalogAdd">
-                        <i class="fas fa-plus me-1"></i>Добавить в номенклатуру
-                    </button>
-                    <div class="flex-grow-1" style="min-width:200px">
-                        <input type="search" class="form-control form-control-sm" id="catalogSearch" placeholder="Поиск по наименованию…">
-                    </div>
+                    <button type="button" class="btn btn-sm btn-accent" id="btnCatalogAdd"><i class="fas fa-plus me-1"></i>Добавить в номенклатуру</button>
+                    <div class="flex-grow-1" style="min-width:200px"><input type="search" class="form-control form-control-sm" id="catalogSearch" placeholder="Поиск по наименованию…"></div>
                     <span class="text-muted small" id="catalogCount"></span>
                 </div>
                 <div class="table-responsive">
                     <table class="estimate-table catalog-table">
-                        <thead>
-                            <tr>
-                                <th>НАИМ.</th>
-                                <th>АРТ.</th>
-                                <th>Ед.</th>
-                                <th class="num">Цена</th>
-                                <th class="actions"></th>
-                            </tr>
-                        </thead>
+                        <thead><tr><th>НАИМ.</th><th>АРТ.</th><th>Ед.</th><th class="num">Цена</th><th class="actions"></th></tr></thead>
                         <tbody id="catalogBody"></tbody>
                     </table>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-brand" data-bs-dismiss="modal">Закрыть</button>
-            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-brand" data-bs-dismiss="modal">Закрыть</button></div>
         </div>
     </div>
 </div>
@@ -1101,33 +811,17 @@
 <div class="modal fade" id="catalogItemModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="catalogItemModalTitle">Новая позиция номенклатуры</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
+            <div class="modal-header"><h5 class="modal-title" id="catalogItemModalTitle">Новая позиция номенклатуры</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
             <div class="modal-body">
-                <div class="mb-3">
-                    <label class="form-label small">Наименование *</label>
-                    <input class="form-control" id="catName" placeholder="Наименование">
-                    <div class="invalid-feedback">Введите наименование</div>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label small">Артикул</label>
-                    <input class="form-control" id="catSku" placeholder="Артикул">
-                </div>
+                <div class="mb-3"><label class="form-label small">Наименование *</label><input class="form-control" id="catName" placeholder="Наименование"><div class="invalid-feedback">Введите наименование</div></div>
+                <div class="mb-3"><label class="form-label small">Артикул</label><input class="form-control" id="catSku" placeholder="Артикул"></div>
                 <div class="row g-2 mb-3">
-                    <div class="col-6">
-                        <label class="form-label small">Ед. изм.</label>
+                    <div class="col-6"><label class="form-label small">Ед. изм.</label>
                         <select class="form-select" id="catUnit">
-                            <option>шт</option><option>м²</option><option>м³</option>
-                            <option>пог.м</option><option>кг</option><option>усл</option>
-                            <option>час</option><option>рулон</option><option>комплект</option>
+                            <option>шт</option><option>м²</option><option>м³</option><option>пог.м</option><option>кг</option><option>усл</option><option>час</option><option>рулон</option><option>комплект</option>
                         </select>
                     </div>
-                    <div class="col-6">
-                        <label class="form-label small">Цена</label>
-                        <input class="form-control" id="catPrice" type="number" value="0" min="0" step="0.01">
-                    </div>
+                    <div class="col-6"><label class="form-label small">Цена</label><input class="form-control" id="catPrice" type="number" value="0" min="0" step="0.01"></div>
                 </div>
             </div>
             <div class="modal-footer">
@@ -1141,14 +835,8 @@
 <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-sm">
         <div class="modal-content">
-            <div class="modal-header bg-danger text-white">
-                <h5 class="modal-title" id="confirmModalTitle">Подтверждение</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body text-center py-4">
-                <i class="fas fa-exclamation-triangle text-danger fa-3x mb-3"></i>
-                <div id="confirmModalMessage">Вы уверены?</div>
-            </div>
+            <div class="modal-header bg-danger text-white"><h5 class="modal-title" id="confirmModalTitle">Подтверждение</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body text-center py-4"><i class="fas fa-exclamation-triangle text-danger fa-3x mb-3"></i><div id="confirmModalMessage">Вы уверены?</div></div>
             <div class="modal-footer justify-content-center">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
                 <button type="button" class="btn btn-danger" id="confirmModalBtn">Да, удалить</button>
@@ -1160,15 +848,8 @@
 <div class="modal fade" id="clearConfirmModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-sm">
         <div class="modal-content">
-            <div class="modal-header bg-danger text-white">
-                <h5 class="modal-title">Очистка</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body text-center py-4">
-                <i class="fas fa-exclamation-triangle text-danger fa-3x mb-3"></i>
-                <h6>Вы уверены, что хотите очистить все поля?</h6>
-                <p class="text-muted small mb-0">Сохранённые сметы в облаке останутся, но текущие изменения будут удалены.</p>
-            </div>
+            <div class="modal-header bg-danger text-white"><h5 class="modal-title">Очистка</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body text-center py-4"><i class="fas fa-exclamation-triangle text-danger fa-3x mb-3"></i><h6>Вы уверены, что хотите очистить все поля?</h6><p class="text-muted small mb-0">Сохранённые сметы в облаке останутся, но текущие изменения будут удалены.</p></div>
             <div class="modal-footer justify-content-center">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
                 <button type="button" class="btn btn-danger" id="confirmClearBtn">Да, очистить</button>
@@ -1187,22 +868,14 @@
                 <h5 class="modal-title text-center mb-4" id="authTitle">Вход</h5>
                 <div id="authError" class="alert alert-danger d-none py-2"></div>
                 <div id="authInfo" class="alert alert-info d-none py-2"></div>
-                <div class="mb-3">
-                    <label class="form-label small">E-mail</label>
-                    <input type="email" class="form-control" id="authEmail" autocomplete="email" placeholder="you@example.com">
-                </div>
-                <div class="mb-3">
-                    <label class="form-label small">Пароль</label>
-                    <input type="password" class="form-control" id="authPassword" autocomplete="current-password" placeholder="Минимум 8 символов">
-                </div>
+                <div class="mb-3"><label class="form-label small">E-mail</label><input type="email" class="form-control" id="authEmail" autocomplete="email" placeholder="you@example.com"></div>
+                <div class="mb-3"><label class="form-label small">Пароль</label><input type="password" class="form-control" id="authPassword" autocomplete="current-password" placeholder="Минимум 8 символов"></div>
                 <div class="d-flex justify-content-between align-items-center small">
                     <button type="button" class="btn btn-link p-0 text-decoration-none" id="authSwitchMode">Регистрация</button>
                     <button type="button" class="btn btn-link p-0 text-secondary text-decoration-none" id="authForgot">Забыли пароль?</button>
                 </div>
             </div>
-            <div class="modal-footer border-0">
-                <button type="button" class="btn btn-brand w-100 py-2" id="authSubmit">Войти</button>
-            </div>
+            <div class="modal-footer border-0"><button type="button" class="btn btn-brand w-100 py-2" id="authSubmit">Войти</button></div>
         </div>
     </div>
 </div>
@@ -1210,39 +883,22 @@
 <div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Настройки профиля</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
+            <div class="modal-header"><h5 class="modal-title">Настройки профиля</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
             <div class="modal-body">
                 <div id="profileError" class="alert alert-danger d-none py-2"></div>
                 <div id="profileSuccess" class="alert alert-success d-none py-2"></div>
                 <div class="d-flex justify-content-between align-items-center mb-4 p-3 bg-light rounded border">
                     <div class="d-flex align-items-center gap-2 overflow-hidden">
                         <i class="fas fa-user-circle fa-2x text-secondary flex-shrink-0"></i>
-                        <div class="text-truncate">
-                            <div class="small text-muted">Вы вошли как:</div>
-                            <strong id="profileEmailDisplay" class="text-truncate d-block" style="max-width: 150px;">—</strong>
-                        </div>
+                        <div class="text-truncate"><div class="small text-muted">Вы вошли как:</div><strong id="profileEmailDisplay" class="text-truncate d-block" style="max-width: 150px;">—</strong></div>
                     </div>
-                    <button type="button" class="btn btn-sm btn-outline-danger flex-shrink-0" id="btnLogoutProfile">
-                        <i class="fas fa-sign-out-alt me-1"></i>Выйти
-                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger flex-shrink-0" id="btnLogoutProfile"><i class="fas fa-sign-out-alt me-1"></i>Выйти</button>
                 </div>
                 <div class="form-divider"><span>Руководитель</span></div>
-                <div class="mb-3">
-                    <label class="form-label small">ФИО руководителя (как в PDF)</label>
-                    <input class="form-control" id="profDirector" placeholder="Иванов Иван Иванович">
-                </div>
+                <div class="mb-3"><label class="form-label small">ФИО руководителя (как в PDF)</label><input class="form-control" id="profDirector" placeholder="Иванов Иван Иванович"></div>
                 <div class="row g-2 mb-3">
-                    <div class="col-md-6">
-                        <label class="form-label small">Телефон</label>
-                        <input class="form-control" id="profPhone" type="tel" placeholder="+7 (999) 999-99-99" maxlength="18" inputmode="tel">
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label small">E-mail</label>
-                        <input class="form-control" id="profEmail" type="email" placeholder="info@company.ru" autocomplete="email">
-                    </div>
+                    <div class="col-md-6"><label class="form-label small">Телефон</label><input class="form-control" id="profPhone" type="tel" placeholder="+7 (999) 999-99-99" maxlength="18" inputmode="tel"></div>
+                    <div class="col-md-6"><label class="form-label small">E-mail</label><input class="form-control" id="profEmail" type="email" placeholder="info@company.ru" autocomplete="email"></div>
                 </div>
                 <div class="form-divider"><span>Логотип</span></div>
                 <div class="mb-3">
@@ -1254,9 +910,7 @@
                     <label class="form-label small">Текущий логотип:</label><br>
                     <div class="d-flex align-items-center gap-2 mt-2">
                         <img id="profLogoPreview" src="" alt="Логотип" style="max-height:80px; border:1px solid #e3e6ed; border-radius:8px; padding:4px; background:#fff;">
-                        <button type="button" class="btn btn-sm btn-outline-danger" id="btnRemoveLogo">
-                            <i class="far fa-trash-alt me-1"></i>Удалить
-                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" id="btnRemoveLogo"><i class="far fa-trash-alt me-1"></i>Удалить</button>
                     </div>
                 </div>
             </div>
@@ -1284,6 +938,7 @@ const LS_KEY = 'estimates_v1';
 const LS_DRAFT = 'estimates_draft_v1';
 const LS_CATALOG = 'estimates_catalog_v1';
 const LS_SETTINGS = 'estimates_settings_v1';
+const LS_SUBSCRIPTION = 'estimates_subscription_v1';
 
 function loadGlobalSettings() { try { const raw = localStorage.getItem(LS_SETTINGS); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
 function saveGlobalSettings() {
@@ -1311,7 +966,8 @@ const state = {
     client: null, currentEstimateId: null,
     pdfShowDirector: true, pdfShowEmail: true, pdfShowPhone: true, pdfShowBlocks: true,
     pdfShowLogo: true,
-    pdfBgColor: '#FFFFFF', pdfLogoSize: 60, pdfFont: 'montserrat'
+    pdfBgColor: '#FFFFFF', pdfLogoSize: 60, pdfFont: 'montserrat',
+    discountEnabled: false, discountType: 'percent', discountValue: 0
 };
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -1323,7 +979,6 @@ let currentSubscription = null;
 let userProfile = null;
 let savedClients = [];
 
-// ==== Бонус 1: dirty-флаг ====
 let isDirty = false;
 function markDirty() {
     if (isDirty) return;
@@ -1337,10 +992,37 @@ function markClean() {
     if (b) b.classList.add('d-none');
 }
 
-// ============================================================
-// FIX 1: sbFetch больше не откатывается на publishable-key,
-//        а требует реальную сессию. getAuthToken удалён.
-// ============================================================
+// ============ Subscription helpers ============
+function cacheSubscription(sub) { try { localStorage.setItem(LS_SUBSCRIPTION, JSON.stringify(sub)); } catch (e) {} }
+function loadCachedSubscription() { try { const raw = localStorage.getItem(LS_SUBSCRIPTION); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
+
+function hasActiveAccess() {
+    if (!currentUser) return false;
+    const now = new Date();
+    if (currentSubscription) {
+        const s = currentSubscription;
+        const expires = s.expires_at ? new Date(s.expires_at) : null;
+        const activeStatus = s.status === 'active' || s.status === 'trial';
+        return activeStatus && (!expires || expires > now);
+    }
+    const created = currentUser.created_at ? new Date(currentUser.created_at) : null;
+    if (created) {
+        const trialEnd = new Date(created.getTime() + 7 * 24 * 60 * 60 * 1000);
+        if (now < trialEnd) return true;
+    }
+    return false;
+}
+
+function requireSubscription(actionLabel) {
+    if (!currentUser) { showToast('Войдите в аккаунт'); showModal(authModalEl); return false; }
+    if (!hasActiveAccess()) {
+        showToast((actionLabel ? actionLabel + ': ' : '') + 'требуется активная подписка');
+        openPricingModal();
+        return false;
+    }
+    return true;
+}
+
 async function sbFetch(path, opts = {}) {
     let session = null;
     try { const res = await sb.auth.getSession(); session = res.data?.session || null; }
@@ -1394,9 +1076,6 @@ async function cloudUpdateClient(id, client) {
 }
 async function cloudDeleteClient(id) { if (!currentUser) throw new Error('Не авторизован'); return await sbFetch('clients?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }); }
 
-// ============================================================
-// FIX 2: точное совпадение (без includes), приоритет по _dbId/clientId
-// ============================================================
 async function cloudEstimatesByClient(client) {
     if (!currentUser || !client) return [];
     try {
@@ -1408,9 +1087,7 @@ async function cloudEstimatesByClient(client) {
         return all.filter(e => {
             const c = e.payload && e.payload.client;
             if (!c) return false;
-            // 1) точное совпадение по идентификатору из БД (приоритет)
             if (clientId && (c._dbId === clientId || c.clientId === clientId)) return true;
-            // 2) точное совпадение по ФИО или организации (без includes)
             const fio = (c.fullName || [c.lastName, c.firstName, c.middleName].filter(Boolean).join(' ')).toLowerCase().trim();
             const org = (c.orgName || '').toLowerCase().trim();
             if (clientFullName && fio === clientFullName) return true;
@@ -1418,6 +1095,19 @@ async function cloudEstimatesByClient(client) {
             return false;
         });
     } catch (e) { console.warn(e); return []; }
+}
+
+async function getNextEstimateNumber() {
+    try {
+        const rows = await sbFetch('estimates?select=number');
+        if (Array.isArray(rows)) {
+            const nums = rows.map(r => parseInt(String(r.number || '0').replace(/\D/g, ''), 10) || 0);
+            return String((nums.length ? Math.max(...nums) : 0) + 1);
+        }
+    } catch (e) {}
+    const list = loadAllSaved();
+    const nums = list.map(x => parseInt(String(x.number || '0').replace(/\D/g, ''), 10) || 0);
+    return String((nums.length ? Math.max(...nums) : 0) + 1);
 }
 
 function loadAllSaved() { try { const raw = localStorage.getItem(LS_KEY); return raw ? JSON.parse(raw) : []; } catch (e) { return []; } }
@@ -1555,7 +1245,6 @@ function askConfirm(message, title = 'Подтверждение', okText = 'Д�
         const onHide = () => finish(false);
         okBtn.addEventListener('click', onOk);
         modalEl.addEventListener('hidden.bs.modal', onHide);
-        // П.2: гарантированно поверх остальных модалок
         modalEl.style.zIndex = 2000;
         const bds = document.querySelectorAll('.modal-backdrop');
         if (bds.length) bds[bds.length - 1].style.zIndex = 1990;
@@ -1658,14 +1347,17 @@ function renderItems() {
 
 function renderItemRow(it, displayIndex, isBlock, blockId, itemIndex, nodeIdx) {
     const editBtn = isBlock
-        ? `<button type="button" class="btn btn-sm btn-outline-secondary" data-action="edit-item" data-block-id="${blockId}" data-item-index="${itemIndex}"><i class="fas fa-pen"></i></button>`
-        : `<button type="button" class="btn btn-sm btn-outline-secondary" data-action="edit-item" data-node="${nodeIdx}"><i class="fas fa-pen"></i></button>`;
+        ? `<button type="button" class="btn btn-sm btn-outline-secondary" data-action="edit-item" data-block-id="${blockId}" data-item-index="${itemIndex}" title="Редактировать"><i class="fas fa-pen"></i></button>`
+        : `<button type="button" class="btn btn-sm btn-outline-secondary" data-action="edit-item" data-node="${nodeIdx}" title="Редактировать"><i class="fas fa-pen"></i></button>`;
+    const copyBtn = isBlock
+        ? `<button type="button" class="btn btn-sm btn-outline-secondary" data-action="copy-item" data-block-id="${blockId}" data-item-index="${itemIndex}" title="Копировать"><i class="fas fa-copy"></i></button>`
+        : `<button type="button" class="btn btn-sm btn-outline-secondary" data-action="copy-item" data-node="${nodeIdx}" title="Копировать"><i class="fas fa-copy"></i></button>`;
     const plusBtn = isBlock
         ? `<button type="button" class="btn btn-sm btn-brand" data-action="save-to-catalog" data-block-id="${blockId}" data-item-index="${itemIndex}" title="Сохранить в номенклатуру"><i class="fas fa-plus"></i></button>`
         : `<button type="button" class="btn btn-sm btn-brand" data-action="save-to-catalog" data-node="${nodeIdx}" title="Сохранить в номенклатуру"><i class="fas fa-plus"></i></button>`;
     const delBtn = isBlock
-        ? `<button type="button" class="btn btn-sm btn-outline-danger" data-action="del-item" data-block-id="${blockId}" data-item-index="${itemIndex}"><i class="far fa-trash"></i></button>`
-        : `<button type="button" class="btn btn-sm btn-outline-danger" data-action="del-item" data-node="${nodeIdx}"><i class="far fa-trash"></i></button>`;
+        ? `<button type="button" class="btn btn-sm btn-outline-danger" data-action="del-item" data-block-id="${blockId}" data-item-index="${itemIndex}" title="Удалить"><i class="far fa-trash"></i></button>`
+        : `<button type="button" class="btn btn-sm btn-outline-danger" data-action="del-item" data-node="${nodeIdx}" title="Удалить"><i class="far fa-trash"></i></button>`;
     return `
         <tr class="${isBlock ? 'item-in-block' : ''}">
             <td class="col-name"><span class="item-index">${displayIndex}</span><span class="fw-semibold">${escapeHtml(it.name)}</span>
@@ -1677,20 +1369,80 @@ function renderItemRow(it, displayIndex, isBlock, blockId, itemIndex, nodeIdx) {
             <td class="col-price num d-none d-md-table-cell">${fmt(it.price)}</td>
             <td class="col-sum num fw-semibold d-none d-md-table-cell">${fmt(it.qty * it.price)}</td>
             <td class="col-price-sum num d-md-none"><div class="price-val">${fmt(it.price)}</div><div class="sum-val fw-semibold">${fmt(it.qty * it.price)}</div></td>
-            <td class="actions"><div class="actions-wrapper">${editBtn}${plusBtn}${delBtn}</div></td>
+            <td class="actions"><div class="actions-wrapper">${editBtn}${copyBtn}${plusBtn}${delBtn}</div></td>
         </tr>`;
 }
 
 function updateTotals() {
     const sum = allItems().reduce((a, it) => a + it.qty * it.price, 0);
-    const tax = state.taxEnabled ? sum * state.taxRate / 100 : 0;
+    let discountAmount = 0;
+    if (state.discountEnabled && state.discountValue > 0) {
+        if (state.discountType === 'percent') discountAmount = sum * state.discountValue / 100;
+        else discountAmount = Math.min(state.discountValue, sum);
+    }
+    const taxBase = sum - discountAmount;
+    const tax = state.taxEnabled ? taxBase * state.taxRate / 100 : 0;
     document.getElementById('sumItems').textContent = fmt(sum);
-    document.getElementById('sumDiscount').textContent = fmt(0);
+    const sd = document.getElementById('sumDiscount');
+    if (sd) sd.textContent = discountAmount > 0 ? '−' + fmt(discountAmount) : fmt(0);
     document.getElementById('sumTax').textContent = fmt(tax);
-    document.getElementById('sumTotal').textContent = fmt(sum + tax);
+    document.getElementById('sumTotal').textContent = fmt(taxBase + tax);
     document.getElementById('taxLabel').textContent = state.taxName || 'Налог';
     document.getElementById('taxRow').style.display = state.taxEnabled ? '' : 'none';
 }
+
+function syncDiscountUI() {
+    const tgl = document.getElementById('discountToggle');
+    const val = document.getElementById('discountValue');
+    const typ = document.getElementById('discountType');
+    if (!tgl) return;
+    tgl.checked = !!state.discountEnabled;
+    val.value = state.discountValue || 0;
+    typ.value = state.discountType || 'percent';
+    val.disabled = !state.discountEnabled;
+    typ.disabled = !state.discountEnabled;
+}
+
+// ============ Pricing / payment stub ============
+function openPricingModal() {
+    const info = document.getElementById('pricingInfo');
+    if (!currentUser) {
+        info.textContent = 'Войдите в аккаунт, чтобы оформить подписку.';
+        info.classList.remove('d-none');
+    } else if (currentSubscription && hasActiveAccess()) {
+        const exp = currentSubscription.expires_at ? new Date(currentSubscription.expires_at).toLocaleDateString('ru-RU') : '—';
+        const planName = currentSubscription.plan === 'trial' ? 'Пробный' : (currentSubscription.plan === 'year' ? 'Год' : 'Месяц');
+        info.textContent = `Текущий тариф: ${planName}. Действует до ${exp}.`;
+        info.classList.remove('d-none');
+    } else {
+        info.classList.add('d-none');
+    }
+    showModal(document.getElementById('pricingModal'));
+}
+
+async function startPayment(plan) {
+    if (!currentUser) { showToast('Войдите в аккаунт'); showModal(authModalEl); return; }
+    // TODO: интеграция с YooKassa через Supabase Edge Function.
+    // Ожидаемая схема:
+    // 1. POST /functions/v1/create-payment { plan, return_url }
+    // 2. Сервер создаёт платёж в YooKassa, возвращает { confirmation_url }
+    // 3. Открываем confirmation_url в WebView / новом окне
+    // 4. ЮKassa вызывает webhook /functions/v1/payment-webhook → обновляет subscriptions
+    // 5. Клиент при возврате фокуса перезапрашивает loadSubscription()
+    console.log('[payment] requested plan=' + plan + ' userId=' + currentUser.id);
+    showToast('Оплата будет доступна в ближайшем обновлении. Напишите нам для подключения.');
+}
+
+document.querySelectorAll('[data-plan]').forEach(btn => {
+    btn.addEventListener('click', () => startPayment(btn.dataset.plan));
+});
+
+document.getElementById('btnPricing').addEventListener('click', openPricingModal);
+document.getElementById('btnPricingMobile').addEventListener('click', () => {
+    const oc = bootstrap.Offcanvas.getInstance(document.getElementById('mobileSidebar'));
+    if (oc) oc.hide();
+    setTimeout(openPricingModal, 250);
+});
 
 function renderClientCard() {
     const wrap = document.getElementById('clientCard');
@@ -1714,7 +1466,6 @@ function renderClientCard() {
     if (mainName) mainName.textContent = fio || c.orgName || '— не выбран —';
 }
 
-// mode: 'estimate' (из сметы) или 'clients' (из раздела клиентов)
 function openClientModal(client = null, mode = 'estimate') {
     const c = client || state.client || {};
     document.getElementById('editingClientDbId').value = c._dbId || '';
@@ -1781,6 +1532,7 @@ document.getElementById('clientSave').addEventListener('click', async () => {
 
     if (isClientsMode) {
         if (!currentUser) { showToast('Войдите в аккаунт'); return; }
+        if (!requireSubscription('Сохранение клиента')) return;
         try {
             const payload = {
                 full_name: fullName || c.orgName,
@@ -1824,8 +1576,6 @@ document.getElementById('clientSave').addEventListener('click', async () => {
                 if (!exists) {
                     const inserted = await cloudInsertClient(payload);
                     if (inserted && inserted[0] && inserted[0].id) { state.client._dbId = inserted[0].id; saveDraft(); }
-                // ==== FIX 3: если клиент уже есть в базе — проставляем _dbId,
-                //             иначе смета не находила своего клиента ====
                 } else if (exists.id) {
                     state.client._dbId = exists.id;
                     saveDraft();
@@ -1847,6 +1597,7 @@ document.getElementById('btnSaveClientAsNew').addEventListener('click', async ()
     hideModal(document.getElementById('clientModal'));
     saveDraft(); markDirty();
     if (!currentUser) { showToast('Клиент применён к смете (без сохранения в базу)'); return; }
+    if (!requireSubscription('Сохранение клиента')) return;
     try {
         const inserted = await cloudInsertClient({
             full_name: fullName || c.orgName,
@@ -2142,6 +1893,7 @@ document.getElementById('clientCardSaveBtn').addEventListener('click', async () 
 });
 
 document.getElementById('btnAddClient').addEventListener('click', () => {
+    if (!requireSubscription('Создание клиента')) return;
     hideModal(document.getElementById('clientsModal'));
     setTimeout(() => {
         document.getElementById('editingClientDbId').value = '';
@@ -2193,6 +1945,21 @@ document.getElementById('pdfLogoSize').addEventListener('input', (e) => {
     saveDraft();
 });
 
+document.getElementById('discountToggle').addEventListener('change', (e) => {
+    state.discountEnabled = e.target.checked;
+    document.getElementById('discountValue').disabled = !state.discountEnabled;
+    document.getElementById('discountType').disabled = !state.discountEnabled;
+    updateTotals(); saveDraft(); markDirty();
+});
+document.getElementById('discountValue').addEventListener('input', (e) => {
+    state.discountValue = parseFloat(e.target.value) || 0;
+    updateTotals(); saveDraft(); markDirty();
+});
+document.getElementById('discountType').addEventListener('change', (e) => {
+    state.discountType = e.target.value;
+    updateTotals(); saveDraft(); markDirty();
+});
+
 document.getElementById('pdfFontSelect').addEventListener('change', async (e) => {
     state.pdfFont = e.target.value;
     saveDraft();
@@ -2201,21 +1968,11 @@ document.getElementById('pdfFontSelect').addEventListener('change', async (e) =>
     sel.classList.remove('is-invalid');
     const cfg = FONT_MAP[state.pdfFont];
     if (!cfg) return;
-    if (cfg.builtin) {
-        hint.textContent = 'Встроенный шрифт PDF — ' + cfg.name;
-        hint.style.color = '#198754';
-        return;
-    }
+    if (cfg.builtin) { hint.textContent = 'Встроенный шрифт PDF — ' + cfg.name; hint.style.color = '#198754'; return; }
     try {
         const r = await fetch(cfg.regular, { method: 'HEAD' });
-        if (!r.ok) {
-            sel.classList.add('is-invalid');
-            hint.textContent = 'Файл не найден в Supabase. Будет использован Arial.';
-            hint.style.color = 'var(--accent)';
-        } else {
-            hint.textContent = 'Шрифт доступен. Используется: Montserrat';
-            hint.style.color = '#198754';
-        }
+        if (!r.ok) { sel.classList.add('is-invalid'); hint.textContent = 'Файл не найден в Supabase. Будет использован Arial.'; hint.style.color = 'var(--accent)'; }
+        else { hint.textContent = 'Шрифт доступен. Используется: Montserrat'; hint.style.color = '#198754'; }
     } catch (err) {
         sel.classList.add('is-invalid');
         hint.textContent = 'Не удалось проверить шрифт. Проверьте интернет.';
@@ -2242,21 +1999,11 @@ document.getElementById('settingsModal').addEventListener('show.bs.modal', async
     sel.classList.remove('is-invalid');
     const cfg = FONT_MAP[state.pdfFont || 'montserrat'];
     if (!cfg) return;
-    if (cfg.builtin) {
-        hint.textContent = 'Встроенный шрифт PDF — ' + cfg.name;
-        hint.style.color = '#198754';
-        return;
-    }
+    if (cfg.builtin) { hint.textContent = 'Встроенный шрифт PDF — ' + cfg.name; hint.style.color = '#198754'; return; }
     try {
         const r = await fetch(cfg.regular, { method: 'HEAD' });
-        if (!r.ok) {
-            sel.classList.add('is-invalid');
-            hint.textContent = 'Файл не найден в Supabase. Будет использован Arial.';
-            hint.style.color = 'var(--accent)';
-        } else {
-            hint.textContent = 'Шрифт доступен. Используется: Montserrat';
-            hint.style.color = '#198754';
-        }
+        if (!r.ok) { sel.classList.add('is-invalid'); hint.textContent = 'Файл не найден в Supabase. Будет использован Arial.'; hint.style.color = 'var(--accent)'; }
+        else { hint.textContent = 'Шрифт доступен. Используется: Montserrat'; hint.style.color = '#198754'; }
     } catch (e) {}
 });
 
@@ -2361,6 +2108,27 @@ document.getElementById('itemsContainer').addEventListener('click', (e) => {
         const blockId = btn.dataset.blockId !== undefined ? parseInt(btn.dataset.blockId, 10) : null;
         const itemIndex = btn.dataset.itemIndex !== undefined ? parseInt(btn.dataset.itemIndex, 10) : parseInt(btn.dataset.node, 10);
         openItemModal({ mode: 'edit', blockId, itemIndex });
+    } else if (action === 'copy-item') {
+        const blockId = btn.dataset.blockId !== undefined ? parseInt(btn.dataset.blockId, 10) : null;
+        if (blockId != null) {
+            const block = state.structure.find(n => n.type === 'block' && n.id === blockId);
+            if (block) {
+                const idx = parseInt(btn.dataset.itemIndex, 10);
+                const orig = block.items[idx];
+                if (orig) {
+                    block.items.splice(idx + 1, 0, JSON.parse(JSON.stringify(orig)));
+                    showToast('Позиция скопирована');
+                }
+            }
+        } else {
+            const nodeIdx = parseInt(btn.dataset.node, 10);
+            const node = state.structure[nodeIdx];
+            if (node && node.type === 'item') {
+                state.structure.splice(nodeIdx + 1, 0, { type: 'item', data: JSON.parse(JSON.stringify(node.data)) });
+                showToast('Позиция скопирована');
+            }
+        }
+        renderItems(); saveDraft(); markDirty();
     } else if (action === 'save-to-catalog') {
         let item;
         if (btn.dataset.blockId !== undefined) {
@@ -2432,6 +2200,12 @@ document.querySelector('[data-bs-target="#itemSelectModal"]').addEventListener('
     }
 });
 
+document.getElementById('btnAutoNumber').addEventListener('click', async () => {
+    document.getElementById('estimateNumber').value = await getNextEstimateNumber();
+    saveDraft(); markDirty();
+    showToast('Номер обновлён');
+});
+
 function collectStateForStorage() {
     return {
         estimateNumber: document.getElementById('estimateNumber').value,
@@ -2444,10 +2218,12 @@ function collectStateForStorage() {
         blockSeq: state.blockSeq,
         client: state.client ? { ...state.client } : null,
         currentEstimateId: state.currentEstimateId,
+        discountEnabled: state.discountEnabled,
+        discountType: state.discountType,
+        discountValue: state.discountValue,
     };
 }
 
-// ==== FIX 4: защита от null payload (старые/битые записи) ====
 function applyStateFromStorage(payload) {
     payload = payload || {};
     document.getElementById('estimateNumber').value = payload.estimateNumber || '';
@@ -2459,11 +2235,14 @@ function applyStateFromStorage(payload) {
     state.blockSeq = payload.blockSeq || 0;
     state.client = payload.client || null;
     state.currentEstimateId = payload.currentEstimateId || null;
+    state.discountEnabled = !!payload.discountEnabled;
+    state.discountType = payload.discountType || 'percent';
+    state.discountValue = Number(payload.discountValue) || 0;
+    syncDiscountUI();
     renderItems(); renderClientCard();
     markClean();
 }
 
-// ==== FIX 5: защита от двойного клика по «Сохранить» / «Сохранить как новую» ====
 let _saveInProgress = false;
 async function saveCurrentEstimate() {
     if (_saveInProgress) return;
@@ -2486,6 +2265,14 @@ async function saveCurrentEstimate() {
             else list.unshift(localItem);
         } else { list.unshift(localItem); state.currentEstimateId = localItem.id; }
         saveAllSaved(list);
+
+        if (!hasActiveAccess()) {
+            saveGlobalSettings();
+            showToast('Сохранено локально. Для облака и PDF оформите подписку.');
+            openPricingModal();
+            return;
+        }
+
         try {
             if (isUpdate && !isLocalId) {
                 await cloudUpdate(state.currentEstimateId, localItem);
@@ -2510,8 +2297,10 @@ async function saveCurrentEstimate() {
 
 async function saveAsNewEstimate() {
     if (!currentUser) { showToast('Войдите в аккаунт'); showModal(authModalEl); return; }
+    if (!requireSubscription('Создание новой сметы')) return;
     if (_saveInProgress) return;
     state.currentEstimateId = null;
+    document.getElementById('estimateNumber').value = await getNextEstimateNumber();
     await saveCurrentEstimate();
     showToast('Создана новая смета (копия текущей)');
 }
@@ -2523,6 +2312,8 @@ function clearAllFields() {
     document.getElementById('paymentTerms').value = '';
     document.getElementById('deadlineTerms').value = '';
     state.structure = []; state.blockSeq = 0; state.client = null; state.currentEstimateId = null;
+    state.discountEnabled = false; state.discountType = 'percent'; state.discountValue = 0;
+    syncDiscountUI();
     renderItems(); renderClientCard(); clearDraft(); markClean();
     showToast('Все поля очищены');
 }
@@ -2565,6 +2356,7 @@ document.getElementById('savedBody').addEventListener('click', async (e) => {
     }
     const dupBtn = e.target.closest('[data-dup-estimate]');
     if (dupBtn) {
+        if (!requireSubscription('Дублирование сметы')) return;
         const id = dupBtn.dataset.dupEstimate;
         const orig = await cloudGetById(id);
         if (!orig) { showToast('Смета не найдена'); return; }
@@ -2619,9 +2411,16 @@ function collectEstimateData() {
     const payment = document.getElementById('paymentTerms').value.trim();
     const deadline = document.getElementById('deadlineTerms').value.trim();
     const subtotal = allItems().reduce((a, it) => a + it.qty * it.price, 0);
-    const tax = state.taxEnabled ? subtotal * state.taxRate / 100 : 0;
-    const total = subtotal + tax;
-    return { number, dateStr, title, payment, deadline, subtotal, tax, total,
+    let discountAmount = 0;
+    if (state.discountEnabled && state.discountValue > 0) {
+        if (state.discountType === 'percent') discountAmount = subtotal * state.discountValue / 100;
+        else discountAmount = Math.min(state.discountValue, subtotal);
+    }
+    const taxBase = subtotal - discountAmount;
+    const tax = state.taxEnabled ? taxBase * state.taxRate / 100 : 0;
+    const total = taxBase + tax;
+    return { number, dateStr, title, payment, deadline, subtotal, discountAmount, taxBase, tax, total,
+             discountEnabled: state.discountEnabled, discountType: state.discountType, discountValue: state.discountValue,
              taxName: state.taxName, taxEnabled: state.taxEnabled, structure: state.structure,
              client: state.client,
              pdfShowDirector: state.pdfShowDirector, pdfShowEmail: state.pdfShowEmail,
@@ -2632,7 +2431,6 @@ let logoCache = null;
 const fontCacheMap = {};
 const warnedFonts = new Set();
 
-// ==== П.1: FONT_MAP — только Montserrat + встроенные helvetica/times ====
 const FONT_MAP = {
     montserrat: {
         name: 'Montserrat',
@@ -2700,16 +2498,11 @@ async function buildPDFDoc() {
     const d = collectEstimateData();
     const { jsPDF } = window.jspdf;
 
-    // ==== П.1: логика выбора шрифта (Montserrat + встроенные) ====
     const fontKey = ['montserrat','helvetica','times'].includes(state.pdfFont) ? state.pdfFont : 'montserrat';
     const cfg = FONT_MAP[fontKey];
     let fontName;
-    if (cfg.builtin) {
-        fontName = cfg.name;
-    } else {
-        const fontData = await loadFontFor(fontKey);
-        fontName = fontData.name;
-    }
+    if (cfg.builtin) { fontName = cfg.name; }
+    else { const fontData = await loadFontFor(fontKey); fontName = fontData.name; }
 
     let logoData = null;
     if (state.pdfShowLogo !== false) {
@@ -2874,6 +2667,10 @@ async function buildPDFDoc() {
     doc.setFont(fontName, 'normal'); doc.setFontSize(10); doc.setTextColor(textColor[0], textColor[1], textColor[2]);
     doc.text('Подытог:', totalsX, y);
     doc.text(fmtNum(d.subtotal) + ' ₽', pageW - marginX, y, { align: 'right' }); y += 5;
+    if (d.discountAmount > 0) {
+        doc.text('Скидка:', totalsX, y);
+        doc.text('−' + fmtNum(d.discountAmount) + ' ₽', pageW - marginX, y, { align: 'right' }); y += 5;
+    }
     if (d.taxEnabled) { doc.text(`${d.taxName}:`, totalsX, y); doc.text(fmtNum(d.tax) + ' ₽', pageW - marginX, y, { align: 'right' }); y += 6; }
     doc.setFont(fontName, 'bold'); doc.setFontSize(12);
     doc.text('Итого:', totalsX, y); doc.text(fmtNum(d.total) + ' ₽', pageW - marginX, y, { align: 'right' });
@@ -2932,6 +2729,7 @@ async function renderPdfPages() {
 }
 
 async function openPreview() {
+    if (!requireSubscription('Предпросмотр PDF')) return;
     showToast('Готовим предпросмотр…');
     try {
         if (typeof pdfjsLib === 'undefined') throw new Error('PDF.js не загружен');
@@ -2973,6 +2771,7 @@ document.getElementById('previewZoomOut').addEventListener('click', async () => 
 document.getElementById('previewZoomFit').addEventListener('click', async () => { previewScale = 1.0; await renderPdfPages(); });
 
 async function downloadPDF() {
+    if (!requireSubscription('Экспорт PDF')) return;
     showToast('Готовим PDF…');
     try {
         const { doc, fileName, fontUsed } = await buildPDFDoc();
@@ -2994,9 +2793,63 @@ async function downloadPDF() {
     } catch (err) { console.error(err); showToast('Ошибка: ' + err.message); }
 }
 
+async function exportToExcel() {
+    if (!requireSubscription('Экспорт в Excel')) return;
+    if (typeof XLSX === 'undefined') { showToast('Модуль Excel не загружен'); return; }
+    try {
+        const d = collectEstimateData();
+        const rows = [];
+        rows.push(['Смета', `${d.title} №${d.number}`, '', `от ${d.dateStr}`]);
+        if (d.client) {
+            const c = d.client;
+            const fio = c.fullName || [c.lastName, c.firstName, c.middleName].filter(Boolean).join(' ');
+            if (fio) rows.push(['Клиент', fio]);
+            if (c.orgName) rows.push(['Организация', c.orgName]);
+        }
+        rows.push([]);
+        rows.push(['№', 'Наименование', 'Описание', 'Артикул', 'Ед.', 'Кол-во', 'Цена', 'Сумма', 'Себестоимость']);
+
+        let blockNum = 0, topNum = 0;
+        d.structure.forEach(node => {
+            if (node.type === 'item') {
+                topNum++;
+                const it = node.data;
+                rows.push([String(topNum), it.name, it.desc || '', it.sku || '', it.unit, it.qty, it.price, it.qty * it.price, it.cost || 0]);
+            } else {
+                blockNum++;
+                rows.push([String(blockNum), 'БЛОК: ' + node.name, '', '', '', '', '', node.items.reduce((a, x) => a + x.qty * x.price, 0), '']);
+                node.items.forEach((it, idx) => {
+                    rows.push([`${blockNum}.${idx + 1}`, it.name, it.desc || '', it.sku || '', it.unit, it.qty, it.price, it.qty * it.price, it.cost || 0]);
+                });
+            }
+        });
+
+        rows.push([]);
+        rows.push(['', '', '', '', '', '', 'Подытог', d.subtotal]);
+        if (d.discountAmount > 0) rows.push(['', '', '', '', '', '', 'Скидка', -d.discountAmount]);
+        if (d.taxEnabled) rows.push(['', '', '', '', '', '', d.taxName, d.tax]);
+        rows.push(['', '', '', '', '', '', 'Итого', d.total]);
+
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        ws['!cols'] = [{ wch: 8 }, { wch: 40 }, { wch: 25 }, { wch: 12 }, { wch: 8 }, { wch: 10 }, { wch: 12 }, { wch: 14 }, { wch: 14 }];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Смета');
+        const fileName = `Смета_${d.number}_${d.dateStr.replace(/\./g, '-')}.xlsx`;
+
+        if (window.FlutterPDFBridge) {
+            const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'base64' });
+            window.FlutterPDFBridge.postMessage(JSON.stringify({ base64: wbout, filename: fileName, type: 'xlsx' }));
+        } else {
+            XLSX.writeFile(wb, fileName);
+        }
+        showToast('Excel готов');
+    } catch (err) { console.error(err); showToast('Ошибка Excel: ' + err.message); }
+}
+
 document.getElementById('btnPreview').addEventListener('click', openPreview);
 document.getElementById('btnExportPdf').addEventListener('click', async () => { const btn = document.getElementById('btnExportPdf'); btn.disabled = true; try { await downloadPDF(); } finally { btn.disabled = false; } });
 document.getElementById('btnExportPdfMobile').addEventListener('click', async () => { const btn = document.getElementById('btnExportPdfMobile'); btn.disabled = true; try { await downloadPDF(); } finally { btn.disabled = false; } });
+document.getElementById('btnExportExcel').addEventListener('click', async () => { const btn = document.getElementById('btnExportExcel'); btn.disabled = true; try { await exportToExcel(); } finally { btn.disabled = false; } });
 
 const authModalEl = document.getElementById('authModal');
 let authMode = 'login';
@@ -3095,14 +2948,13 @@ async function loadSubscription() {
     if (!currentUser) { currentSubscription = null; renderSubBanner(); return; }
     try {
         const { data, error } = await sb.from('subscriptions').select('*').eq('user_id', currentUser.id).limit(1);
-        if (error) { currentSubscription = null; }
-        else if (data && data.length > 0) { currentSubscription = data[0]; }
+        if (error) { currentSubscription = loadCachedSubscription(); }
+        else if (data && data.length > 0) { currentSubscription = data[0]; cacheSubscription(data[0]); }
         else { currentSubscription = null; }
-    } catch (e) { currentSubscription = null; }
+    } catch (e) { currentSubscription = loadCachedSubscription(); }
     renderSubBanner();
 }
 
-// ==== Бонус 3: триал-счётчик, если подписки ещё нет ====
 function renderSubBanner() {
     const badgeDesktop = document.getElementById('subBadge');
     const badgeMobile = document.getElementById('subBadgeMobile');
@@ -3112,40 +2964,45 @@ function renderSubBanner() {
         return;
     }
 
-    if (!currentSubscription && currentUser) {
+    let className = 'sub-badge expired';
+    let text = 'Оформить подписку';
+
+    if (currentSubscription) {
+        const s = currentSubscription;
+        const now = new Date();
+        const expires = s.expires_at ? new Date(s.expires_at) : null;
+        const activeStatus = s.status === 'active' || s.status === 'trial';
+        const active = activeStatus && (!expires || expires > now);
+        if (!active) { className = 'sub-badge expired'; text = 'Оформить подписку'; }
+        else if (s.plan === 'trial' && expires) {
+            const daysLeft = Math.max(0, Math.ceil((expires - now) / (1000 * 60 * 60 * 24)));
+            className = 'sub-badge trial'; text = `Триал: ${daysLeft} дн.`;
+        } else { className = 'sub-badge active'; text = 'Подписка активна'; }
+    } else {
         const created = currentUser.created_at ? new Date(currentUser.created_at) : null;
         if (created) {
             const trialEnd = new Date(created.getTime() + 7 * 24 * 60 * 60 * 1000);
             const now = new Date();
             if (now < trialEnd) {
                 const daysLeft = Math.ceil((trialEnd - now) / (24 * 60 * 60 * 1000));
-                [badgeDesktop, badgeMobile].forEach(b => {
-                    if (b) {
-                        b.className = 'sub-badge trial';
-                        b.textContent = `Триал: ${daysLeft} дн.`;
-                        b.classList.remove('d-none');
-                    }
-                });
-                return;
+                className = 'sub-badge trial'; text = `Триал: ${daysLeft} дн.`;
+            } else {
+                className = 'sub-badge expired'; text = 'Оформить подписку';
             }
         }
     }
 
-    let className = 'sub-badge expired';
-    let text = 'Нет подписки';
-    if (currentSubscription) {
-        const s = currentSubscription;
-        const now = new Date();
-        const expires = s.expires_at ? new Date(s.expires_at) : null;
-        const active = s.status === 'active' && (!expires || expires > now);
-        if (!active) { className = 'sub-badge expired'; text = 'Подписка истекла'; }
-        else if (s.plan === 'trial' && expires) { const daysLeft = Math.max(0, Math.ceil((expires - now) / (1000 * 60 * 60 * 24))); className = 'sub-badge trial'; text = `Триал: ${daysLeft} дн.`; }
-        else { className = 'sub-badge active'; text = 'Подписка активна'; }
-    }
     [badgeDesktop, badgeMobile].forEach(badge => {
         if (badge) { badge.className = className; badge.textContent = text; badge.classList.remove('d-none'); }
     });
 }
+
+document.getElementById('subBadge').addEventListener('click', openPricingModal);
+document.getElementById('subBadgeMobile').addEventListener('click', () => {
+    const oc = bootstrap.Offcanvas.getInstance(document.getElementById('mobileSidebar'));
+    if (oc) oc.hide();
+    setTimeout(openPricingModal, 250);
+});
 
 async function loadProfile() {
     if (!currentUser) { userProfile = null; return; }
@@ -3222,7 +3079,6 @@ document.getElementById('profLogoFile').addEventListener('change', (e) => {
     else errEl.classList.add('d-none');
 });
 
-// ==== П.2: btnRemoveLogo через делегирование ====
 document.addEventListener('click', async (e) => {
     const btn = e.target.closest('#btnRemoveLogo');
     if (!btn) return;
@@ -3284,14 +3140,6 @@ document.getElementById('btnProfileMobile').addEventListener('click', (e) => {
     openProfileModal();
 });
 
-const btnLogoutEl = document.getElementById('btnLogout');
-if (btnLogoutEl) {
-    btnLogoutEl.addEventListener('click', async () => {
-        try { await sb.auth.signOut({ scope: 'local' }); showToast('Вы вышли из аккаунта'); }
-        catch(e) { console.error(e); }
-    });
-}
-
 document.getElementById('btnLogoutProfile').addEventListener('click', async () => {
     try {
         hideModal(document.getElementById('profileModal'));
@@ -3332,6 +3180,9 @@ sb.auth.onAuthStateChange(async (event, session) => {
     else { currentSubscription = null; userProfile = null; renderSubBanner(); }
 });
 
+// перезапрос подписки после возврата из платёжной вкладки
+window.addEventListener('focus', () => { if (currentUser) loadSubscription().catch(console.warn); });
+
 (async function init() {
     setTimeout(() => {
         const splash = document.getElementById('splashScreen');
@@ -3353,14 +3204,15 @@ sb.auth.onAuthStateChange(async (event, session) => {
         if (saved.taxName) state.taxName = saved.taxName;
     }
 
-    // П.1: защита от «мёртвых» шрифтов
     if (!['montserrat','helvetica','times'].includes(state.pdfFont)) state.pdfFont = 'montserrat';
 
-        // Загружаем последний черновик при открытии
     const draft = loadDraft();
     if (draft) {
         applyStateFromStorage(draft);
+    } else {
+        document.getElementById('estimateDate').value = new Date().toISOString().slice(0, 10);
     }
+    syncDiscountUI();
     renderItems();
     renderClientCard();
 
