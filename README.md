@@ -866,7 +866,7 @@
                         <option value="roboto">Roboto</option>
                         <option value="opensans">Open Sans</option>
                     </select>
-                    <small class="text-muted">Для доп. шрифтов загрузите .ttf в Supabase Storage → fonts/</small>
+                    <small class="text-muted" id="pdfFontHint">Для доп. шрифтов загрузите .ttf в Supabase Storage → fonts/</small>
                 </div>
 
                 <div class="form-divider mt-4"><span>Формирование PDF</span></div>
@@ -976,6 +976,26 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-link text-secondary" data-bs-dismiss="modal">Отменить</button>
                 <button type="button" class="btn btn-brand" id="catalogItemSave">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Универсальная модалка подтверждения -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="confirmModalTitle">Подтверждение</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <i class="fas fa-exclamation-triangle text-danger fa-3x mb-3"></i>
+                <div id="confirmModalMessage">Вы уверены?</div>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-danger" id="confirmModalBtn">Да, удалить</button>
             </div>
         </div>
     </div>
@@ -1307,10 +1327,11 @@ function addFromCatalogByIndex(idx, targetBlockId = null) {
     renderItems(); saveDraft();
 }
 
-function deleteCatalogItem(idx) {
+async function deleteCatalogItem(idx) {
     const list = loadCatalog();
     if (!list[idx]) return;
-    if (!confirm(`Удалить «${list[idx].name}» из номенклатуры навсегда?`)) return;
+    const ok = await askConfirm(`Удалить «${list[idx].name}» из номенклатуры навсегда?`, 'Удаление позиции', 'Да, удалить');
+    if (!ok) return;
     list.splice(idx, 1); saveCatalog(list); renderCatalog();
     showToast('Позиция удалена из номенклатуры');
 }
@@ -1328,7 +1349,36 @@ function showToast(msg) {
     const t = document.getElementById('appToast');
     t.textContent = msg; t.classList.add('show');
     clearTimeout(t._tm);
-    t._tm = setTimeout(() => t.classList.remove('show'), 3000);
+    t._tm = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// Универсальная замена нативного confirm()
+function askConfirm(message, title = 'Подтверждение', okText = 'Да, удалить') {
+    return new Promise((resolve) => {
+        document.getElementById('confirmModalTitle').textContent = title;
+        document.getElementById('confirmModalMessage').textContent = message;
+        const okBtn = document.getElementById('confirmModalBtn');
+        okBtn.textContent = okText;
+
+        const modalEl = document.getElementById('confirmModal');
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+
+        let resolved = false;
+        const finish = (result) => {
+            if (resolved) return;
+            resolved = true;
+            okBtn.removeEventListener('click', onOk);
+            modalEl.removeEventListener('hidden.bs.modal', onHide);
+            modal.hide();
+            resolve(result);
+        };
+        const onOk = () => finish(true);
+        const onHide = () => finish(false);
+
+        okBtn.addEventListener('click', onOk);
+        modalEl.addEventListener('hidden.bs.modal', onHide);
+        modal.show();
+    });
 }
 
 const fmtNum = n => new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
@@ -1731,7 +1781,8 @@ document.getElementById('clientsList').addEventListener('click', async (e) => {
     if (delBtn) {
         e.stopPropagation();
         const id = delBtn.dataset.clientDelete;
-        if (!confirm('Удалить клиента из базы?')) return;
+        const ok = await askConfirm('Удалить клиента из базы?', 'Удаление клиента', 'Да, удалить');
+        if (!ok) return;
         try { await cloudDeleteClient(id); await loadClients(); renderClientsList(); showToast('Клиент удалён'); }
         catch (err) { showToast('Ошибка: ' + err.message); }
         return;
@@ -1906,12 +1957,35 @@ document.getElementById('pdfLogoSize').addEventListener('input', (e) => {
     document.getElementById('pdfLogoSizeLabel').textContent = state.pdfLogoSize + ' мм';
     saveDraft();
 });
-document.getElementById('pdfFontSelect').addEventListener('change', (e) => {
+
+// Проверка доступности шрифта при выборе
+document.getElementById('pdfFontSelect').addEventListener('change', async (e) => {
     state.pdfFont = e.target.value;
     saveDraft();
+    const sel = e.target;
+    const hint = document.getElementById('pdfFontHint');
+    sel.classList.remove('is-invalid');
+    const cfg = FONT_MAP[state.pdfFont];
+    if (!cfg) return;
+    try {
+        const r = await fetch(cfg.regular, { method: 'HEAD' });
+        if (!r.ok) {
+            sel.classList.add('is-invalid');
+            hint.textContent = 'Файл не найден в Supabase: ' + state.pdfFont + '. Загрузите .ttf в папку fonts/. Будет использован Montserrat.';
+            hint.style.color = 'var(--accent)';
+            showToast('Шрифт ' + state.pdfFont + ' не найден, будет Montserrat');
+        } else {
+            hint.textContent = 'Шрифт доступен. Используется: ' + state.pdfFont;
+            hint.style.color = '#198754';
+        }
+    } catch (err) {
+        sel.classList.add('is-invalid');
+        hint.textContent = 'Не удалось проверить шрифт. Проверьте интернет.';
+        hint.style.color = 'var(--accent)';
+    }
 });
 
-document.getElementById('settingsModal').addEventListener('show.bs.modal', () => {
+document.getElementById('settingsModal').addEventListener('show.bs.modal', async () => {
     document.getElementById('taxToggleSwitch').checked = state.taxEnabled;
     document.getElementById('taxRate').value = state.taxRate;
     document.getElementById('taxName').value = state.taxName;
@@ -1923,6 +1997,25 @@ document.getElementById('settingsModal').addEventListener('show.bs.modal', () =>
     document.getElementById('pdfLogoSize').value = state.pdfLogoSize || 60;
     document.getElementById('pdfLogoSizeLabel').textContent = (state.pdfLogoSize || 60) + ' мм';
     document.getElementById('pdfFontSelect').value = state.pdfFont || 'montserrat';
+
+    // Проверить текущий выбранный шрифт
+    const sel = document.getElementById('pdfFontSelect');
+    const hint = document.getElementById('pdfFontHint');
+    sel.classList.remove('is-invalid');
+    const cfg = FONT_MAP[state.pdfFont || 'montserrat'];
+    if (cfg) {
+        try {
+            const r = await fetch(cfg.regular, { method: 'HEAD' });
+            if (!r.ok) {
+                sel.classList.add('is-invalid');
+                hint.textContent = 'Файл не найден в Supabase. Загрузите .ttf в папку fonts/. Будет использован Montserrat.';
+                hint.style.color = 'var(--accent)';
+            } else {
+                hint.textContent = 'Шрифт доступен. Используется: ' + (state.pdfFont || 'montserrat');
+                hint.style.color = '#198754';
+            }
+        } catch (e) {}
+    }
 });
 
 function openItemModal(opts = {}) {
@@ -2214,7 +2307,8 @@ document.getElementById('savedBody').addEventListener('click', async (e) => {
     const delBtn = e.target.closest('[data-saved-delete]');
     if (delBtn) {
         const id = delBtn.dataset.savedDelete;
-        if (!confirm('Удалить сохранённую смету?')) return;
+        const ok = await askConfirm('Удалить сохранённую смету?', 'Удаление сметы', 'Да, удалить');
+        if (!ok) return;
         const list = loadAllSaved().filter(x => x.id !== id);
         saveAllSaved(list);
         if (!id.startsWith('local_')) { try { await cloudDelete(id); } catch (e) { console.warn(e); } }
@@ -2307,14 +2401,15 @@ async function loadFontFor(key) {
         fontCacheMap[key] = { regular: regBuf, bold: boldBuf, name: cfg.name };
         return fontCacheMap[key];
     } catch (e) {
+        console.warn('Шрифт ' + key + ' не загружен:', e.message);
         if (key !== 'montserrat') {
             if (!warnedFonts.has(key)) {
                 warnedFonts.add(key);
-                showToast('Шрифт "' + key + '" не загружен, используется Montserrat');
+                showToast('Шрифт "' + key + '" не загружен из Supabase. Используется Montserrat.');
             }
             return await loadFontFor('montserrat');
         }
-        throw e;
+        throw new Error('Не удалось загрузить базовый шрифт Montserrat. Проверьте папку fonts/ в Supabase.');
     }
 }
 
@@ -2363,14 +2458,13 @@ async function buildPDFDoc() {
     const bgHex = state.pdfBgColor || '#FFFFFF';
     const bgRgb = hexToRgb(bgHex);
     const isWhiteBg = bgHex.toUpperCase() === '#FFFFFF';
-    
-    // Автоматический выбор цвета текста (черный или белый) для контраста
+
+    // Контраст текста
     const luminance = (0.299 * bgRgb.r + 0.587 * bgRgb.g + 0.114 * bgRgb.b) / 255;
     const textColor = isWhiteBg ? [0, 0, 0] : (luminance < 0.5 ? [255, 255, 255] : [20, 20, 20]);
     const tableFill = isWhiteBg ? false : [bgRgb.r, bgRgb.g, bgRgb.b];
 
     const paintedPages = new Set();
-
     function paintPageBg(pageNum) {
         if (isWhiteBg) return;
         if (paintedPages.has(pageNum)) return;
@@ -2524,10 +2618,9 @@ async function buildPDFDoc() {
     if (d.pdfShowEmail !== false) { const contactEmail = userProfile?.contact_email?.trim(); if (contactEmail) { doc.text(contactEmail, marginX, signLine); signLine += 5; } }
     doc.text(d.dateStr, pageW - marginX, bottomY + 10, { align: 'right' });
 
-    return { doc, fileName: `Смета_${d.number}_${d.dateStr.replace(/\./g, '-')}.pdf` };
+    return { doc, fileName: `Смета_${d.number}_${d.dateStr.replace(/\./g, '-')}.pdf`, fontUsed: fontName };
 }
 
-// PDF Preview via PDF.js
 let previewPdfDoc = null;
 let previewScale = 1.0;
 let previewPdfDocObj = null;
@@ -2558,8 +2651,7 @@ async function renderPdfPages() {
         container.appendChild(canvas);
         await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
     }
-    
-    // Принудительный скролл вверх
+
     setTimeout(() => { container.scrollTop = 0; }, 50);
 }
 
@@ -2569,7 +2661,8 @@ async function openPreview() {
         if (typeof pdfjsLib === 'undefined') throw new Error('PDF.js не загружен');
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-        const { doc, fileName } = await buildPDFDoc();
+        const { doc, fileName, fontUsed } = await buildPDFDoc();
+        console.log('PDF сгенерирован, шрифт:', fontUsed);
         previewPdfDocObj = doc;
         const arrayBuffer = doc.output('arraybuffer');
         previewPdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
@@ -2615,7 +2708,8 @@ document.getElementById('previewZoomFit').addEventListener('click', async () => 
 async function downloadPDF() {
     showToast('Готовим PDF…');
     try {
-        const { doc, fileName } = await buildPDFDoc();
+        const { doc, fileName, fontUsed } = await buildPDFDoc();
+        console.log('PDF сгенерирован, шрифт:', fontUsed);
         if (window.FlutterPDFBridge) {
             const dataUri = doc.output('datauristring');
             const base64String = dataUri.split(',')[1];
