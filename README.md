@@ -482,6 +482,58 @@
 				max-width: none !important;
 			}
 		}
+				/* ===== ФИКС v2: гарантированно растянуть таблицу позиций на ПК ===== */
+		@media (min-width: 992px) {
+			/* 1. Сама карточка «Позиции сметы» и «Итого» и т.д. */
+			main.estimate-wrap > section.card-soft {
+				width: 100% !important;
+				max-width: none !important;
+			}
+			/* 2. Карточка внутри которой таблица */
+			main.estimate-wrap > section.card-soft > .card-body-soft,
+			main.estimate-wrap > section.card-soft > #itemsContainer {
+				width: 100% !important;
+				max-width: none !important;
+				box-sizing: border-box;
+			}
+			/* 3. Обёртка таблицы */
+			#itemsContainer,
+			#itemsContainer .table-responsive {
+				width: 100% !important;
+				max-width: none !important;
+				display: block !important;
+				box-sizing: border-box;
+			}
+			/* 4. Внутренние обёртки вокруг блоков (у тебя каждая таблица обёрнута
+				в <div class="mb-4 mx-2 mx-md-0"> — растягиваем их) */
+			#itemsContainer > div {
+				width: 100% !important;
+				max-width: none !important;
+				box-sizing: border-box;
+			}
+			/* 5. Сама таблица */
+			#itemsContainer .estimate-table {
+				width: 100% !important;
+				min-width: 100% !important;
+				table-layout: auto !important;
+			}
+			/* 6. Колонки: name — тянется, числовые — компактные, actions — фиксированные */
+			#itemsContainer .estimate-table th.col-name,
+			#itemsContainer .estimate-table td.col-name {
+				width: auto !important;
+				min-width: 320px;
+			}
+			#itemsContainer .estimate-table th.col-unit,
+			#itemsContainer .estimate-table td.col-unit { width: 80px; }
+			#itemsContainer .estimate-table th.col-qty,
+			#itemsContainer .estimate-table td.col-qty  { width: 90px; }
+			#itemsContainer .estimate-table th.col-price,
+			#itemsContainer .estimate-table td.col-price { width: 140px; }
+			#itemsContainer .estimate-table th.col-sum,
+			#itemsContainer .estimate-table td.col-sum   { width: 150px; }
+			#itemsContainer .estimate-table th.actions,
+			#itemsContainer .estimate-table td.actions   { width: 140px; text-align: center; }
+		}
         }
     </style>
 	</head>
