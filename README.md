@@ -19,523 +19,468 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
     <style>
-        :root {
-            --font-sans: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            --brand: #3F4A5A;
-            --brand-dark: #2C3542;
-            --accent: #C0503C;
-            --accent-dark: #9E3D2C;
-            --accent-light: #F8E5E0;
-            --bg-main: #F5F7FA;
+    :root {
+        --font-sans: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --brand: #3F4A5A;
+        --brand-dark: #2C3542;
+        --accent: #C0503C;
+        --accent-dark: #9E3D2C;
+        --accent-light: #F8E5E0;
+        --bg-main: #F5F7FA;
+    }
+    body { font-family: var(--font-sans); background: var(--bg-main); margin: 0; }
+
+    /* ========== АНИМАЦИИ ========== */
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes ripple { to { transform: scale(4); opacity: 0; } }
+    @keyframes pop {
+        0% { transform: scale(0.95); opacity: 0; }
+        50% { transform: scale(1.02); }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-4px); }
+        75% { transform: translateX(4px); }
+    }
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .btn { position: relative; overflow: hidden; transition: all 0.2s ease; -webkit-tap-highlight-color: transparent; }
+    .btn::before {
+        content: ''; position: absolute; top: 50%; left: 50%;
+        width: 5px; height: 5px; background: rgba(255,255,255,0.5);
+        border-radius: 50%; transform: translate(-50%, -50%) scale(0);
+        opacity: 0; pointer-events: none;
+    }
+    .btn:active::before { animation: ripple 0.5s ease-out; }
+    .btn:active { transform: scale(0.97); }
+    .btn-brand:active, .btn-accent:active, .btn-danger:active { filter: brightness(0.9); }
+    .btn-outline-secondary:active, .btn-outline-primary:active,
+    .btn-outline-danger:active, .btn-outline-success:active { background: rgba(0,0,0,0.05); }
+
+    .modal.fade .modal-dialog { transition: transform 0.25s ease, opacity 0.25s ease; }
+    .modal.show .modal-dialog { animation: pop 0.3s ease-out; }
+
+    .card-soft { transition: box-shadow 0.2s ease, transform 0.15s ease; }
+    .card-soft:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
+    .client-row { transition: background 0.15s, transform 0.15s; }
+    .client-row:active { transform: scale(0.99); }
+    .actions-wrapper .btn:active { transform: scale(0.9); }
+    .app-toast { animation: fadeInUp 0.3s ease-out; }
+    .shaking { animation: shake 0.3s ease; }
+    .pulse-highlight { animation: pulse 0.5s ease; }
+
+    /* ========== БАЗА ========== */
+    #github-banner, .github-banner, .github-fork-ribbon,
+    .project-title, .repository-name, .site-title, .repo-name,
+    .repo-header, .repository-header,
+    a[href*="trubachevivansergeevich-rgb.github.io"] {
+        display: none !important; visibility: hidden !important;
+        height: 0 !important; overflow: hidden !important;
+    }
+
+    #splashScreen {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: #fff; z-index: 10000; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; transition: opacity 0.3s ease;
+    }
+    #splashScreen img { max-width: 200px; margin-bottom: 20px; border-radius: 12px; }
+    #splashScreen.fade-out { opacity: 0; pointer-events: none; }
+
+    .desktop-topbar {
+        display: flex; gap: 8px; width: 100%; padding: 10px 15px; margin-bottom: 12px;
+        max-width: 1100px; margin-left: auto; margin-right: auto; box-sizing: border-box;
+        flex-wrap: wrap; align-items: center;
+    }
+    .mobile-topbar {
+        display: none; justify-content: space-between; align-items: center;
+        padding: 10px 15px; background: #fff; border-bottom: 1px solid #e3e6ed;
+        position: relative; gap: 15px;
+    }
+    .mobile-topbar .right-actions { display: flex; gap: 8px; }
+
+    .btn-brand { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .btn-brand:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-accent:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
+
+    .btn-outline-green { background-color: transparent; border-color: #198754; color: #198754; }
+    .btn-outline-green:hover { background-color: #198754; color: #fff; }
+
+    .btn-outline-danger { border-color: var(--accent); color: var(--accent); }
+    .btn-outline-danger:hover { background-color: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .btn-link { color: var(--accent); text-decoration: none; }
+    .btn-link:hover { color: var(--accent-dark); text-decoration: underline; }
+    .text-primary { color: var(--brand) !important; }
+
+    .btn-settings { background-color: var(--brand); border-color: var(--brand); color: #fff; }
+    .btn-settings:hover { background-color: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+
+    .section-title {
+        font-size: 16px; font-weight: 600; color: #1a1d29;
+        margin: 20px auto 12px; padding-bottom: 6px;
+        border-bottom: 2px solid #eef0f4;
+        max-width: 1100px; padding-left: 15px; padding-right: 15px; box-sizing: border-box;
+    }
+
+    .sub-badge { font-size: 12px; padding: 4px 10px; border-radius: 6px; font-weight: 600; text-align: center; }
+    .sub-badge.trial { background: #fff3cd; color: #856404; border: 1px solid #ffe69c; }
+    .sub-badge.active { background: var(--accent-light); color: var(--accent-dark); border: 1px solid #e8c4bc; }
+    .sub-badge.expired { background: #f8d7da; color: #842029; border: 1px solid #f5c2c7; }
+
+    .estimate-wrap { padding: 0 15px 20px; max-width: 1100px; margin: 0 auto; }
+
+    .card-soft { background: #fff; border: 1px solid #e3e6ed; border-radius: 10px; margin-bottom: 18px; }
+    .card-soft .card-head {
+        display: flex; align-items: center; gap: 10px;
+        padding: 14px 18px; border-bottom: 1px solid #eef0f4; font-weight: 600; color: #1a1d29;
+    }
+    .card-soft .card-body-soft { padding: 18px; }
+
+    .estimate-header-card { position: relative; overflow: hidden; }
+    .estimate-header-card::before {
+        content: ""; position: absolute; right: 0; top: 0; width: 260px; height: 100%;
+        background: linear-gradient(120deg, rgba(192,80,60,.08), rgba(192,80,60,.02));
+        pointer-events: none;
+    }
+    .estimate-meta { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #4a4f5c; flex-wrap: wrap; }
+    .estimate-meta input[type="date"] {
+        border: 1px solid var(--accent); border-radius: 6px; padding: 4px 8px; font-size: 14px;
+        color: var(--accent); font-weight: 600;
+    }
+    .estimate-meta input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(192,80,60,.15); }
+    .estimate-title-input {
+        width: 100%; border: none; font-size: 24px; font-weight: 700; color: #1a1d29;
+        padding: 6px 0; background: transparent;
+    }
+    .estimate-title-input:focus { outline: none; }
+
+    .estimate-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .estimate-table th {
+        background: #f5f7fa; color: #4a4f5c; font-weight: 600;
+        font-size: 12px; text-transform: uppercase; letter-spacing: .03em;
+        padding: 10px 12px; text-align: left; border-bottom: 1px solid #e3e6ed;
+    }
+    .estimate-table td { padding: 10px 12px; border-bottom: 1px solid #eef0f4; vertical-align: middle; }
+    .estimate-table .num { text-align: right; white-space: nowrap; }
+    .estimate-table .actions { text-align: right; width: 110px; }
+
+    .catalog-table th:nth-child(1) { width: 40%; }
+    .catalog-table th:nth-child(2) { width: 20%; }
+    .catalog-table th:nth-child(3) { width: 15%; text-align: center; }
+    .catalog-table th:nth-child(4) { width: 10%; text-align: right; }
+    .catalog-table th:nth-child(5) { width: 15%; text-align: center; }
+    .catalog-table td:nth-child(3) { text-align: center; }
+    .catalog-table td:nth-child(4) { text-align: right; }
+    .catalog-table td:nth-child(5) { text-align: center; }
+
+    .block-header-container {
+        background-color: #f8fbff; border: 1px solid #e3e6ed;
+        border-left: 4px solid var(--accent); border-radius: 8px; padding: 12px 16px;
+    }
+    .block-title {
+        display: flex; align-items: center; gap: 8px;
+        font-weight: 700; color: #1a1d29; font-size: 15px; flex-wrap: wrap;
+    }
+    .block-title i { color: var(--accent); }
+    .block-title .badge-sum { background-color: #f5f7fa; color: #4a4f5c; border: 1px solid #e3e6ed; }
+    .block-actions { display: flex; gap: 8px; }
+
+    .item-in-block td:first-child { padding-left: 38px; position: relative; }
+    .item-in-block td:first-child::before {
+        content: "\2514"; position: absolute; left: 18px; color: #b8c0cf; font-size: 16px;
+    }
+    .item-index {
+        display: inline-block; min-width: 28px;
+        color: #9aa0ac; font-size: 12px; font-weight: 600; margin-right: 6px;
+    }
+
+    .client-card-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .client-card-table th {
+        background: #f5f7fa; color: #4a4f5c; font-weight: 600;
+        font-size: 11px; text-transform: uppercase; letter-spacing: .03em;
+        padding: 8px 12px; text-align: left; border-bottom: 1px solid #e3e6ed; width: 30%;
+    }
+    .client-card-table td { padding: 8px 12px; border-bottom: 1px solid #eef0f4; vertical-align: top; }
+    .client-card-table tr:last-child th,
+    .client-card-table tr:last-child td { border-bottom: none; }
+
+    .toolbar {
+        display: flex; flex-wrap: wrap; gap: 8px;
+        padding: 12px 18px; background: #fff;
+        border: 1px solid #e3e6ed; border-radius: 10px; margin-bottom: 18px;
+    }
+
+    .totals-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; }
+    .totals-row.total-final {
+        border-top: 2px solid #1a1d29; margin-top: 8px; padding-top: 12px;
+        font-size: 18px; font-weight: 700;
+    }
+
+    .modal-header { border-bottom: 1px solid #eef0f4; }
+    .modal-footer { border-top: 1px solid #eef0f4; }
+    .form-divider {
+        display: flex; align-items: center; gap: 12px;
+        color: #9aa0ac; font-size: 12px; text-transform: uppercase;
+        letter-spacing: .05em; margin: 16px 0 12px;
+    }
+    .form-divider::before, .form-divider::after {
+        content: ""; flex: 1; height: 1px; background: #eef0f4;
+    }
+
+    .app-toast {
+        position: fixed; bottom: 20px; right: 20px; z-index: 2000;
+        background: #1a1d29; color: #fff; padding: 12px 18px;
+        border-radius: 8px; font-size: 14px; opacity: 0;
+        transform: translateY(12px); transition: all .25s;
+        pointer-events: none; max-width: calc(100% - 40px);
+    }
+    .app-toast.show { opacity: 1; transform: translateY(0); }
+
+    .saved-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .saved-table th {
+        background: #f5f7fa; color: #4a4f5c; font-weight: 600;
+        font-size: 12px; text-transform: uppercase; letter-spacing: .03em;
+        padding: 10px 12px; text-align: left; border-bottom: 1px solid #e3e6ed;
+    }
+    .saved-table td { padding: 10px 12px; border-bottom: 1px solid #eef0f4; }
+    .saved-table tr:hover td { background: #fafbfd; }
+    .saved-table .actions { text-align: right; white-space: nowrap; }
+    .saved-empty { text-align: center; color: #9aa0ac; padding: 30px; font-style: italic; }
+
+    .client-row {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 12px 14px; border-bottom: 1px solid #eef0f4; gap: 10px;
+        cursor: pointer; transition: background 0.15s, transform 0.15s;
+    }
+    .client-row:last-child { border-bottom: none; }
+    .client-row:hover { background: var(--accent-light); transform: translateX(2px); }
+    .client-row:active { background: #f0d8d1; }
+    .client-row-info { flex: 1; min-width: 0; }
+    .client-row-name { font-weight: 600; color: #1a1d29; margin-bottom: 2px; }
+    .client-row-sub { font-size: 12px; color: #9aa0ac; }
+    .client-row-actions { display: flex; gap: 4px; flex-shrink: 0; align-items: center; }
+    .client-row-chevron { color: var(--accent); font-size: 14px; margin-left: 4px; opacity: 0.7; }
+
+    .clients-hint {
+        background: #f8f9fa; border: 1px dashed #d5dae3;
+        border-radius: 8px; padding: 8px 12px; font-size: 12px;
+        color: #6c757d; margin-bottom: 12px;
+    }
+    .clients-hint i { color: var(--accent); }
+
+    .client-estimate-row {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 8px 12px; border-bottom: 1px solid #eef0f4; gap: 8px;
+    }
+    .client-estimate-row:last-child { border-bottom: none; }
+    .client-estimate-row:hover { background: #fafbfd; }
+
+    .client-block {
+        display: flex; justify-content: space-between; align-items: center;
+        gap: 10px; flex-wrap: wrap;
+    }
+    .client-block-info { flex: 1; min-width: 0; }
+    .client-block-name { font-weight: 600; color: #1a1d29; }
+    .client-block-sub { font-size: 12px; color: #9aa0ac; }
+    .client-block-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+
+    .existing-client-row {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 10px 14px; border-bottom: 1px solid #eef0f4;
+        cursor: pointer; transition: background 0.15s;
+    }
+    .existing-client-row:hover { background: var(--accent-light); }
+    .existing-client-row:last-child { border-bottom: none; }
+
+    #pdfPreviewContainer {
+        background: #525659; padding: 10px; border-radius: 8px;
+        overflow: auto; height: calc(100vh - 200px);
+        -webkit-overflow-scrolling: touch; text-align: center;
+    }
+    #pdfPreviewContainer canvas {
+        display: block; margin: 0 auto 10px auto;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.4); background: #fff;
+    }
+    #pdfPreviewContainer .pdf-loading { color: #fff; padding: 40px 20px; text-align: center; }
+
+    /* ==== П.2: z-index для профиля и подтверждения ==== */
+    #profileModal { z-index: 1080 !important; }
+    #confirmModal { z-index: 2000 !important; }
+    #confirmModal + .modal-backdrop { z-index: 1990 !important; }
+    #profLogoPreviewWrap .btn { min-height: 38px; }
+
+    /* ==== П.4: красивые футеры в окнах клиентов ==== */
+    .btn-outline-brand {
+        background: transparent;
+        border: 1px solid var(--brand);
+        color: var(--brand);
+    }
+    .btn-outline-brand:hover {
+        background: var(--brand);
+        color: #fff;
+        border-color: var(--brand);
+    }
+    .client-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 14px 18px;
+        border-top: 1px solid #eef0f4;
+        background: #fbfcfd;
+    }
+    .client-footer-left,
+    .client-footer-right {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .client-footer-right { margin-left: auto; }
+
+    /* ==== П.3 + фикс широкой сметы на ПК (≥992px) ==== */
+    @media (min-width: 992px) {
+        .desktop-topbar,
+        .section-title,
+        .estimate-wrap,
+        .sticky-group {
+            max-width: 100% !important;
+            padding-left: 24px;
+            padding-right: 24px;
         }
-        body { font-family: var(--font-sans); background: var(--bg-main); margin: 0; }
+        .estimate-table th,
+        .estimate-table td { padding: 12px 16px; }
 
-        /* ========== АНИМАЦИИ ========== */
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+        #itemModal .modal-dialog,
+        #clientModal .modal-dialog,
+        #clientCardModal .modal-dialog,
+        #settingsModal .modal-dialog,
+        #clientsModal .modal-dialog { max-width: 900px; }
+
+        /* Карточки сметы — на всю ширину */
+        main.estimate-wrap > section.card-soft {
+            width: 100% !important;
+            max-width: none !important;
         }
-        @keyframes ripple { to { transform: scale(4); opacity: 0; } }
-        @keyframes pop {
-            0% { transform: scale(0.95); opacity: 0; }
-            50% { transform: scale(1.02); }
-            100% { transform: scale(1); opacity: 1; }
-        }
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-4px); }
-            75% { transform: translateX(4px); }
-        }
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
+        main.estimate-wrap > section.card-soft > .card-body-soft,
+        main.estimate-wrap > section.card-soft > #itemsContainer {
+            width: 100% !important;
+            max-width: none !important;
+            box-sizing: border-box;
         }
 
-        .btn { position: relative; overflow: hidden; transition: all 0.2s ease; -webkit-tap-highlight-color: transparent; }
-        .btn::before {
-            content: ''; position: absolute; top: 50%; left: 50%;
-            width: 5px; height: 5px; background: rgba(255,255,255,0.5);
-            border-radius: 50%; transform: translate(-50%, -50%) scale(0);
-            opacity: 0; pointer-events: none;
-        }
-        .btn:active::before { animation: ripple 0.5s ease-out; }
-        .btn:active { transform: scale(0.97); }
-        .btn-brand:active, .btn-accent:active, .btn-danger:active { filter: brightness(0.9); }
-        .btn-outline-secondary:active, .btn-outline-primary:active,
-        .btn-outline-danger:active, .btn-outline-success:active { background: rgba(0,0,0,0.05); }
-
-        .modal.fade .modal-dialog { transition: transform 0.25s ease, opacity 0.25s ease; }
-        .modal.show .modal-dialog { animation: pop 0.3s ease-out; }
-
-        .card-soft { transition: box-shadow 0.2s ease, transform 0.15s ease; }
-        .card-soft:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
-        .client-row { transition: background 0.15s, transform 0.15s; }
-        .client-row:active { transform: scale(0.99); }
-        .actions-wrapper .btn:active { transform: scale(0.9); }
-        .app-toast { animation: fadeInUp 0.3s ease-out; }
-        .shaking { animation: shake 0.3s ease; }
-        .pulse-highlight { animation: pulse 0.5s ease; }
-
-        /* ========== БАЗА ========== */
-        #github-banner, .github-banner, .github-fork-ribbon,
-        .project-title, .repository-name, .site-title, .repo-name,
-        .repo-header, .repository-header,
-        a[href*="trubachevivansergeevich-rgb.github.io"] {
-            display: none !important; visibility: hidden !important;
-            height: 0 !important; overflow: hidden !important;
+        /* Обёртки таблиц внутри #itemsContainer */
+        #itemsContainer,
+        #itemsContainer > div,
+        #itemsContainer .table-responsive {
+            width: 100% !important;
+            max-width: none !important;
+            display: block !important;
+            box-sizing: border-box;
         }
 
-        #splashScreen {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: #fff; z-index: 10000; display: flex; flex-direction: column;
-            align-items: center; justify-content: center; transition: opacity 0.3s ease;
+        /* Сама таблица */
+        #itemsContainer .estimate-table {
+            width: 100% !important;
+            min-width: 100% !important;
+            table-layout: auto !important;
         }
-        #splashScreen img { max-width: 200px; margin-bottom: 20px; border-radius: 12px; }
-        #splashScreen.fade-out { opacity: 0; pointer-events: none; }
-
-        .desktop-topbar {
-            display: flex; gap: 8px; width: 100%; padding: 10px 15px; margin-bottom: 12px;
-            max-width: 1100px; margin-left: auto; margin-right: auto; box-sizing: border-box;
-            flex-wrap: wrap; align-items: center;
+        #itemsContainer .estimate-table th.col-name,
+        #itemsContainer .estimate-table td.col-name {
+            width: auto !important;
+            min-width: 320px;
         }
-        .mobile-topbar {
-            display: none; justify-content: space-between; align-items: center;
-            padding: 10px 15px; background: #fff; border-bottom: 1px solid #e3e6ed;
-            position: relative; gap: 15px;
+        #itemsContainer .estimate-table th.col-unit,
+        #itemsContainer .estimate-table td.col-unit { width: 80px; }
+        #itemsContainer .estimate-table th.col-qty,
+        #itemsContainer .estimate-table td.col-qty  { width: 90px; }
+        #itemsContainer .estimate-table th.col-price,
+        #itemsContainer .estimate-table td.col-price { width: 140px; }
+        #itemsContainer .estimate-table th.col-sum,
+        #itemsContainer .estimate-table td.col-sum   { width: 150px; }
+        #itemsContainer .estimate-table th.actions,
+        #itemsContainer .estimate-table td.actions   { width: 140px; text-align: center; }
+    }
+
+    /* ==== Мобилка и приложение (<768px) — без изменений ==== */
+    @media (max-width: 767.98px) {
+        .desktop-topbar { display: none !important; }
+        .mobile-topbar { display: flex; }
+        .section-title { font-size: 14px; margin: 15px auto 8px; }
+        .estimate-wrap { padding: 0 10px 15px; }
+        .card-soft .card-head { padding: 12px 14px; font-size: 14px; }
+        .card-soft .card-body-soft { padding: 14px; }
+        .estimate-title-input { font-size: 20px; }
+        .estimate-meta input[type="date"] { font-size: 13px; }
+        .toolbar { padding: 10px 14px; gap: 6px; }
+        .toolbar .btn { font-size: 13px; flex: 1 1 45%; }
+        .estimate-table { table-layout: fixed; width: 100%; font-size: 11px; }
+        .estimate-table th, .estimate-table td { padding: 6px 2px; word-break: break-word; vertical-align: middle; }
+        .estimate-table th.col-name, .estimate-table td.col-name { width: 43%; }
+        .estimate-table th.col-qty, .estimate-table td.col-qty { width: 10%; text-align: center; font-size: 10px; }
+        .estimate-table th.col-price-sum, .estimate-table td.col-price-sum { width: 27%; text-align: right; padding-right: 4px; }
+        .estimate-table th.actions, .estimate-table td.actions { width: 20%; padding: 4px 0; text-align: center; }
+        .estimate-table th.col-price-sum { font-size: 9px; line-height: 1.1; text-align: center; }
+        .estimate-table th.col-price-sum .divider { display: block; border-top: 1px solid #ccc; margin: 2px auto; width: 80%; }
+        .actions-wrapper { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+        .actions-wrapper .btn {
+            width: 24px; height: 24px; padding: 0;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 !important; font-size: 10px;
         }
-        .mobile-topbar .right-actions { display: flex; gap: 8px; }
-
-        .btn-brand { background: var(--brand); border-color: var(--brand); color: #fff; }
-        .btn-brand:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
-
-        .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
-        .btn-accent:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
-
-        .btn-outline-green { background-color: transparent; border-color: #198754; color: #198754; }
-        .btn-outline-green:hover { background-color: #198754; color: #fff; }
-
-        .btn-outline-danger { border-color: var(--accent); color: var(--accent); }
-        .btn-outline-danger:hover { background-color: var(--accent); border-color: var(--accent); color: #fff; }
-
-        .btn-link { color: var(--accent); text-decoration: none; }
-        .btn-link:hover { color: var(--accent-dark); text-decoration: underline; }
-        .text-primary { color: var(--brand) !important; }
-
-        .btn-settings { background-color: var(--brand); border-color: var(--brand); color: #fff; }
-        .btn-settings:hover { background-color: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
-
-        .section-title {
-            font-size: 16px; font-weight: 600; color: #1a1d29;
-            margin: 20px auto 12px; padding-bottom: 6px;
-            border-bottom: 2px solid #eef0f4;
-            max-width: 1100px; padding-left: 15px; padding-right: 15px; box-sizing: border-box;
-        }
-
-        .sub-badge { font-size: 12px; padding: 4px 10px; border-radius: 6px; font-weight: 600; text-align: center; }
-        .sub-badge.trial { background: #fff3cd; color: #856404; border: 1px solid #ffe69c; }
-        .sub-badge.active { background: var(--accent-light); color: var(--accent-dark); border: 1px solid #e8c4bc; }
-        .sub-badge.expired { background: #f8d7da; color: #842029; border: 1px solid #f5c2c7; }
-
-        .estimate-wrap { padding: 0 15px 20px; max-width: 1100px; margin: 0 auto; }
-
-        .card-soft { background: #fff; border: 1px solid #e3e6ed; border-radius: 10px; margin-bottom: 18px; }
-        .card-soft .card-head {
-            display: flex; align-items: center; gap: 10px;
-            padding: 14px 18px; border-bottom: 1px solid #eef0f4; font-weight: 600; color: #1a1d29;
-        }
-        .card-soft .card-body-soft { padding: 18px; }
-
-        .estimate-header-card { position: relative; overflow: hidden; }
-        .estimate-header-card::before {
-            content: ""; position: absolute; right: 0; top: 0; width: 260px; height: 100%;
-            background: linear-gradient(120deg, rgba(192,80,60,.08), rgba(192,80,60,.02));
-            pointer-events: none;
-        }
-        .estimate-meta { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #4a4f5c; flex-wrap: wrap; }
-        .estimate-meta input[type="date"] {
-            border: 1px solid var(--accent); border-radius: 6px; padding: 4px 8px; font-size: 14px;
-            color: var(--accent); font-weight: 600;
-        }
-        .estimate-meta input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(192,80,60,.15); }
-        .estimate-title-input {
-            width: 100%; border: none; font-size: 24px; font-weight: 700; color: #1a1d29;
-            padding: 6px 0; background: transparent;
-        }
-        .estimate-title-input:focus { outline: none; }
-
-        .estimate-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        .estimate-table th {
-            background: #f5f7fa; color: #4a4f5c; font-weight: 600;
-            font-size: 12px; text-transform: uppercase; letter-spacing: .03em;
-            padding: 10px 12px; text-align: left; border-bottom: 1px solid #e3e6ed;
-        }
-        .estimate-table td { padding: 10px 12px; border-bottom: 1px solid #eef0f4; vertical-align: middle; }
-        .estimate-table .num { text-align: right; white-space: nowrap; }
-        .estimate-table .actions { text-align: right; width: 110px; }
-
-        .catalog-table th:nth-child(1) { width: 40%; }
+        .actions-wrapper .btn i { margin: 0 !important; }
+        .estimate-table td.col-price-sum div { text-align: right; }
+        .estimate-table td.col-price-sum .sum-val { border-top: 1px solid #eee; margin-top: 2px; padding-top: 2px; }
+        .estimate-table .item-in-block td.col-name { padding-left: 20px; }
+        .estimate-table .item-in-block td.col-name::before { left: 4px; }
+        .block-header-container { padding: 10px; margin-top: 15px !important; }
+        .block-title { font-size: 14px; }
+        .block-actions { width: 100%; justify-content: space-between; margin-top: 8px; gap: 4px; }
+        .block-actions .btn { flex: 1; font-size: 9px; padding: 3px 4px; min-height: 24px; }
+        .block-actions .btn i { font-size: 10px; margin-right: 2px !important; }
+        .saved-table th, .saved-table td { padding: 6px 4px; font-size: 11px; }
+        .saved-table .btn { font-size: 10px; padding: 2px 6px; }
+        .saved-table .actions { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+        #pdfPreviewContainer { height: calc(100vh - 240px); }
+        .client-card-table th, .client-card-table td { padding: 6px 8px; font-size: 12px; }
+        .offcanvas { max-width: 80vw; }
+        .offcanvas-header { border-bottom: 1px solid #eef0f4; }
+        .offcanvas-body { padding: 15px; }
+        .offcanvas-body .btn { width: 100%; justify-content: flex-start; padding: 10px 15px; font-size: 14px; }
+        .client-row { padding: 10px 12px; }
+        .client-row-name { font-size: 13px; }
+        .client-row-sub { font-size: 11px; }
+        .client-row-actions .btn { padding: 2px 6px; font-size: 11px; }
+        .client-row-chevron { font-size: 16px; }
+        .client-block { flex-direction: column; align-items: stretch; }
+        .client-block-actions { justify-content: flex-end; }
+        .catalog-table th:nth-child(1) { width: 35%; }
         .catalog-table th:nth-child(2) { width: 20%; }
-        .catalog-table th:nth-child(3) { width: 15%; text-align: center; }
-        .catalog-table th:nth-child(4) { width: 10%; text-align: right; }
-        .catalog-table th:nth-child(5) { width: 15%; text-align: center; }
-        .catalog-table td:nth-child(3) { text-align: center; }
-        .catalog-table td:nth-child(4) { text-align: right; }
-        .catalog-table td:nth-child(5) { text-align: center; }
-
-        .block-header-container {
-            background-color: #f8fbff; border: 1px solid #e3e6ed;
-            border-left: 4px solid var(--accent); border-radius: 8px; padding: 12px 16px;
-        }
-        .block-title {
-            display: flex; align-items: center; gap: 8px;
-            font-weight: 700; color: #1a1d29; font-size: 15px; flex-wrap: wrap;
-        }
-        .block-title i { color: var(--accent); }
-        .block-title .badge-sum { background-color: #f5f7fa; color: #4a4f5c; border: 1px solid #e3e6ed; }
-        .block-actions { display: flex; gap: 8px; }
-
-        .item-in-block td:first-child { padding-left: 38px; position: relative; }
-        .item-in-block td:first-child::before {
-            content: "\2514"; position: absolute; left: 18px; color: #b8c0cf; font-size: 16px;
-        }
-        .item-index {
-            display: inline-block; min-width: 28px;
-            color: #9aa0ac; font-size: 12px; font-weight: 600; margin-right: 6px;
-        }
-
-        .client-card-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        .client-card-table th {
-            background: #f5f7fa; color: #4a4f5c; font-weight: 600;
-            font-size: 11px; text-transform: uppercase; letter-spacing: .03em;
-            padding: 8px 12px; text-align: left; border-bottom: 1px solid #e3e6ed; width: 30%;
-        }
-        .client-card-table td { padding: 8px 12px; border-bottom: 1px solid #eef0f4; vertical-align: top; }
-        .client-card-table tr:last-child th,
-        .client-card-table tr:last-child td { border-bottom: none; }
-
-        .toolbar {
-            display: flex; flex-wrap: wrap; gap: 8px;
-            padding: 12px 18px; background: #fff;
-            border: 1px solid #e3e6ed; border-radius: 10px; margin-bottom: 18px;
-        }
-
-        .totals-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; }
-        .totals-row.total-final {
-            border-top: 2px solid #1a1d29; margin-top: 8px; padding-top: 12px;
-            font-size: 18px; font-weight: 700;
-        }
-
-        .modal-header { border-bottom: 1px solid #eef0f4; }
-        .modal-footer { border-top: 1px solid #eef0f4; }
-        .form-divider {
-            display: flex; align-items: center; gap: 12px;
-            color: #9aa0ac; font-size: 12px; text-transform: uppercase;
-            letter-spacing: .05em; margin: 16px 0 12px;
-        }
-        .form-divider::before, .form-divider::after {
-            content: ""; flex: 1; height: 1px; background: #eef0f4;
-        }
-
-        .app-toast {
-            position: fixed; bottom: 20px; right: 20px; z-index: 2000;
-            background: #1a1d29; color: #fff; padding: 12px 18px;
-            border-radius: 8px; font-size: 14px; opacity: 0;
-            transform: translateY(12px); transition: all .25s;
-            pointer-events: none; max-width: calc(100% - 40px);
-        }
-        .app-toast.show { opacity: 1; transform: translateY(0); }
-
-        .saved-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        .saved-table th {
-            background: #f5f7fa; color: #4a4f5c; font-weight: 600;
-            font-size: 12px; text-transform: uppercase; letter-spacing: .03em;
-            padding: 10px 12px; text-align: left; border-bottom: 1px solid #e3e6ed;
-        }
-        .saved-table td { padding: 10px 12px; border-bottom: 1px solid #eef0f4; }
-        .saved-table tr:hover td { background: #fafbfd; }
-        .saved-table .actions { text-align: right; white-space: nowrap; }
-        .saved-empty { text-align: center; color: #9aa0ac; padding: 30px; font-style: italic; }
-
-        .client-row {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 12px 14px; border-bottom: 1px solid #eef0f4; gap: 10px;
-            cursor: pointer; transition: background 0.15s, transform 0.15s;
-        }
-        .client-row:last-child { border-bottom: none; }
-        .client-row:hover { background: var(--accent-light); transform: translateX(2px); }
-        .client-row:active { background: #f0d8d1; }
-        .client-row-info { flex: 1; min-width: 0; }
-        .client-row-name { font-weight: 600; color: #1a1d29; margin-bottom: 2px; }
-        .client-row-sub { font-size: 12px; color: #9aa0ac; }
-        .client-row-actions { display: flex; gap: 4px; flex-shrink: 0; align-items: center; }
-        .client-row-chevron { color: var(--accent); font-size: 14px; margin-left: 4px; opacity: 0.7; }
-
-        .clients-hint {
-            background: #f8f9fa; border: 1px dashed #d5dae3;
-            border-radius: 8px; padding: 8px 12px; font-size: 12px;
-            color: #6c757d; margin-bottom: 12px;
-        }
-        .clients-hint i { color: var(--accent); }
-
-        .client-estimate-row {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 8px 12px; border-bottom: 1px solid #eef0f4; gap: 8px;
-        }
-        .client-estimate-row:last-child { border-bottom: none; }
-        .client-estimate-row:hover { background: #fafbfd; }
-
-        .client-block {
-            display: flex; justify-content: space-between; align-items: center;
-            gap: 10px; flex-wrap: wrap;
-        }
-        .client-block-info { flex: 1; min-width: 0; }
-        .client-block-name { font-weight: 600; color: #1a1d29; }
-        .client-block-sub { font-size: 12px; color: #9aa0ac; }
-        .client-block-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
-
-        .existing-client-row {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 10px 14px; border-bottom: 1px solid #eef0f4;
-            cursor: pointer; transition: background 0.15s;
-        }
-        .existing-client-row:hover { background: var(--accent-light); }
-        .existing-client-row:last-child { border-bottom: none; }
-
-        #pdfPreviewContainer {
-            background: #525659; padding: 10px; border-radius: 8px;
-            overflow: auto; height: calc(100vh - 200px);
-            -webkit-overflow-scrolling: touch; text-align: center;
-        }
-        #pdfPreviewContainer canvas {
-            display: block; margin: 0 auto 10px auto;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.4); background: #fff;
-        }
-        #pdfPreviewContainer .pdf-loading { color: #fff; padding: 40px 20px; text-align: center; }
-
-        /* ==== П.2: z-index для профиля и подтверждения ==== */
-        #profileModal { z-index: 1080 !important; }
-        #confirmModal { z-index: 2000 !important; }
-        #confirmModal + .modal-backdrop { z-index: 1990 !important; }
-        #profLogoPreviewWrap .btn { min-height: 38px; }
-
-        /* ==== П.4: красивые футеры в окнах клиентов ==== */
-        .btn-outline-brand {
-            background: transparent;
-            border: 1px solid var(--brand);
-            color: var(--brand);
-        }
-        .btn-outline-brand:hover {
-            background: var(--brand);
-            color: #fff;
-            border-color: var(--brand);
-        }
-        .client-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-            padding: 14px 18px;
-            border-top: 1px solid #eef0f4;
-            background: #fbfcfd;
-        }
+        .catalog-table th:nth-child(3) { width: 15%; }
+        .catalog-table th:nth-child(4) { width: 15%; }
+        .catalog-table th:nth-child(5) { width: 15%; }
+        .client-footer { flex-direction: column-reverse; align-items: stretch; padding: 12px; }
         .client-footer-left,
         .client-footer-right {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            flex-wrap: wrap;
+            flex-direction: column;
+            align-items: stretch;
+            width: 100%;
         }
-        .client-footer-right { margin-left: auto; }
-
-        /* ==== П.3: широкая смета на ПК (≥992px) ==== */
-        @media (min-width: 992px) {
-            .desktop-topbar,
-            .section-title,
-            .estimate-wrap,
-            .sticky-group {
-                max-width: 100% !important;
-                padding-left: 24px;
-                padding-right: 24px;
-            }
-            .estimate-table th,
-            .estimate-table td { padding: 12px 16px; }
-
-            #itemModal .modal-dialog,
-            #clientModal .modal-dialog,
-            #clientCardModal .modal-dialog,
-            #settingsModal .modal-dialog,
-            #clientsModal .modal-dialog { max-width: 900px; }
-        }
-
-        @media (max-width: 767.98px) {
-            .desktop-topbar { display: none !important; }
-            .mobile-topbar { display: flex; }
-            .section-title { font-size: 14px; margin: 15px auto 8px; }
-            .estimate-wrap { padding: 0 10px 15px; }
-            .card-soft .card-head { padding: 12px 14px; font-size: 14px; }
-            .card-soft .card-body-soft { padding: 14px; }
-            .estimate-title-input { font-size: 20px; }
-            .estimate-meta input[type="date"] { font-size: 13px; }
-            .toolbar { padding: 10px 14px; gap: 6px; }
-            .toolbar .btn { font-size: 13px; flex: 1 1 45%; }
-            .estimate-table { table-layout: fixed; width: 100%; font-size: 11px; }
-            .estimate-table th, .estimate-table td { padding: 6px 2px; word-break: break-word; vertical-align: middle; }
-            .estimate-table th.col-name, .estimate-table td.col-name { width: 43%; }
-            .estimate-table th.col-qty, .estimate-table td.col-qty { width: 10%; text-align: center; font-size: 10px; }
-            .estimate-table th.col-price-sum, .estimate-table td.col-price-sum { width: 27%; text-align: right; padding-right: 4px; }
-            .estimate-table th.actions, .estimate-table td.actions { width: 20%; padding: 4px 0; text-align: center; }
-            .estimate-table th.col-price-sum { font-size: 9px; line-height: 1.1; text-align: center; }
-            .estimate-table th.col-price-sum .divider { display: block; border-top: 1px solid #ccc; margin: 2px auto; width: 80%; }
-            .actions-wrapper { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-            .actions-wrapper .btn {
-                width: 24px; height: 24px; padding: 0;
-                display: flex; align-items: center; justify-content: center;
-                margin: 0 !important; font-size: 10px;
-            }
-            .actions-wrapper .btn i { margin: 0 !important; }
-            .estimate-table td.col-price-sum div { text-align: right; }
-            .estimate-table td.col-price-sum .sum-val { border-top: 1px solid #eee; margin-top: 2px; padding-top: 2px; }
-            .estimate-table .item-in-block td.col-name { padding-left: 20px; }
-            .estimate-table .item-in-block td.col-name::before { left: 4px; }
-            .block-header-container { padding: 10px; margin-top: 15px !important; }
-            .block-title { font-size: 14px; }
-            .block-actions { width: 100%; justify-content: space-between; margin-top: 8px; gap: 4px; }
-            .block-actions .btn { flex: 1; font-size: 9px; padding: 3px 4px; min-height: 24px; }
-            .block-actions .btn i { font-size: 10px; margin-right: 2px !important; }
-            .saved-table th, .saved-table td { padding: 6px 4px; font-size: 11px; }
-            .saved-table .btn { font-size: 10px; padding: 2px 6px; }
-            .saved-table .actions { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
-            #pdfPreviewContainer { height: calc(100vh - 240px); }
-            .client-card-table th, .client-card-table td { padding: 6px 8px; font-size: 12px; }
-            .offcanvas { max-width: 80vw; }
-            .offcanvas-header { border-bottom: 1px solid #eef0f4; }
-            .offcanvas-body { padding: 15px; }
-            .offcanvas-body .btn { width: 100%; justify-content: flex-start; padding: 10px 15px; font-size: 14px; }
-            .client-row { padding: 10px 12px; }
-            .client-row-name { font-size: 13px; }
-            .client-row-sub { font-size: 11px; }
-            .client-row-actions .btn { padding: 2px 6px; font-size: 11px; }
-            .client-row-chevron { font-size: 16px; }
-            .client-block { flex-direction: column; align-items: stretch; }
-            .client-block-actions { justify-content: flex-end; }
-            .catalog-table th:nth-child(1) { width: 35%; }
-            .catalog-table th:nth-child(2) { width: 20%; }
-            .catalog-table th:nth-child(3) { width: 15%; }
-            .catalog-table th:nth-child(4) { width: 15%; }
-            .catalog-table th:nth-child(5) { width: 15%; }
-            .client-footer { flex-direction: column-reverse; align-items: stretch; padding: 12px; }
-            .client-footer-left,
-            .client-footer-right {
-                flex-direction: column;
-                align-items: stretch;
-                width: 100%;
-            }
-            .client-footer .btn { width: 100%; padding: 10px 14px; font-size: 14px; }
-            .client-footer-left { order: 2; }
-            .client-footer-right { order: 1; }
-			/* ===== ФИКС: растянуть именно таблицу позиций на ПК ===== */
-		@media (min-width: 992px) {
-			/* Обёртка таблицы (bootstrap .table-responsive) — на всю ширину */
-			#itemsContainer .table-responsive {
-				width: 100% !important;
-				max-width: none !important;
-				display: block !important;
-			}
-			/* Сама таблица — фиксированно 100% и без ограничений по ширине ячеек */
-			#itemsContainer .estimate-table {
-				width: 100% !important;
-				min-width: 100% !important;
-				table-layout: auto !important;
-			}
-			/* Ячейка наименования — забирает всё свободное место */
-			#itemsContainer .estimate-table th.col-name,
-			#itemsContainer .estimate-table td.col-name {
-				width: auto !important;
-				min-width: 300px;
-			}
-			/* Числовые колонки — компактные */
-			#itemsContainer .estimate-table th.col-unit,
-			#itemsContainer .estimate-table td.col-unit {
-				width: 80px;
-			}
-			#itemsContainer .estimate-table th.col-qty,
-			#itemsContainer .estimate-table td.col-qty {
-				width: 90px;
-			}
-			#itemsContainer .estimate-table th.col-price,
-			#itemsContainer .estimate-table td.col-price {
-				width: 140px;
-			}
-			#itemsContainer .estimate-table th.col-sum,
-			#itemsContainer .estimate-table td.col-sum {
-				width: 150px;
-			}
-			/* Колонка действий — не раздувается */
-			#itemsContainer .estimate-table th.actions,
-			#itemsContainer .estimate-table td.actions {
-				width: 130px;
-			}
-			/* Карточка «Позиции сметы» — точно на всю ширину */
-			#itemsContainer {
-				width: 100% !important;
-				max-width: none !important;
-			}
-		}
-				/* ===== ФИКС v2: гарантированно растянуть таблицу позиций на ПК ===== */
-		@media (min-width: 992px) {
-			/* 1. Сама карточка «Позиции сметы» и «Итого» и т.д. */
-			main.estimate-wrap > section.card-soft {
-				width: 100% !important;
-				max-width: none !important;
-			}
-			/* 2. Карточка внутри которой таблица */
-			main.estimate-wrap > section.card-soft > .card-body-soft,
-			main.estimate-wrap > section.card-soft > #itemsContainer {
-				width: 100% !important;
-				max-width: none !important;
-				box-sizing: border-box;
-			}
-			/* 3. Обёртка таблицы */
-			#itemsContainer,
-			#itemsContainer .table-responsive {
-				width: 100% !important;
-				max-width: none !important;
-				display: block !important;
-				box-sizing: border-box;
-			}
-			/* 4. Внутренние обёртки вокруг блоков (у тебя каждая таблица обёрнута
-				в <div class="mb-4 mx-2 mx-md-0"> — растягиваем их) */
-			#itemsContainer > div {
-				width: 100% !important;
-				max-width: none !important;
-				box-sizing: border-box;
-			}
-			/* 5. Сама таблица */
-			#itemsContainer .estimate-table {
-				width: 100% !important;
-				min-width: 100% !important;
-				table-layout: auto !important;
-			}
-			/* 6. Колонки: name — тянется, числовые — компактные, actions — фиксированные */
-			#itemsContainer .estimate-table th.col-name,
-			#itemsContainer .estimate-table td.col-name {
-				width: auto !important;
-				min-width: 320px;
-			}
-			#itemsContainer .estimate-table th.col-unit,
-			#itemsContainer .estimate-table td.col-unit { width: 80px; }
-			#itemsContainer .estimate-table th.col-qty,
-			#itemsContainer .estimate-table td.col-qty  { width: 90px; }
-			#itemsContainer .estimate-table th.col-price,
-			#itemsContainer .estimate-table td.col-price { width: 140px; }
-			#itemsContainer .estimate-table th.col-sum,
-			#itemsContainer .estimate-table td.col-sum   { width: 150px; }
-			#itemsContainer .estimate-table th.actions,
-			#itemsContainer .estimate-table td.actions   { width: 140px; text-align: center; }
-		}
-        }
-    </style>
+        .client-footer .btn { width: 100%; padding: 10px 14px; font-size: 14px; }
+        .client-footer-left { order: 2; }
+        .client-footer-right { order: 1; }
+    }
+</style>
 	</head>
 <body>
 
