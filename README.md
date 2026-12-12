@@ -3335,7 +3335,11 @@ sb.auth.onAuthStateChange(async (event, session) => {
     // П.1: защита от «мёртвых» шрифтов
     if (!['montserrat','helvetica','times'].includes(state.pdfFont)) state.pdfFont = 'montserrat';
 
-    // ВАЖНО: черновик НЕ подгружаем — начинаем с новой пустой сметы
+        // Загружаем последний черновик при открытии
+    const draft = loadDraft();
+    if (draft) {
+        applyStateFromStorage(draft);
+    }
     renderItems();
     renderClientCard();
 
