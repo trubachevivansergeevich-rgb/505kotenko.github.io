@@ -164,7 +164,6 @@
     .saved-table .actions { text-align: right; white-space: nowrap; }
     .saved-empty { text-align: center; color: #9aa0ac; padding: 30px; font-style: italic; }
 
-    /* ==== Кнопки в таблицах в 3 вертикальных ряда ==== */
     .actions-vertical { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
     .actions-vertical .btn { width: 30px; height: 30px; padding: 0; display: flex; align-items: center; justify-content: center; margin: 0; font-size: 11px; border-radius: 6px; }
 
@@ -306,7 +305,7 @@
     </button>
     <div class="right-actions">
         <button type="button" class="btn btn-sm btn-brand" id="btnSaveAsNewMobile" style="font-size: 11px;">
-            <i class="fas fa-file-circle-plus"></i> Копия
+            <i class="fas fa-file-circle-plus"></i> Как новую
         </button>
         <button type="button" class="btn btn-sm btn-accent" id="btnExportPdfMobile">
             <i class="fas fa-file-pdf"></i> PDF
@@ -1195,7 +1194,7 @@ function renderCatalog() {
             <td class="num">${fmt(it.price)}</td>
             <td class="actions">
                 <div class="actions-vertical">
-                    <button type="button" class="btn btn-sm btn-yellow" data-cat-add="${idx}" title="Добавить в смету"><i class="fas fa-plus"></i></button>
+                    <button type="button" class="btn btn-sm btn-accent" data-cat-add="${idx}" title="Добавить в смету"><i class="fas fa-plus"></i></button>
                     <button type="button" class="btn btn-sm btn-outline-secondary" data-cat-edit="${idx}" title="Редактировать"><i class="fas fa-pen"></i></button>
                     <button type="button" class="btn btn-sm btn-outline-danger" data-cat-del="${idx}" title="Удалить навсегда"><i class="far fa-trash"></i></button>
                 </div>
@@ -1460,8 +1459,8 @@ function renderItemRow(it, displayIndex, isBlock, blockId, itemIndex, nodeIdx) {
         ? `<button type="button" class="btn btn-sm btn-outline-secondary" data-action="copy-item" data-block-id="${blockId}" data-item-index="${itemIndex}" title="Копировать"><i class="fas fa-copy"></i></button>`
         : `<button type="button" class="btn btn-sm btn-outline-secondary" data-action="copy-item" data-node="${nodeIdx}" title="Копировать"><i class="fas fa-copy"></i></button>`;
     const plusBtn = isBlock
-        ? `<button type="button" class="btn btn-sm btn-brand" data-action="save-to-catalog" data-block-id="${blockId}" data-item-index="${itemIndex}" title="Сохранить в номенклатуру"><i class="fas fa-plus"></i></button>`
-        : `<button type="button" class="btn btn-sm btn-brand" data-action="save-to-catalog" data-node="${nodeIdx}" title="Сохранить в номенклатуру"><i class="fas fa-plus"></i></button>`;
+        ? `<button type="button" class="btn btn-sm btn-yellow" data-action="save-to-catalog" data-block-id="${blockId}" data-item-index="${itemIndex}" title="Добавить в номенклатуру"><i class="fas fa-list"></i></button>`
+        : `<button type="button" class="btn btn-sm btn-yellow" data-action="save-to-catalog" data-node="${nodeIdx}" title="Добавить в номенклатуру"><i class="fas fa-list"></i></button>`;
     const delBtn = isBlock
         ? `<button type="button" class="btn btn-sm btn-outline-danger" data-action="del-item" data-block-id="${blockId}" data-item-index="${itemIndex}" title="Удалить"><i class="far fa-trash"></i></button>`
         : `<button type="button" class="btn btn-sm btn-outline-danger" data-action="del-item" data-node="${nodeIdx}" title="Удалить"><i class="far fa-trash"></i></button>`;
@@ -2917,7 +2916,7 @@ async function openPreview() {
             await new Promise(resolve => {
                 const onShown = () => {
                     previewModalEl.removeEventListener('shown.bs.modal', onShown);
-                    setTimeout(resolve, 50); // give layout a tick to settle
+                    setTimeout(resolve, 50);
                 };
                 previewModalEl.addEventListener('shown.bs.modal', onShown);
                 showModal(previewModalEl);
