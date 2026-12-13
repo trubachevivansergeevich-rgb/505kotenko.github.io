@@ -55,6 +55,17 @@
     .shaking { animation: shake 0.3s ease; }
     .pulse-highlight { animation: pulse 0.5s ease; }
 
+    /* ==== Скрытие служебных элементов GitHub Pages ==== */
+    #github-banner, .github-banner, .github-fork-ribbon,
+    .project-title, .repository-name, .site-title, .repo-name,
+    .repo-header, .repository-header,
+    a[href*="github.io"],
+    a[href*="505kotenko.github.io"],
+    a[href*="trubachevivansergeevich-rgb.github.io"] {
+        display: none !important; visibility: hidden !important;
+        height: 0 !important; overflow: hidden !important;
+    }
+
     #splashScreen {
         position: fixed; top: 0; left: 0; width: 100%; height: 100%;
         background: #fff; z-index: 10000; display: flex; flex-direction: column;
@@ -461,8 +472,6 @@
     </section>
 
 </main>
-
-<!-- ============ Modals ============ -->
 
 <div class="modal fade" id="pricingModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-fullscreen-sm-down">
@@ -992,7 +1001,6 @@ function markClean() {
     if (b) b.classList.add('d-none');
 }
 
-// ============ Subscription helpers ============
 function cacheSubscription(sub) { try { localStorage.setItem(LS_SUBSCRIPTION, JSON.stringify(sub)); } catch (e) {} }
 function loadCachedSubscription() { try { const raw = localStorage.getItem(LS_SUBSCRIPTION); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
 
@@ -1224,6 +1232,7 @@ function showToast(msg) {
     t._tm = setTimeout(() => t.classList.remove('show'), 3500);
 }
 
+// ==== askConfirm с принудительной уборкой «висячих» backdrop ====
 function askConfirm(message, title = 'Подтверждение', okText = 'Да, удалить') {
     return new Promise((resolve) => {
         document.getElementById('confirmModalTitle').textContent = title;
@@ -1238,8 +1247,19 @@ function askConfirm(message, title = 'Подтверждение', okText = 'Д�
             resolved = true;
             okBtn.removeEventListener('click', onOk);
             modalEl.removeEventListener('hidden.bs.modal', onHide);
+            modalEl.addEventListener('hidden.bs.modal', () => {
+                setTimeout(() => {
+                    const anyOpen = document.querySelector('.modal.show');
+                    if (!anyOpen) {
+                        document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+                        document.body.classList.remove('modal-open');
+                        document.body.style.overflow = '';
+                        document.body.style.paddingRight = '';
+                    }
+                }, 120);
+                resolve(result);
+            }, { once: true });
             modal.hide();
-            resolve(result);
         };
         const onOk = () => finish(true);
         const onHide = () => finish(false);
@@ -1272,6 +1292,23 @@ const itemModalEl  = document.getElementById('itemModal');
 const blockModalEl = document.getElementById('blockModal');
 function showModal(el) { bootstrap.Modal.getOrCreateInstance(el).show(); }
 function hideModal(el) { const i = bootstrap.Modal.getInstance(el); if (i) i.hide(); }
+
+// ==== Принудительное закрытие всех модалок и уборка backdrop ====
+function forceCloseAllModals() {
+    document.querySelectorAll('.modal.show').forEach(el => {
+        const inst = bootstrap.Modal.getInstance(el);
+        if (inst) inst.hide();
+    });
+    setTimeout(() => {
+        const anyOpen = document.querySelector('.modal.show');
+        if (!anyOpen) {
+            document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+            document.body.classList.remove('modal-open');
+            document.body.style.overflow = '';
+            document.body.style.paddingRight = '';
+        }
+    }, 300);
+}
 
 function renderItems() {
     const container = document.getElementById('itemsContainer');
@@ -1403,7 +1440,6 @@ function syncDiscountUI() {
     typ.disabled = !state.discountEnabled;
 }
 
-// ============ Pricing / payment stub ============
 function openPricingModal() {
     const info = document.getElementById('pricingInfo');
     if (!currentUser) {
@@ -1422,13 +1458,7 @@ function openPricingModal() {
 
 async function startPayment(plan) {
     if (!currentUser) { showToast('Войдите в аккаунт'); showModal(authModalEl); return; }
-    // TODO: интеграция с YooKassa через Supabase Edge Function.
-    // Ожидаемая схема:
-    // 1. POST /functions/v1/create-payment { plan, return_url }
-    // 2. Сервер создаёт платёж в YooKassa, возвращает { confirmation_url }
-    // 3. Открываем confirmation_url в WebView / новом окне
-    // 4. ЮKassa вызывает webhook /functions/v1/payment-webhook → обновляет subscriptions
-    // 5. Клиент при возврате фокуса перезапрашивает loadSubscription()
+    // TODO: интеграция с YooKassa через Supabase Edge Function (Stage 2).
     console.log('[payment] requested plan=' + plan + ' userId=' + currentUser.id);
     showToast('Оплата будет доступна в ближайшем обновлении. Напишите нам для подключения.');
 }
@@ -2374,13 +2404,59 @@ document.getElementById('savedBody').addEventListener('click', async (e) => {
     const delBtn = e.target.closest('[data-saved-delete]');
     if (delBtn) {
         const id = delBtn.dataset.savedDelete;
+
+        // 1. Закрываем список и дожидаемся полного скрытия
+        await new Promise(resolve => {
+            const modalEl = document.getElementById('savedModal');
+            const inst = bootstrap.Modal.getInstance(modalEl);
+            if (!inst) { resolve(); return; }
+            const onHidden = () => { modalEl.removeEventListener('hidden.bs.modal', onHidden); resolve(); };
+            modalEl.addEventListener('hidden.bs.modal', onHidden);
+            inst.hide();
+            setTimeout(() => { modalEl.removeEventListener('hidden.bs.modal', onHidden); resolve(); }, 800);
+        });
+        forceCloseAllModals();
+
+        // 2. Спрашиваем подтверждение
         const ok = await askConfirm('Удалить сохранённую смету?', 'Удаление сметы', 'Да, удалить');
-        if (!ok) return;
+
+        if (!ok) {
+            renderSavedList();
+            showModal(document.getElementById('savedModal'));
+            return;
+        }
+
+        // 3. Удаляем из локального кэша и из облака
         const list = loadAllSaved().filter(x => x.id !== id);
         saveAllSaved(list);
-        if (!id.startsWith('local_')) { try { await cloudDelete(id); } catch (e) { console.warn(e); } }
-        if (state.currentEstimateId === id) state.currentEstimateId = null;
+        if (!id.startsWith('local_')) {
+            try { await cloudDelete(id); } catch (e) { console.warn(e); }
+        }
+
+        // 4. Если удалили текущую открытую смету — очищаем редактор
+        if (state.currentEstimateId === id) {
+            state.currentEstimateId = null;
+            document.getElementById('estimateNumber').value = '';
+            document.getElementById('estimateDate').value = '';
+            document.getElementById('estimateTitle').value = '';
+            document.getElementById('paymentTerms').value = '';
+            document.getElementById('deadlineTerms').value = '';
+            state.structure = [];
+            state.blockSeq = 0;
+            state.client = null;
+            state.discountEnabled = false;
+            state.discountType = 'percent';
+            state.discountValue = 0;
+            syncDiscountUI();
+            renderItems();
+            renderClientCard();
+            clearDraft();
+            markClean();
+        }
+
+        // 5. Заново открываем список
         renderSavedList();
+        showModal(document.getElementById('savedModal'));
         showToast('Смета удалена');
     }
 });
@@ -2919,27 +2995,49 @@ document.getElementById('authSubmit').addEventListener('click', async () => {
     if (!email || !password) { showAuthError('Заполните e-mail и пароль'); return; }
     if (password.length < 8) { showAuthError('Пароль минимум 8 символов'); return; }
     const btn = document.getElementById('authSubmit');
-    const originalText = btn.textContent;
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Подключение...';
     try {
         if (authMode === 'login') {
             await loginWithRetry(email, password);
+            // успешный вход — модалку закроет onAuthStateChange → updateAuthUI
         } else {
             const { data, error } = await Promise.race([
                 sb.auth.signUp({ email, password }),
                 new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), 25000))
             ]);
             if (error) throw error;
-            if (data.user && !data.session) {
+
+            if (data.session) {
+                // Confirm email = OFF: пользователь уже вошёл.
                 const info = document.getElementById('authInfo');
-                info.textContent = 'Аккаунт создан. Подтвердите e-mail, затем войдите.';
+                info.textContent = 'Аккаунт создан. Выполняется вход…';
                 info.classList.remove('d-none');
+            } else if (data.user) {
+                // Confirm email = ON: нужна конфирмация.
+                // ВАЖНО: setAuthMode() вызывает clearAuthMessages(),
+                // поэтому его нужно вызвать ДО показа info.
                 setAuthMode('login');
+                const info = document.getElementById('authInfo');
+                info.innerHTML = 'Аккаунт создан. Проверьте почту <strong>' + escapeHtml(email) +
+                    '</strong> и подтвердите e-mail, затем войдите.';
+                info.classList.remove('d-none');
+            } else {
+                showAuthError('Не удалось создать аккаунт. Попробуйте ещё раз.');
             }
         }
-    } catch (e) { showAuthError(translateAuthError(e.message || 'Ошибка авторизации')); }
-    finally { btn.disabled = false; btn.textContent = originalText; }
+    } catch (e) {
+        const msg = (e.message || '').toLowerCase();
+        if (msg.includes('already registered') || msg.includes('user already')) {
+            showAuthError('Такой e-mail уже зарегистрирован. Войдите или восстановите пароль.');
+            setAuthMode('login');
+        } else {
+            showAuthError(translateAuthError(e.message || 'Ошибка авторизации'));
+        }
+    } finally {
+        btn.disabled = false;
+        btn.textContent = authMode === 'login' ? 'Войти' : 'Зарегистрироваться';
+    }
 });
 
 document.getElementById('authPassword').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('authSubmit').click(); } });
@@ -3180,7 +3278,6 @@ sb.auth.onAuthStateChange(async (event, session) => {
     else { currentSubscription = null; userProfile = null; renderSubBanner(); }
 });
 
-// перезапрос подписки после возврата из платёжной вкладки
 window.addEventListener('focus', () => { if (currentUser) loadSubscription().catch(console.warn); });
 
 (async function init() {
