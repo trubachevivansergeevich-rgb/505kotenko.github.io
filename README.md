@@ -55,7 +55,6 @@
     .shaking { animation: shake 0.3s ease; }
     .pulse-highlight { animation: pulse 0.5s ease; }
 
-    /* ==== Скрытие служебных элементов GitHub Pages ==== */
     #github-banner, .github-banner, .github-fork-ribbon,
     .project-title, .repository-name, .site-title, .repo-name,
     .repo-header, .repository-header,
@@ -76,7 +75,7 @@
 
     .desktop-topbar { display: flex; gap: 8px; width: 100%; padding: 10px 15px; margin-bottom: 12px; max-width: 1100px; margin-left: auto; margin-right: auto; box-sizing: border-box; flex-wrap: wrap; align-items: center; }
     .mobile-topbar { display: none; justify-content: space-between; align-items: center; padding: 10px 15px; background: #fff; border-bottom: 1px solid #e3e6ed; position: relative; gap: 15px; }
-    .mobile-topbar .right-actions { display: flex; gap: 8px; }
+    .mobile-topbar .right-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 
     .btn-brand { background: var(--brand); border-color: var(--brand); color: #fff; }
     .btn-brand:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
@@ -91,6 +90,8 @@
     .text-primary { color: var(--brand) !important; }
     .btn-settings { background-color: var(--brand); border-color: var(--brand); color: #fff; }
     .btn-settings:hover { background-color: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+
+    .export-btn { min-width: 90px; }
 
     .section-title { font-size: 16px; font-weight: 600; color: #1a1d29; margin: 20px auto 12px; padding-bottom: 6px; border-bottom: 2px solid #eef0f4; max-width: 1100px; padding-left: 15px; padding-right: 15px; box-sizing: border-box; }
 
@@ -141,6 +142,9 @@
 
     .totals-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 14px; gap: 8px; flex-wrap: wrap; }
     .totals-row.total-final { border-top: 2px solid #1a1d29; margin-top: 8px; padding-top: 12px; font-size: 18px; font-weight: 700; }
+
+    .discount-input { width: 100px; }
+    .discount-type { width: 70px; }
 
     .modal-header { border-bottom: 1px solid #eef0f4; }
     .modal-footer { border-top: 1px solid #eef0f4; }
@@ -200,8 +204,6 @@
 
     .pricing-card { transition: transform 0.15s, box-shadow 0.15s; cursor: pointer; }
     .pricing-card:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
-    .discount-input { width: 80px; }
-    .discount-type { width: 60px; }
 
     @media (min-width: 992px) {
         .desktop-topbar, .section-title, .estimate-wrap, .sticky-group { max-width: 100% !important; padding-left: 24px; padding-right: 24px; }
@@ -275,6 +277,9 @@
         .client-footer .btn { width: 100%; padding: 10px 14px; font-size: 14px; }
         .client-footer-left { order: 2; }
         .client-footer-right { order: 1; }
+        .discount-input { width: 70px; }
+        .discount-type { width: 60px; }
+        .export-btn { min-width: 0; }
     }
 </style>
 	</head>
@@ -293,11 +298,14 @@
         <i class="fas fa-bars"></i>
     </button>
     <div class="right-actions">
-        <button type="button" class="btn btn-sm btn-brand" id="btnSaveAsNewMobile">
-            <i class="fas fa-file-circle-plus"></i> Сохранить как новую
+        <button type="button" class="btn btn-sm btn-brand" id="btnSaveAsNewMobile" title="Сохранить как новую">
+            <i class="fas fa-file-circle-plus"></i>
         </button>
         <button type="button" class="btn btn-sm btn-accent" id="btnExportPdfMobile">
             <i class="fas fa-file-pdf"></i> PDF
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-green" id="btnExportExcelMobile">
+            <i class="fas fa-file-excel"></i> Excel
         </button>
     </div>
 </div>
@@ -352,8 +360,11 @@
     <button type="button" class="btn btn-sm btn-brand ms-auto" id="btnSaveAsNew">
         <i class="fas fa-file-circle-plus"></i> Сохранить как новую
     </button>
-    <button type="button" class="btn btn-sm btn-accent" id="btnExportPdf">
-        <i class="fas fa-file-pdf"></i> Выгрузить PDF
+    <button type="button" class="btn btn-sm btn-accent export-btn" id="btnExportPdf">
+        <i class="fas fa-file-pdf"></i> PDF
+    </button>
+    <button type="button" class="btn btn-sm btn-outline-green export-btn" id="btnExportExcel">
+        <i class="fas fa-file-excel"></i> Excel
     </button>
 </div>
 
@@ -403,7 +414,7 @@
                 </div>
             </div>
             <div class="d-flex align-items-center">
-                <input type="text" class="estimate-title-input mt-3" id="estimateTitle" value="Доп соглашение по договору" placeholder="Название расчёта">
+                <input type="text" class="estimate-title-input mt-3" id="estimateTitle" value="" placeholder="Название расчёта">
                 <span id="dirtyBadge" class="badge bg-warning text-dark ms-2 d-none" title="Есть несохранённые изменения">●</span>
             </div>
             <div class="text-muted mt-1" style="font-size:13px">
@@ -419,7 +430,6 @@
         <button type="button" class="btn btn-sm btn-accent" id="btnAddItem"><i class="fas fa-plus me-1"></i>Добавить позицию</button>
         <button type="button" class="btn btn-sm btn-brand" id="btnAddBlock"><i class="fas fa-folder-plus me-1"></i>Добавить блок</button>
         <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#itemSelectModal"><i class="fas fa-list me-1"></i>Из номенклатуры</button>
-        <button type="button" class="btn btn-sm btn-outline-green" id="btnExportExcel"><i class="fas fa-file-excel me-1"></i>В Excel</button>
     </div>
 
     <section class="card-soft">
@@ -442,14 +452,12 @@
             <div class="totals-row"><span>Сумма по позициям</span><span id="sumItems">0 ₽</span></div>
             <div class="totals-row">
                 <span class="d-flex align-items-center gap-2">
-                    <div class="form-check form-switch mb-0">
-                        <input class="form-check-input" type="checkbox" role="switch" id="discountToggle">
-                    </div>
+                    <i class="fas fa-percent text-muted"></i>
                     Скидка
                 </span>
-                <span class="d-flex align-items-center gap-1">
-                    <input type="number" class="form-control form-control-sm text-end discount-input" id="discountValue" value="0" min="0" step="0.01" disabled>
-                    <select class="form-select form-select-sm discount-type" id="discountType" disabled>
+                <span class="d-flex align-items-center gap-1 flex-wrap">
+                    <input type="number" class="form-control form-control-sm text-end discount-input" id="discountValue" value="0" min="0" step="0.01" placeholder="0">
+                    <select class="form-select form-select-sm discount-type" id="discountType">
                         <option value="percent">%</option>
                         <option value="rub">₽</option>
                     </select>
@@ -976,7 +984,7 @@ const state = {
     pdfShowDirector: true, pdfShowEmail: true, pdfShowPhone: true, pdfShowBlocks: true,
     pdfShowLogo: true,
     pdfBgColor: '#FFFFFF', pdfLogoSize: 60, pdfFont: 'montserrat',
-    discountEnabled: false, discountType: 'percent', discountValue: 0
+    discountType: 'percent', discountValue: 0
 };
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -1118,13 +1126,42 @@ async function getNextEstimateNumber() {
     return String((nums.length ? Math.max(...nums) : 0) + 1);
 }
 
+// ==== USER-SCOPED CACHES ====
 function loadAllSaved() { try { const raw = localStorage.getItem(LS_KEY); return raw ? JSON.parse(raw) : []; } catch (e) { return []; } }
-function saveAllSaved(list) { localStorage.setItem(LS_KEY, JSON.stringify(list)); }
+function saveAllSaved(list) { try { localStorage.setItem(LS_KEY, JSON.stringify(list)); } catch (e) {} }
 function getSavedById(id) { return loadAllSaved().find(x => x.id === id) || null; }
 
-function saveDraft() { try { localStorage.setItem(LS_DRAFT, JSON.stringify(collectStateForStorage())); } catch (e) {} saveGlobalSettings(); }
-function loadDraft() { try { const raw = localStorage.getItem(LS_DRAFT); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
-function clearDraft() { localStorage.removeItem(LS_DRAFT); }
+function getDraftKey() {
+    if (!currentUser) return null;
+    return LS_DRAFT + '_' + currentUser.id;
+}
+
+function saveDraft() {
+    const key = getDraftKey();
+    if (key) {
+        try { localStorage.setItem(key, JSON.stringify(collectStateForStorage())); } catch (e) {}
+    }
+    saveGlobalSettings();
+}
+function loadDraft() {
+    const key = getDraftKey();
+    if (!key) return null;
+    try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+}
+function clearDraft() {
+    const key = getDraftKey();
+    if (key) { try { localStorage.removeItem(key); } catch (e) {} }
+}
+
+function clearUserCachesOnSwitch() {
+    try {
+        localStorage.removeItem(LS_KEY);
+        localStorage.removeItem(LS_SUBSCRIPTION);
+    } catch (e) {}
+}
 
 function loadCatalog() {
     try {
@@ -1133,7 +1170,7 @@ function loadCatalog() {
         const arr = JSON.parse(raw); return Array.isArray(arr) ? arr : [];
     } catch (e) { return []; }
 }
-function saveCatalog(list) { localStorage.setItem(LS_CATALOG, JSON.stringify(list)); }
+function saveCatalog(list) { try { localStorage.setItem(LS_CATALOG, JSON.stringify(list)); } catch (e) {} }
 
 let catalogFilter = '';
 
@@ -1207,12 +1244,27 @@ function addFromCatalogByIndex(idx, targetBlockId = null) {
     renderItems(); saveDraft(); markDirty();
 }
 
+// ==== FIX: удаление из номенклатуры с закрытием родительской модалки ====
 async function deleteCatalogItem(idx) {
     const list = loadCatalog();
     if (!list[idx]) return;
-    const ok = await askConfirm(`Удалить «${list[idx].name}» из номенклатуры навсегда?`, 'Удаление позиции', 'Да, удалить');
-    if (!ok) return;
-    list.splice(idx, 1); saveCatalog(list); renderCatalog();
+    const name = list[idx].name;
+
+    await closeModalAndWait('itemSelectModal');
+    forceCloseAllModals();
+
+    const ok = await askConfirm(`Удалить «${name}» из номенклатуры навсегда?`, 'Удаление позиции', 'Да, удалить');
+
+    if (!ok) {
+        renderCatalog();
+        showModal(document.getElementById('itemSelectModal'));
+        return;
+    }
+
+    list.splice(idx, 1);
+    saveCatalog(list);
+    renderCatalog();
+    showModal(document.getElementById('itemSelectModal'));
     showToast('Позиция удалена из номенклатуры');
 }
 
@@ -1232,7 +1284,6 @@ function showToast(msg) {
     t._tm = setTimeout(() => t.classList.remove('show'), 3500);
 }
 
-// ==== askConfirm с принудительной уборкой «висячих» backdrop ====
 function askConfirm(message, title = 'Подтверждение', okText = 'Да, удалить') {
     return new Promise((resolve) => {
         document.getElementById('confirmModalTitle').textContent = title;
@@ -1293,7 +1344,6 @@ const blockModalEl = document.getElementById('blockModal');
 function showModal(el) { bootstrap.Modal.getOrCreateInstance(el).show(); }
 function hideModal(el) { const i = bootstrap.Modal.getInstance(el); if (i) i.hide(); }
 
-// ==== Принудительное закрытие всех модалок и уборка backdrop ====
 function forceCloseAllModals() {
     document.querySelectorAll('.modal.show').forEach(el => {
         const inst = bootstrap.Modal.getInstance(el);
@@ -1308,6 +1358,19 @@ function forceCloseAllModals() {
             document.body.style.paddingRight = '';
         }
     }, 300);
+}
+
+function closeModalAndWait(modalId) {
+    return new Promise(resolve => {
+        const modalEl = document.getElementById(modalId);
+        if (!modalEl) { resolve(); return; }
+        const inst = bootstrap.Modal.getInstance(modalEl);
+        if (!inst) { resolve(); return; }
+        const onHidden = () => { modalEl.removeEventListener('hidden.bs.modal', onHidden); resolve(); };
+        modalEl.addEventListener('hidden.bs.modal', onHidden);
+        inst.hide();
+        setTimeout(() => { modalEl.removeEventListener('hidden.bs.modal', onHidden); resolve(); }, 800);
+    });
 }
 
 function renderItems() {
@@ -1413,7 +1476,7 @@ function renderItemRow(it, displayIndex, isBlock, blockId, itemIndex, nodeIdx) {
 function updateTotals() {
     const sum = allItems().reduce((a, it) => a + it.qty * it.price, 0);
     let discountAmount = 0;
-    if (state.discountEnabled && state.discountValue > 0) {
+    if (state.discountValue > 0) {
         if (state.discountType === 'percent') discountAmount = sum * state.discountValue / 100;
         else discountAmount = Math.min(state.discountValue, sum);
     }
@@ -1429,15 +1492,13 @@ function updateTotals() {
 }
 
 function syncDiscountUI() {
-    const tgl = document.getElementById('discountToggle');
     const val = document.getElementById('discountValue');
     const typ = document.getElementById('discountType');
-    if (!tgl) return;
-    tgl.checked = !!state.discountEnabled;
+    if (!val || !typ) return;
     val.value = state.discountValue || 0;
     typ.value = state.discountType || 'percent';
-    val.disabled = !state.discountEnabled;
-    typ.disabled = !state.discountEnabled;
+    val.disabled = false;
+    typ.disabled = false;
 }
 
 function openPricingModal() {
@@ -1458,7 +1519,6 @@ function openPricingModal() {
 
 async function startPayment(plan) {
     if (!currentUser) { showToast('Войдите в аккаунт'); showModal(authModalEl); return; }
-    // TODO: интеграция с YooKassa через Supabase Edge Function (Stage 2).
     console.log('[payment] requested plan=' + plan + ' userId=' + currentUser.id);
     showToast('Оплата будет доступна в ближайшем обновлении. Напишите нам для подключения.');
 }
@@ -1787,8 +1847,19 @@ document.getElementById('clientsList').addEventListener('click', async (e) => {
     if (delBtn) {
         e.stopPropagation();
         const id = delBtn.dataset.clientDelete;
+
+        await closeModalAndWait('clientsModal');
+        forceCloseAllModals();
+
         const ok = await askConfirm('Удалить клиента из базы? Если он выбран в текущей смете — он будет убран из сметы.', 'Удаление клиента', 'Да, удалить');
-        if (!ok) return;
+
+        if (!ok) {
+            await loadClients();
+            renderClientsList();
+            showModal(document.getElementById('clientsModal'));
+            return;
+        }
+
         try {
             await cloudDeleteClient(id);
             if (state.client && state.client._dbId === id) {
@@ -1798,8 +1869,14 @@ document.getElementById('clientsList').addEventListener('click', async (e) => {
             }
             await loadClients();
             renderClientsList();
+            showModal(document.getElementById('clientsModal'));
             showToast('Клиент удалён');
-        } catch (err) { showToast('Ошибка: ' + err.message); }
+        } catch (err) {
+            showToast('Ошибка: ' + err.message);
+            await loadClients();
+            renderClientsList();
+            showModal(document.getElementById('clientsModal'));
+        }
         return;
     }
     const row = e.target.closest('[data-client-open]');
@@ -1975,12 +2052,6 @@ document.getElementById('pdfLogoSize').addEventListener('input', (e) => {
     saveDraft();
 });
 
-document.getElementById('discountToggle').addEventListener('change', (e) => {
-    state.discountEnabled = e.target.checked;
-    document.getElementById('discountValue').disabled = !state.discountEnabled;
-    document.getElementById('discountType').disabled = !state.discountEnabled;
-    updateTotals(); saveDraft(); markDirty();
-});
 document.getElementById('discountValue').addEventListener('input', (e) => {
     state.discountValue = parseFloat(e.target.value) || 0;
     updateTotals(); saveDraft(); markDirty();
@@ -2248,7 +2319,6 @@ function collectStateForStorage() {
         blockSeq: state.blockSeq,
         client: state.client ? { ...state.client } : null,
         currentEstimateId: state.currentEstimateId,
-        discountEnabled: state.discountEnabled,
         discountType: state.discountType,
         discountValue: state.discountValue,
     };
@@ -2265,11 +2335,28 @@ function applyStateFromStorage(payload) {
     state.blockSeq = payload.blockSeq || 0;
     state.client = payload.client || null;
     state.currentEstimateId = payload.currentEstimateId || null;
-    state.discountEnabled = !!payload.discountEnabled;
     state.discountType = payload.discountType || 'percent';
     state.discountValue = Number(payload.discountValue) || 0;
     syncDiscountUI();
     renderItems(); renderClientCard();
+    markClean();
+}
+
+function clearFormForUser() {
+    document.getElementById('estimateNumber').value = '';
+    document.getElementById('estimateDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('estimateTitle').value = '';
+    document.getElementById('paymentTerms').value = '';
+    document.getElementById('deadlineTerms').value = '';
+    state.structure = [];
+    state.blockSeq = 0;
+    state.client = null;
+    state.currentEstimateId = null;
+    state.discountType = 'percent';
+    state.discountValue = 0;
+    syncDiscountUI();
+    renderItems();
+    renderClientCard();
     markClean();
 }
 
@@ -2342,7 +2429,7 @@ function clearAllFields() {
     document.getElementById('paymentTerms').value = '';
     document.getElementById('deadlineTerms').value = '';
     state.structure = []; state.blockSeq = 0; state.client = null; state.currentEstimateId = null;
-    state.discountEnabled = false; state.discountType = 'percent'; state.discountValue = 0;
+    state.discountType = 'percent'; state.discountValue = 0;
     syncDiscountUI();
     renderItems(); renderClientCard(); clearDraft(); markClean();
     showToast('Все поля очищены');
@@ -2405,19 +2492,9 @@ document.getElementById('savedBody').addEventListener('click', async (e) => {
     if (delBtn) {
         const id = delBtn.dataset.savedDelete;
 
-        // 1. Закрываем список и дожидаемся полного скрытия
-        await new Promise(resolve => {
-            const modalEl = document.getElementById('savedModal');
-            const inst = bootstrap.Modal.getInstance(modalEl);
-            if (!inst) { resolve(); return; }
-            const onHidden = () => { modalEl.removeEventListener('hidden.bs.modal', onHidden); resolve(); };
-            modalEl.addEventListener('hidden.bs.modal', onHidden);
-            inst.hide();
-            setTimeout(() => { modalEl.removeEventListener('hidden.bs.modal', onHidden); resolve(); }, 800);
-        });
+        await closeModalAndWait('savedModal');
         forceCloseAllModals();
 
-        // 2. Спрашиваем подтверждение
         const ok = await askConfirm('Удалить сохранённую смету?', 'Удаление сметы', 'Да, удалить');
 
         if (!ok) {
@@ -2426,14 +2503,12 @@ document.getElementById('savedBody').addEventListener('click', async (e) => {
             return;
         }
 
-        // 3. Удаляем из локального кэша и из облака
         const list = loadAllSaved().filter(x => x.id !== id);
         saveAllSaved(list);
         if (!id.startsWith('local_')) {
             try { await cloudDelete(id); } catch (e) { console.warn(e); }
         }
 
-        // 4. Если удалили текущую открытую смету — очищаем редактор
         if (state.currentEstimateId === id) {
             state.currentEstimateId = null;
             document.getElementById('estimateNumber').value = '';
@@ -2444,7 +2519,6 @@ document.getElementById('savedBody').addEventListener('click', async (e) => {
             state.structure = [];
             state.blockSeq = 0;
             state.client = null;
-            state.discountEnabled = false;
             state.discountType = 'percent';
             state.discountValue = 0;
             syncDiscountUI();
@@ -2454,7 +2528,6 @@ document.getElementById('savedBody').addEventListener('click', async (e) => {
             markClean();
         }
 
-        // 5. Заново открываем список
         renderSavedList();
         showModal(document.getElementById('savedModal'));
         showToast('Смета удалена');
@@ -2488,7 +2561,7 @@ function collectEstimateData() {
     const deadline = document.getElementById('deadlineTerms').value.trim();
     const subtotal = allItems().reduce((a, it) => a + it.qty * it.price, 0);
     let discountAmount = 0;
-    if (state.discountEnabled && state.discountValue > 0) {
+    if (state.discountValue > 0) {
         if (state.discountType === 'percent') discountAmount = subtotal * state.discountValue / 100;
         else discountAmount = Math.min(state.discountValue, subtotal);
     }
@@ -2496,7 +2569,7 @@ function collectEstimateData() {
     const tax = state.taxEnabled ? taxBase * state.taxRate / 100 : 0;
     const total = taxBase + tax;
     return { number, dateStr, title, payment, deadline, subtotal, discountAmount, taxBase, tax, total,
-             discountEnabled: state.discountEnabled, discountType: state.discountType, discountValue: state.discountValue,
+             discountType: state.discountType, discountValue: state.discountValue,
              taxName: state.taxName, taxEnabled: state.taxEnabled, structure: state.structure,
              client: state.client,
              pdfShowDirector: state.pdfShowDirector, pdfShowEmail: state.pdfShowEmail,
@@ -2924,8 +2997,9 @@ async function exportToExcel() {
 
 document.getElementById('btnPreview').addEventListener('click', openPreview);
 document.getElementById('btnExportPdf').addEventListener('click', async () => { const btn = document.getElementById('btnExportPdf'); btn.disabled = true; try { await downloadPDF(); } finally { btn.disabled = false; } });
-document.getElementById('btnExportPdfMobile').addEventListener('click', async () => { const btn = document.getElementById('btnExportPdfMobile'); btn.disabled = true; try { await downloadPDF(); } finally { btn.disabled = false; } });
 document.getElementById('btnExportExcel').addEventListener('click', async () => { const btn = document.getElementById('btnExportExcel'); btn.disabled = true; try { await exportToExcel(); } finally { btn.disabled = false; } });
+document.getElementById('btnExportPdfMobile').addEventListener('click', async () => { const btn = document.getElementById('btnExportPdfMobile'); btn.disabled = true; try { await downloadPDF(); } finally { btn.disabled = false; } });
+document.getElementById('btnExportExcelMobile').addEventListener('click', async () => { const btn = document.getElementById('btnExportExcelMobile'); btn.disabled = true; try { await exportToExcel(); } finally { btn.disabled = false; } });
 
 const authModalEl = document.getElementById('authModal');
 let authMode = 'login';
@@ -3000,7 +3074,6 @@ document.getElementById('authSubmit').addEventListener('click', async () => {
     try {
         if (authMode === 'login') {
             await loginWithRetry(email, password);
-            // успешный вход — модалку закроет onAuthStateChange → updateAuthUI
         } else {
             const { data, error } = await Promise.race([
                 sb.auth.signUp({ email, password }),
@@ -3009,18 +3082,20 @@ document.getElementById('authSubmit').addEventListener('click', async () => {
             if (error) throw error;
 
             if (data.session) {
-                // Confirm email = OFF: пользователь уже вошёл.
+                // Confirm email = OFF: пользователь сразу вошёл
                 const info = document.getElementById('authInfo');
                 info.textContent = 'Аккаунт создан. Выполняется вход…';
                 info.classList.remove('d-none');
             } else if (data.user) {
-                // Confirm email = ON: нужна конфирмация.
-                // ВАЖНО: setAuthMode() вызывает clearAuthMessages(),
-                // поэтому его нужно вызвать ДО показа info.
+                const identities = data.user.identities || [];
                 setAuthMode('login');
                 const info = document.getElementById('authInfo');
-                info.innerHTML = 'Аккаунт создан. Проверьте почту <strong>' + escapeHtml(email) +
-                    '</strong> и подтвердите e-mail, затем войдите.';
+                if (identities.length === 0) {
+                    // Anti-enumeration: такой e-mail уже зарегистрирован (Confirm email = ON)
+                    info.innerHTML = 'Аккаунт с e-mail <strong>' + escapeHtml(email) + '</strong> уже существует. Войдите или восстановите пароль.';
+                } else {
+                    info.innerHTML = 'Аккаунт создан. Проверьте почту <strong>' + escapeHtml(email) + '</strong> и подтвердите e-mail, затем войдите.';
+                }
                 info.classList.remove('d-none');
             } else {
                 showAuthError('Не удалось создать аккаунт. Попробуйте ещё раз.');
@@ -3028,7 +3103,7 @@ document.getElementById('authSubmit').addEventListener('click', async () => {
         }
     } catch (e) {
         const msg = (e.message || '').toLowerCase();
-        if (msg.includes('already registered') || msg.includes('user already')) {
+        if (msg.includes('already registered') || msg.includes('user already') || msg.includes('user_already_exists') || msg.includes('email_exists')) {
             showAuthError('Такой e-mail уже зарегистрирован. Войдите или восстановите пароль.');
             setAuthMode('login');
         } else {
@@ -3183,16 +3258,27 @@ document.addEventListener('click', async (e) => {
     e.preventDefault();
     e.stopPropagation();
     if (!currentUser) return;
+
+    await closeModalAndWait('profileModal');
+    forceCloseAllModals();
+
     const ok = await askConfirm('Удалить логотип из профиля?', 'Удаление логотипа', 'Да, удалить');
-    if (!ok) return;
+
+    if (!ok) {
+        openProfileModal();
+        return;
+    }
+
     try {
         const { error } = await sb.from('profiles').update({ logo_url: null }).eq('id', currentUser.id);
         if (error) throw error;
         userProfile = { ...(userProfile || {}), logo_url: null };
-        document.getElementById('profLogoPreviewWrap').classList.add('d-none');
-        document.getElementById('profLogoPreview').src = '';
+        openProfileModal();
         showToast('Логотип удалён');
-    } catch (err) { showToast('Ошибка: ' + err.message); }
+    } catch (err) {
+        showToast('Ошибка: ' + err.message);
+        openProfileModal();
+    }
 });
 
 document.getElementById('profSaveBtn').addEventListener('click', async () => {
@@ -3272,15 +3358,44 @@ function updateAuthUI() {
 }
 
 sb.auth.onAuthStateChange(async (event, session) => {
-    currentUser = session?.user || null;
+    const prevUserId = currentUser?.id || null;
+    const newUser = session?.user || null;
+    const newUserId = newUser?.id || null;
+
+    if (prevUserId !== newUserId) {
+        // user changed (login/logout/switch) — clear shared caches
+        clearUserCachesOnSwitch();
+        currentSubscription = null;
+    }
+
+    currentUser = newUser;
     updateAuthUI();
-    if (currentUser) { loadSubscription().catch(console.warn); loadProfile().catch(console.warn); }
-    else { currentSubscription = null; userProfile = null; renderSubBanner(); }
+
+    if (currentUser) {
+        loadSubscription().catch(console.warn);
+        loadProfile().catch(console.warn);
+
+        // load this user's draft (per-user key), or clear form
+        const draft = loadDraft();
+        if (draft) {
+            applyStateFromStorage(draft);
+        } else {
+            clearFormForUser();
+        }
+    } else {
+        currentSubscription = null;
+        userProfile = null;
+        renderSubBanner();
+        clearFormForUser();
+    }
 });
 
 window.addEventListener('focus', () => { if (currentUser) loadSubscription().catch(console.warn); });
 
 (async function init() {
+    // удалить старый (не-scoped) ключ draft, если остался
+    try { localStorage.removeItem('estimates_draft_v1'); } catch (e) {}
+
     setTimeout(() => {
         const splash = document.getElementById('splashScreen');
         if (splash) { splash.classList.add('fade-out'); setTimeout(() => splash.style.display = 'none', 300); }
@@ -3303,16 +3418,7 @@ window.addEventListener('focus', () => { if (currentUser) loadSubscription().cat
 
     if (!['montserrat','helvetica','times'].includes(state.pdfFont)) state.pdfFont = 'montserrat';
 
-    const draft = loadDraft();
-    if (draft) {
-        applyStateFromStorage(draft);
-    } else {
-        document.getElementById('estimateDate').value = new Date().toISOString().slice(0, 10);
-    }
-    syncDiscountUI();
-    renderItems();
-    renderClientCard();
-
+    // determine currentUser BEFORE loading draft
     try {
         const result = await Promise.race([
             sb.auth.getSession(),
@@ -3320,6 +3426,22 @@ window.addEventListener('focus', () => { if (currentUser) loadSubscription().cat
         ]);
         currentUser = result.data?.session?.user || null;
     } catch (e) { currentUser = null; }
+
+    if (currentUser) {
+        const draft = loadDraft();
+        if (draft) {
+            applyStateFromStorage(draft);
+        } else {
+            document.getElementById('estimateDate').value = new Date().toISOString().slice(0, 10);
+            renderItems();
+            renderClientCard();
+        }
+    } else {
+        document.getElementById('estimateDate').value = new Date().toISOString().slice(0, 10);
+        renderItems();
+        renderClientCard();
+    }
+    syncDiscountUI();
 
     updateAuthUI();
     if (currentUser) {
