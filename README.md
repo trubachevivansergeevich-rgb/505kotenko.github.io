@@ -91,6 +91,9 @@
     .btn-settings { background-color: var(--brand); border-color: var(--brand); color: #fff; }
     .btn-settings:hover { background-color: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
 
+    .btn-yellow { background: #f5b007; border-color: #f5b007; color: #1a1d29; font-weight: 600; }
+    .btn-yellow:hover { background: #e0a100; border-color: #e0a100; color: #1a1d29; }
+
     .export-btn { min-width: 90px; }
 
     .section-title { font-size: 16px; font-weight: 600; color: #1a1d29; margin: 20px auto 12px; padding-bottom: 6px; border-bottom: 2px solid #eef0f4; max-width: 1100px; padding-left: 15px; padding-right: 15px; box-sizing: border-box; }
@@ -160,6 +163,10 @@
     .saved-table tr:hover td { background: #fafbfd; }
     .saved-table .actions { text-align: right; white-space: nowrap; }
     .saved-empty { text-align: center; color: #9aa0ac; padding: 30px; font-style: italic; }
+
+    /* ==== Кнопки в таблицах в 3 вертикальных ряда ==== */
+    .actions-vertical { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+    .actions-vertical .btn { width: 30px; height: 30px; padding: 0; display: flex; align-items: center; justify-content: center; margin: 0; font-size: 11px; border-radius: 6px; }
 
     .client-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid #eef0f4; gap: 10px; cursor: pointer; }
     .client-row:last-child { border-bottom: none; }
@@ -298,8 +305,8 @@
         <i class="fas fa-bars"></i>
     </button>
     <div class="right-actions">
-        <button type="button" class="btn btn-sm btn-brand" id="btnSaveAsNewMobile" title="Сохранить как новую">
-            <i class="fas fa-file-circle-plus"></i>
+        <button type="button" class="btn btn-sm btn-brand" id="btnSaveAsNewMobile" style="font-size: 11px;">
+            <i class="fas fa-file-circle-plus"></i> Копия
         </button>
         <button type="button" class="btn btn-sm btn-accent" id="btnExportPdfMobile">
             <i class="fas fa-file-pdf"></i> PDF
@@ -429,7 +436,7 @@
     <div class="toolbar">
         <button type="button" class="btn btn-sm btn-accent" id="btnAddItem"><i class="fas fa-plus me-1"></i>Добавить позицию</button>
         <button type="button" class="btn btn-sm btn-brand" id="btnAddBlock"><i class="fas fa-folder-plus me-1"></i>Добавить блок</button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#itemSelectModal"><i class="fas fa-list me-1"></i>Из номенклатуры</button>
+        <button type="button" class="btn btn-sm btn-yellow" data-bs-toggle="modal" data-bs-target="#itemSelectModal"><i class="fas fa-list me-1"></i>Из номенклатуры</button>
     </div>
 
     <section class="card-soft">
@@ -609,7 +616,7 @@
                 </div>
             </div>
             <div class="modal-footer flex-wrap">
-                <button type="button" class="btn btn-outline-secondary me-auto" id="itemFromCatalog"><i class="fas fa-list me-1"></i>Из номенклатуры</button>
+                <button type="button" class="btn btn-yellow me-auto" id="itemFromCatalog"><i class="fas fa-list me-1"></i>Из номенклатуры</button>
                 <button type="button" class="btn btn-link text-secondary" data-bs-dismiss="modal">Отменить</button>
                 <button type="button" class="btn btn-brand" id="itemCreate">Создать строку</button>
             </div>
@@ -809,7 +816,7 @@
             <div class="modal-header"><h5 class="modal-title">Номенклатура</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
             <div class="modal-body">
                 <div class="d-flex gap-2 mb-3 flex-wrap align-items-center">
-                    <button type="button" class="btn btn-sm btn-accent" id="btnCatalogAdd"><i class="fas fa-plus me-1"></i>Добавить в номенклатуру</button>
+                    <button type="button" class="btn btn-sm btn-yellow" id="btnCatalogAdd"><i class="fas fa-plus me-1"></i>Добавить в номенклатуру</button>
                     <div class="flex-grow-1" style="min-width:200px"><input type="search" class="form-control form-control-sm" id="catalogSearch" placeholder="Поиск по наименованию…"></div>
                     <span class="text-muted small" id="catalogCount"></span>
                 </div>
@@ -1126,7 +1133,6 @@ async function getNextEstimateNumber() {
     return String((nums.length ? Math.max(...nums) : 0) + 1);
 }
 
-// ==== USER-SCOPED CACHES ====
 function loadAllSaved() { try { const raw = localStorage.getItem(LS_KEY); return raw ? JSON.parse(raw) : []; } catch (e) { return []; } }
 function saveAllSaved(list) { try { localStorage.setItem(LS_KEY, JSON.stringify(list)); } catch (e) {} }
 function getSavedById(id) { return loadAllSaved().find(x => x.id === id) || null; }
@@ -1187,11 +1193,13 @@ function renderCatalog() {
             <td>${escapeHtml(it.sku || '')}</td>
             <td>${escapeHtml(it.unit)}</td>
             <td class="num">${fmt(it.price)}</td>
-            <td class="actions"><div class="actions-wrapper">
-                <button type="button" class="btn btn-sm btn-accent" data-cat-add="${idx}" title="Добавить в смету"><i class="fas fa-plus"></i></button>
-                <button type="button" class="btn btn-sm btn-outline-secondary" data-cat-edit="${idx}" title="Редактировать"><i class="fas fa-pen"></i></button>
-                <button type="button" class="btn btn-sm btn-outline-danger" data-cat-del="${idx}" title="Удалить навсегда"><i class="far fa-trash"></i></button>
-            </div></td>
+            <td class="actions">
+                <div class="actions-vertical">
+                    <button type="button" class="btn btn-sm btn-yellow" data-cat-add="${idx}" title="Добавить в смету"><i class="fas fa-plus"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-cat-edit="${idx}" title="Редактировать"><i class="fas fa-pen"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" data-cat-del="${idx}" title="Удалить навсегда"><i class="far fa-trash"></i></button>
+                </div>
+            </td>
         </tr>`).join('');
 }
 
@@ -1244,7 +1252,6 @@ function addFromCatalogByIndex(idx, targetBlockId = null) {
     renderItems(); saveDraft(); markDirty();
 }
 
-// ==== FIX: удаление из номенклатуры с закрытием родительской модалки ====
 async function deleteCatalogItem(idx) {
     const list = loadCatalog();
     if (!list[idx]) return;
@@ -2449,9 +2456,11 @@ async function renderSavedList() {
         return `<tr>
             <td>${escapeHtml(item.title)}</td><td>${escapeHtml(item.number || '')}</td><td>${dt}</td>
             <td class="actions">
-                <button type="button" class="btn btn-sm btn-outline-primary me-1" data-saved-open="${item.id}" title="Открыть"><i class="fas fa-folder-open"></i></button>
-                <button type="button" class="btn btn-sm btn-outline-secondary me-1" data-dup-estimate="${item.id}" title="Дублировать"><i class="fas fa-copy"></i></button>
-                <button type="button" class="btn btn-sm btn-outline-danger" data-saved-delete="${item.id}" title="Удалить"><i class="far fa-trash"></i></button>
+                <div class="actions-vertical">
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-saved-open="${item.id}" title="Открыть"><i class="fas fa-folder-open"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-dup-estimate="${item.id}" title="Дублировать"><i class="fas fa-copy"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" data-saved-delete="${item.id}" title="Удалить"><i class="far fa-trash"></i></button>
+                </div>
             </td>
         </tr>`;
     }).join('');
@@ -2831,13 +2840,22 @@ async function buildPDFDoc() {
     const bottomY = pageH - 25;
     let signLine = bottomY;
     doc.setFont(fontName, 'normal'); doc.setFontSize(10);
+
     if (d.pdfShowDirector !== false) {
-        doc.text('Руководитель', marginX, signLine);
-        const directorName = userProfile?.director_name?.trim() || 'Котенко Яков';
-        doc.text(directorName, marginX, signLine + 5); signLine += 10;
+        const directorName = userProfile?.director_name?.trim();
+        if (directorName) {
+            doc.text('Руководитель', marginX, signLine);
+            doc.text(directorName, marginX, signLine + 5); signLine += 10;
+        }
     }
-    if (d.pdfShowPhone !== false) { const contactPhone = userProfile?.contact_phone?.trim() || '+7 999 634 04 29'; doc.text(contactPhone, marginX, signLine); signLine += 5; }
-    if (d.pdfShowEmail !== false) { const contactEmail = userProfile?.contact_email?.trim(); if (contactEmail) { doc.text(contactEmail, marginX, signLine); signLine += 5; } }
+    if (d.pdfShowPhone !== false) {
+        const contactPhone = userProfile?.contact_phone?.trim();
+        if (contactPhone) { doc.text(contactPhone, marginX, signLine); signLine += 5; }
+    }
+    if (d.pdfShowEmail !== false) {
+        const contactEmail = userProfile?.contact_email?.trim();
+        if (contactEmail) { doc.text(contactEmail, marginX, signLine); signLine += 5; }
+    }
     doc.text(d.dateStr, pageW - marginX, bottomY + 10, { align: 'right' });
 
     return { doc, fileName: `Смета_${d.number}_${d.dateStr.replace(/\./g, '-')}.pdf`, fontUsed: fontName };
@@ -2851,7 +2869,7 @@ async function renderPdfPages() {
     const container = document.getElementById('pdfPreviewContainer');
     if (!previewPdfDoc) return;
     container.innerHTML = '';
-    const containerWidth = (container.clientWidth - 20) || (window.innerWidth - 40);
+    const containerWidth = (container.clientWidth > 100 ? container.clientWidth - 20 : window.innerWidth - 40);
     const dpr = window.devicePixelRatio || 1;
 
     for (let i = 1; i <= previewPdfDoc.numPages; i++) {
@@ -2894,7 +2912,18 @@ async function openPreview() {
         const container = document.getElementById('pdfPreviewContainer');
         container.innerHTML = '<div class="pdf-loading"><span class="spinner-border spinner-border-sm me-2"></span>Загружаем…</div>';
 
-        showModal(document.getElementById('previewModal'));
+        const previewModalEl = document.getElementById('previewModal');
+        if (!previewModalEl.classList.contains('show')) {
+            await new Promise(resolve => {
+                const onShown = () => {
+                    previewModalEl.removeEventListener('shown.bs.modal', onShown);
+                    setTimeout(resolve, 50); // give layout a tick to settle
+                };
+                previewModalEl.addEventListener('shown.bs.modal', onShown);
+                showModal(previewModalEl);
+            });
+        }
+
         await renderPdfPages();
 
         document.getElementById('previewDownload').onclick = () => {
@@ -3082,7 +3111,6 @@ document.getElementById('authSubmit').addEventListener('click', async () => {
             if (error) throw error;
 
             if (data.session) {
-                // Confirm email = OFF: пользователь сразу вошёл
                 const info = document.getElementById('authInfo');
                 info.textContent = 'Аккаунт создан. Выполняется вход…';
                 info.classList.remove('d-none');
@@ -3091,7 +3119,6 @@ document.getElementById('authSubmit').addEventListener('click', async () => {
                 setAuthMode('login');
                 const info = document.getElementById('authInfo');
                 if (identities.length === 0) {
-                    // Anti-enumeration: такой e-mail уже зарегистрирован (Confirm email = ON)
                     info.innerHTML = 'Аккаунт с e-mail <strong>' + escapeHtml(email) + '</strong> уже существует. Войдите или восстановите пароль.';
                 } else {
                     info.innerHTML = 'Аккаунт создан. Проверьте почту <strong>' + escapeHtml(email) + '</strong> и подтвердите e-mail, затем войдите.';
@@ -3363,7 +3390,6 @@ sb.auth.onAuthStateChange(async (event, session) => {
     const newUserId = newUser?.id || null;
 
     if (prevUserId !== newUserId) {
-        // user changed (login/logout/switch) — clear shared caches
         clearUserCachesOnSwitch();
         currentSubscription = null;
     }
@@ -3375,7 +3401,6 @@ sb.auth.onAuthStateChange(async (event, session) => {
         loadSubscription().catch(console.warn);
         loadProfile().catch(console.warn);
 
-        // load this user's draft (per-user key), or clear form
         const draft = loadDraft();
         if (draft) {
             applyStateFromStorage(draft);
@@ -3393,7 +3418,6 @@ sb.auth.onAuthStateChange(async (event, session) => {
 window.addEventListener('focus', () => { if (currentUser) loadSubscription().catch(console.warn); });
 
 (async function init() {
-    // удалить старый (не-scoped) ключ draft, если остался
     try { localStorage.removeItem('estimates_draft_v1'); } catch (e) {}
 
     setTimeout(() => {
@@ -3418,7 +3442,6 @@ window.addEventListener('focus', () => { if (currentUser) loadSubscription().cat
 
     if (!['montserrat','helvetica','times'].includes(state.pdfFont)) state.pdfFont = 'montserrat';
 
-    // determine currentUser BEFORE loading draft
     try {
         const result = await Promise.race([
             sb.auth.getSession(),
