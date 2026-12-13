@@ -803,6 +803,8 @@
                 <div class="setting-row d-flex justify-content-between align-items-center"><label class="form-label" for="pdfShowEmail">Выводить почту компании</label><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="pdfShowEmail" checked></div></div>
                 <div class="setting-row d-flex justify-content-between align-items-center"><label class="form-label" for="pdfShowPhone">Выводить телефон компании</label><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="pdfShowPhone" checked></div></div>
                 <div class="setting-row d-flex justify-content-between align-items-center"><label class="form-label" for="pdfShowBlocks">Выводить сумму по блокам</label><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="pdfShowBlocks" checked></div></div>
+                <div class="setting-row d-flex justify-content-between align-items-center"><label class="form-label" for="pdfShowItemPrice">Выводить стоимость в позициях</label><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="pdfShowItemPrice" checked></div></div>
+                <div class="setting-row d-flex justify-content-between align-items-center"><label class="form-label" for="pdfShowItemSum">Выводить сумму в позициях</label><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="pdfShowItemSum" checked></div></div>
             </div>
             <div class="modal-footer"><button type="button" class="btn btn-brand" data-bs-dismiss="modal">Готово</button></div>
         </div>
@@ -970,7 +972,7 @@ function saveGlobalSettings() {
             taxEnabled: state.taxEnabled, taxRate: state.taxRate, taxName: state.taxName,
             pdfShowDirector: state.pdfShowDirector, pdfShowEmail: state.pdfShowEmail,
             pdfShowPhone: state.pdfShowPhone, pdfShowBlocks: state.pdfShowBlocks,
-            pdfShowLogo: state.pdfShowLogo,
+            pdfShowLogo: state.pdfShowLogo, pdfShowItemPrice: state.pdfShowItemPrice, pdfShowItemSum: state.pdfShowItemSum,
             pdfBgColor: state.pdfBgColor, pdfLogoSize: state.pdfLogoSize, pdfFont: state.pdfFont
         }));
     } catch (e) {}
@@ -988,7 +990,7 @@ const state = {
     blockSeq: 0, editing: { mode: 'create', blockId: null, itemIndex: null },
     client: null, currentEstimateId: null,
     pdfShowDirector: true, pdfShowEmail: true, pdfShowPhone: true, pdfShowBlocks: true,
-    pdfShowLogo: true,
+    pdfShowLogo: true, pdfShowItemPrice: true, pdfShowItemSum: true,
     pdfBgColor: '#FFFFFF', pdfLogoSize: 60, pdfFont: 'montserrat',
     discountType: 'percent', discountValue: 0
 };
@@ -2050,6 +2052,8 @@ document.getElementById('pdfShowDirector').addEventListener('change', (e) => { s
 document.getElementById('pdfShowEmail').addEventListener('change', (e) => { state.pdfShowEmail = e.target.checked; saveDraft(); });
 document.getElementById('pdfShowPhone').addEventListener('change', (e) => { state.pdfShowPhone = e.target.checked; saveDraft(); });
 document.getElementById('pdfShowBlocks').addEventListener('change', (e) => { state.pdfShowBlocks = e.target.checked; saveDraft(); });
+document.getElementById('pdfShowItemPrice').addEventListener('change', (e) => { state.pdfShowItemPrice = e.target.checked; saveDraft(); });
+document.getElementById('pdfShowItemSum').addEventListener('change', (e) => { state.pdfShowItemSum = e.target.checked; saveDraft(); });
 
 document.getElementById('pdfBgColor').addEventListener('input', (e) => { state.pdfBgColor = e.target.value; saveDraft(); });
 document.getElementById('pdfLogoSize').addEventListener('input', (e) => {
@@ -2096,6 +2100,8 @@ document.getElementById('settingsModal').addEventListener('show.bs.modal', async
     document.getElementById('pdfShowEmail').checked = state.pdfShowEmail !== false;
     document.getElementById('pdfShowPhone').checked = state.pdfShowPhone !== false;
     document.getElementById('pdfShowBlocks').checked = state.pdfShowBlocks !== false;
+    document.getElementById('pdfShowItemPrice').checked = state.pdfShowItemPrice !== false;
+    document.getElementById('pdfShowItemSum').checked = state.pdfShowItemSum !== false;
     document.getElementById('pdfBgColor').value = state.pdfBgColor || '#FFFFFF';
     document.getElementById('pdfLogoSize').value = state.pdfLogoSize || 60;
     document.getElementById('pdfLogoSizeLabel').textContent = (state.pdfLogoSize || 60) + ' мм';
@@ -2758,38 +2764,61 @@ async function buildPDFDoc() {
         }
     }
 
+    const showPrice = state.pdfShowItemPrice !== false;
+    const showSum = state.pdfShowItemSum !== false;
+
+    const headRow = ['№', 'Наименование', 'Кол-во', 'Ед.'];
+    if (showPrice) headRow.push('Стоимость');
+    if (showSum) headRow.push('Сумма');
+
+    const colStyles = {
+        0: { cellWidth: 12, halign: 'center' },
+        1: { cellWidth: 'auto' },
+        2: { cellWidth: 18, halign: 'center' },
+        3: { cellWidth: 18, halign: 'center' }
+    };
+    let cIdx = 4;
+    if (showPrice) { colStyles[cIdx] = { cellWidth: 30, halign: 'right' }; cIdx++; }
+    if (showSum)   { colStyles[cIdx] = { cellWidth: 30, halign: 'right' }; }
+
     const body = [];
     let blockNum = 0; let topItemNum = 0;
     d.structure.forEach(node => {
         if (node.type === 'item') {
             topItemNum++;
-            body.push([String(topItemNum), node.data.name + (node.data.desc ? '\n' + node.data.desc : ''), String(node.data.qty), node.data.unit, fmtNum(node.data.price) + ' ₽', fmtNum(node.data.qty * node.data.price) + ' ₽']);
+            const row = [String(topItemNum), node.data.name + (node.data.desc ? '\n' + node.data.desc : ''), String(node.data.qty), node.data.unit];
+            if (showPrice) row.push(fmtNum(node.data.price) + ' ₽');
+            if (showSum) row.push(fmtNum(node.data.qty * node.data.price) + ' ₽');
+            body.push(row);
         } else {
             blockNum++;
             const blockSum = node.items.reduce((a, it) => a + it.qty * it.price, 0);
-            body.push([
+            const blockLabel = 'БЛОК: ' + node.name + (showSum ? '' : ' — ' + fmtNum(blockSum) + ' ₽');
+            const blockRow = [
                 { content: String(blockNum), styles: { fontStyle: 'bold', fillColor: [238, 244, 253], textColor: 20 } },
-                { content: 'БЛОК: ' + node.name, styles: { fontStyle: 'bold', fillColor: [238, 244, 253], textColor: 20 } },
+                { content: blockLabel, styles: { fontStyle: 'bold', fillColor: [238, 244, 253], textColor: 20 } },
                 { content: '', styles: { fillColor: [238, 244, 253] } },
-                { content: '', styles: { fillColor: [238, 244, 253] } },
-                { content: '', styles: { fillColor: [238, 244, 253] } },
-                { content: fmtNum(blockSum) + ' ₽', styles: { fontStyle: 'bold', fillColor: [238, 244, 253], textColor: 20 } }
-            ]);
-            node.items.forEach((it, idx) => body.push([`${blockNum}.${idx + 1}`, '    ' + it.name + (it.desc ? '\n' + it.desc : ''), String(it.qty), it.unit, fmtNum(it.price) + ' ₽', fmtNum(it.qty * it.price) + ' ₽']));
+                { content: '', styles: { fillColor: [238, 244, 253] } }
+            ];
+            if (showPrice) blockRow.push({ content: '', styles: { fillColor: [238, 244, 253] } });
+            if (showSum) blockRow.push({ content: fmtNum(blockSum) + ' ₽', styles: { fontStyle: 'bold', fillColor: [238, 244, 253], textColor: 20 } });
+            body.push(blockRow);
+            node.items.forEach((it, idx) => {
+                const row = [`${blockNum}.${idx + 1}`, '    ' + it.name + (it.desc ? '\n' + it.desc : ''), String(it.qty), it.unit];
+                if (showPrice) row.push(fmtNum(it.price) + ' ₽');
+                if (showSum) row.push(fmtNum(it.qty * it.price) + ' ₽');
+                body.push(row);
+            });
         }
     });
 
     doc.autoTable({
         startY: y,
-        head: [['№', 'Наименование', 'Кол-во', 'Ед.', 'Стоимость', 'Сумма']],
+        head: [headRow],
         body, theme: 'grid',
         styles: { font: fontName, fontSize: 9, cellPadding: 2, valign: 'middle', fillColor: tableFill, textColor: textColor },
         headStyles: { font: fontName, fontStyle: 'bold', fillColor: [240, 240, 240], textColor: 20 },
-        columnStyles: {
-            0: { cellWidth: 12, halign: 'center' }, 1: { cellWidth: 'auto' },
-            2: { cellWidth: 18, halign: 'center' }, 3: { cellWidth: 18, halign: 'center' },
-            4: { cellWidth: 30, halign: 'right' }, 5: { cellWidth: 30, halign: 'right' }
-        },
+        columnStyles: colStyles,
         margin: { left: marginX, right: marginX },
         willDrawPage: (data) => paintPageBg(data.pageNumber)
     });
@@ -3431,6 +3460,8 @@ window.addEventListener('focus', () => { if (currentUser) loadSubscription().cat
         if (saved.pdfShowEmail !== undefined) state.pdfShowEmail = saved.pdfShowEmail;
         if (saved.pdfShowPhone !== undefined) state.pdfShowPhone = saved.pdfShowPhone;
         if (saved.pdfShowBlocks !== undefined) state.pdfShowBlocks = saved.pdfShowBlocks;
+        if (saved.pdfShowItemPrice !== undefined) state.pdfShowItemPrice = saved.pdfShowItemPrice;
+        if (saved.pdfShowItemSum !== undefined) state.pdfShowItemSum = saved.pdfShowItemSum;
         if (saved.pdfBgColor) state.pdfBgColor = saved.pdfBgColor;
         if (saved.pdfLogoSize) state.pdfLogoSize = saved.pdfLogoSize;
         if (saved.pdfFont) state.pdfFont = saved.pdfFont;
