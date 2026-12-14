@@ -5,9 +5,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="Сметчик">
-    <meta name="application-name" content="Сметчик">
-    <title>Сметчик</title>
+    <meta name="apple-mobile-web-app-title" content="Считаю смету">
+    <meta name="application-name" content="Считаю смету">
+    <title>Считаю смету</title>
 
     <link rel="dns-prefetch" href="//flyiflyjtjbgxcmyunfo.supabase.co">
     <link rel="preconnect" href="https://flyiflyjtjbgxcmyunfo.supabase.co" crossorigin>
@@ -298,7 +298,7 @@
     <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
         <span class="visually-hidden">Загрузка...</span>
     </div>
-    <div class="mt-3 text-muted fw-semibold">Загружаем Сметчик...</div>
+    <div class="mt-3 text-muted fw-semibold">Загружаем Считаю смету...</div>
 </div>
 
 <div class="mobile-topbar">
@@ -2727,11 +2727,11 @@ async function buildPDFDoc() {
             y += h + 10;
         } catch (e) {
             doc.setFont(fontName, 'bold'); doc.setFontSize(16); doc.setTextColor(textColor[0], textColor[1], textColor[2]);
-            doc.text('СМЕТЧИК', marginX, y); y += 12;
+            doc.text('СЧИТАЮ СМЕТУ', marginX, y); y += 12;
         }
     } else {
         doc.setFont(fontName, 'bold'); doc.setFontSize(16); doc.setTextColor(textColor[0], textColor[1], textColor[2]);
-        doc.text('СМЕТЧИК', marginX, y); y += 12;
+        doc.text('СЧИТАЮ СМЕТУ', marginX, y); y += 12;
     }
 
     doc.setTextColor(textColor[0], textColor[1], textColor[2]);
