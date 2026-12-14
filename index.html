@@ -58,8 +58,8 @@
     #github-banner, .github-banner, .github-fork-ribbon,
     .project-title, .repository-name, .site-title, .repo-name,
     .repo-header, .repository-header,
-	a[href*="считаюсмету.рф"],
-    a[href*="xn--80akhrwcfej6azf.xn--p1ai"],
+    a[href*="github.io"],
+    a[href*="505kotenko.github.io"],
     a[href*="trubachevivansergeevich-rgb.github.io"] {
         display: none !important; visibility: hidden !important;
         height: 0 !important; overflow: hidden !important;
@@ -292,7 +292,7 @@
 <body>
 
 <div id="splashScreen">
-    <img src="https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/icon.png" alt="Сметчик">
+    <img src="https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/icon.png" alt="Считаю смету">
     <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
         <span class="visually-hidden">Загрузка...</span>
     </div>
@@ -484,6 +484,16 @@
             <textarea class="form-control" id="deadlineTerms" rows="2" placeholder="Например: 30 рабочих дней с момента подписания"></textarea>
         </div>
     </section>
+
+    <footer style="padding: 20px 15px; text-align: center; font-size: 12px; color: #6c757d; border-top: 1px solid #e3e6ed; margin-top: 30px; line-height: 1.7;">
+        <div><strong>ИП Трубачева Лана Дмитриевна</strong> · ИНН 236900789150 · ОГРНИП 326237500204017</div>
+        <div>г. Краснодар, ул. Красная, 70 · <a href="mailto:schitaysmety@mail.ru" style="color:#C0503C;">schitaysmety@mail.ru</a></div>
+        <div style="margin-top: 6px;">
+            <a href="privacy.html" target="_blank" style="color:#C0503C; margin:0 5px;">Политика ПД</a> ·
+            <a href="consent.html" target="_blank" style="color:#C0503C; margin:0 5px;">Согласие на обработку ПД</a> ·
+            <a href="terms.html" target="_blank" style="color:#C0503C; margin:0 5px;">Пользовательское соглашение (Оферта)</a>
+        </div>
+    </footer>
 
 </main>
 
@@ -895,7 +905,21 @@
                 <div id="authInfo" class="alert alert-info d-none py-2"></div>
                 <div class="mb-3"><label class="form-label small">E-mail</label><input type="email" class="form-control" id="authEmail" autocomplete="email" placeholder="you@example.com"></div>
                 <div class="mb-3"><label class="form-label small">Пароль</label><input type="password" class="form-control" id="authPassword" autocomplete="current-password" placeholder="Минимум 8 символов"></div>
-                <div class="d-flex justify-content-between align-items-center small">
+                <div id="consentBlock" class="d-none mt-3 pt-2 border-top">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="consentPdCheckbox">
+                        <label class="form-check-label small" for="consentPdCheckbox">
+                            Я даю <a href="consent.html" target="_blank" style="color: var(--accent);">согласие на обработку персональных данных</a>
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="consentTermsCheckbox">
+                        <label class="form-check-label small" for="consentTermsCheckbox">
+                            Я принимаю <a href="terms.html" target="_blank" style="color: var(--accent);">Пользовательское соглашение (оферту)</a> и ознакомлен(а) с <a href="privacy.html" target="_blank" style="color: var(--accent);">Политикой ПД</a>
+                        </label>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center small mt-3">
                     <button type="button" class="btn btn-link p-0 text-decoration-none" id="authSwitchMode">Регистрация</button>
                     <button type="button" class="btn btn-link p-0 text-secondary text-decoration-none" id="authForgot">Забыли пароль?</button>
                 </div>
@@ -3060,6 +3084,7 @@ document.getElementById('btnExportExcelMobile').addEventListener('click', async 
 
 const authModalEl = document.getElementById('authModal');
 let authMode = 'login';
+let authBusy = false;
 
 function showAuthError(msg) { const el = document.getElementById('authError'); el.textContent = msg; el.classList.remove('d-none'); }
 function clearAuthMessages() { document.getElementById('authError').classList.add('d-none'); document.getElementById('authInfo').classList.add('d-none'); }
@@ -3073,6 +3098,31 @@ function translateAuthError(msg) {
     return msg;
 }
 
+function updateAuthConsentUI() {
+    const consentBlock = document.getElementById('consentBlock');
+    const pdCb = document.getElementById('consentPdCheckbox');
+    const termsCb = document.getElementById('consentTermsCheckbox');
+    const submitBtn = document.getElementById('authSubmit');
+
+    if (authMode === 'signup') {
+        consentBlock.classList.remove('d-none');
+    } else {
+        consentBlock.classList.add('d-none');
+        pdCb.checked = false;
+        termsCb.checked = false;
+    }
+
+    if (authBusy) return;
+    if (authMode === 'signup') {
+        submitBtn.disabled = !(pdCb.checked && termsCb.checked);
+    } else {
+        submitBtn.disabled = false;
+    }
+}
+
+document.getElementById('consentPdCheckbox')?.addEventListener('change', updateAuthConsentUI);
+document.getElementById('consentTermsCheckbox')?.addEventListener('change', updateAuthConsentUI);
+
 function setAuthMode(mode) {
     authMode = mode;
     const isLogin = mode === 'login';
@@ -3080,6 +3130,7 @@ function setAuthMode(mode) {
     document.getElementById('authSubmit').textContent = isLogin ? 'Войти' : 'Зарегистрироваться';
     document.getElementById('authSwitchMode').textContent = isLogin ? 'Регистрация' : 'У меня уже есть аккаунт';
     clearAuthMessages();
+    updateAuthConsentUI();
 }
 
 document.getElementById('authSwitchMode').addEventListener('click', () => { setAuthMode(authMode === 'login' ? 'signup' : 'login'); });
@@ -3125,15 +3176,44 @@ document.getElementById('authSubmit').addEventListener('click', async () => {
     const password = document.getElementById('authPassword').value;
     if (!email || !password) { showAuthError('Заполните e-mail и пароль'); return; }
     if (password.length < 8) { showAuthError('Пароль минимум 8 символов'); return; }
+
+    if (authMode === 'signup') {
+        const pdCb = document.getElementById('consentPdCheckbox');
+        const termsCb = document.getElementById('consentTermsCheckbox');
+        if (!pdCb.checked || !termsCb.checked) {
+            showAuthError('Для регистрации необходимо принять согласие на обработку ПД и условия оферты');
+            return;
+        }
+    }
+
     const btn = document.getElementById('authSubmit');
+    authBusy = true;
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Подключение...';
     try {
         if (authMode === 'login') {
             await loginWithRetry(email, password);
         } else {
+            const consentAt = new Date().toISOString();
+            try {
+                localStorage.setItem('consent_log_' + email, JSON.stringify({
+                    email, consent_pd: true, consent_terms: true, at: consentAt, version: '2026-12-14'
+                }));
+            } catch (e) {}
             const { data, error } = await Promise.race([
-                sb.auth.signUp({ email, password }),
+                sb.auth.signUp({
+                    email,
+                    password,
+                    options: {
+                        data: {
+                            consent_pd: true,
+                            consent_pd_at: consentAt,
+                            consent_terms: true,
+                            consent_terms_at: consentAt,
+                            consent_version: '2026-12-14'
+                        }
+                    }
+                }),
                 new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), 25000))
             ]);
             if (error) throw error;
@@ -3165,8 +3245,9 @@ document.getElementById('authSubmit').addEventListener('click', async () => {
             showAuthError(translateAuthError(e.message || 'Ошибка авторизации'));
         }
     } finally {
-        btn.disabled = false;
+        authBusy = false;
         btn.textContent = authMode === 'login' ? 'Войти' : 'Зарегистрироваться';
+        updateAuthConsentUI();
     }
 });
 
@@ -3495,6 +3576,7 @@ window.addEventListener('focus', () => { if (currentUser) loadSubscription().cat
         renderClientCard();
     }
     syncDiscountUI();
+    updateAuthConsentUI();
 
     updateAuthUI();
     if (currentUser) {
