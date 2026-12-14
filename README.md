@@ -58,8 +58,6 @@
     #github-banner, .github-banner, .github-fork-ribbon,
     .project-title, .repository-name, .site-title, .repo-name,
     .repo-header, .repository-header,
-    a[href*="github.io"],
-    a[href*="505kotenko.github.io"],
 	a[href*="считаюсмету.рф"],
     a[href*="xn--80akhrwcfej6azf.xn--p1ai"],
     a[href*="trubachevivansergeevich-rgb.github.io"] {
