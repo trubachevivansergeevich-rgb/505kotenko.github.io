@@ -211,6 +211,10 @@
     .pricing-card { transition: transform 0.15s, box-shadow 0.15s; cursor: pointer; }
     .pricing-card:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
 
+    #legalDocFrame { width: 100%; height: 70vh; border: 0; border-radius: 8px; background: #fff; }
+    .about-legal-btn { display: flex; align-items: center; justify-content: space-between; text-align: left; }
+    .about-legal-btn i { margin-left: 8px; }
+
     @media (min-width: 992px) {
         .desktop-topbar, .section-title, .estimate-wrap, .sticky-group { max-width: 100% !important; padding-left: 24px; padding-right: 24px; }
         .estimate-table th, .estimate-table td { padding: 12px 16px; }
@@ -262,6 +266,7 @@
         .saved-table .btn { font-size: 10px; padding: 2px 6px; }
         .saved-table .actions { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
         #pdfPreviewContainer { height: calc(100vh - 240px); }
+        #legalDocFrame { height: 65vh; }
         .offcanvas { max-width: 80vw; }
         .offcanvas-header { border-bottom: 1px solid #eef0f4; }
         .offcanvas-body { padding: 15px; }
@@ -342,6 +347,9 @@
             <button type="button" class="btn btn-brand" id="btnOpenSavedMobile">
                 <i class="fas fa-folder-open me-2"></i> Сохранённые сметы
             </button>
+            <button type="button" class="btn btn-brand" id="btnAboutMobile">
+                <i class="fas fa-circle-info me-2"></i> О нас
+            </button>
         </div>
     </div>
 </div>
@@ -362,6 +370,9 @@
     </button>
     <button type="button" class="btn btn-sm btn-brand" id="btnOpenSaved">
         <i class="fas fa-folder-open"></i> Сохранённые сметы
+    </button>
+    <button type="button" class="btn btn-sm btn-brand" id="btnAboutDesktop">
+        <i class="fas fa-circle-info"></i> О нас
     </button>
     <button type="button" class="btn btn-sm btn-brand ms-auto" id="btnSaveAsNew">
         <i class="fas fa-file-circle-plus"></i> Сохранить как новую
@@ -489,13 +500,84 @@
         <div><strong>ИП Трубачева Лана Дмитриевна</strong> · ИНН 236900789150 · ОГРНИП 326237500204017</div>
         <div>г. Краснодар, ул. Красная, 70 · <a href="mailto:schitaysmety@mail.ru" style="color:#C0503C;">schitaysmety@mail.ru</a></div>
         <div style="margin-top: 6px;">
-            <a href="privacy.html" target="_blank" style="color:#C0503C; margin:0 5px;">Политика ПД</a> ·
-            <a href="consent.html" target="_blank" style="color:#C0503C; margin:0 5px;">Согласие на обработку ПД</a> ·
-            <a href="terms.html" target="_blank" style="color:#C0503C; margin:0 5px;">Пользовательское соглашение (Оферта)</a>
+            <a href="privacy.html" data-legal-doc="privacy.html" data-legal-title="Политика обработки персональных данных" style="color:#C0503C; margin:0 5px;">Политика ПД</a> ·
+            <a href="consent.html" data-legal-doc="consent.html" data-legal-title="Согласие на обработку персональных данных" style="color:#C0503C; margin:0 5px;">Согласие на обработку ПД</a> ·
+            <a href="terms.html" data-legal-doc="terms.html" data-legal-title="Пользовательское соглашение (Оферта)" style="color:#C0503C; margin:0 5px;">Пользовательское соглашение (Оферта)</a>
         </div>
     </footer>
 
 </main>
+
+<div class="modal fade" id="aboutModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-circle-info me-2 text-primary"></i>О сервисе «Считаю смету»</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">Мобильный помощник для составления строительных смет, ведения базы клиентов и выгрузки документов в PDF и Excel.</p>
+
+                <div class="card-soft p-3 mb-3" style="background:#f8f9fa;">
+                    <div class="fw-semibold mb-2">Реквизиты</div>
+                    <div class="small">
+                        <div><strong>ИП Трубачева Лана Дмитриевна</strong></div>
+                        <div>ИНН: 236900789150</div>
+                        <div>ОГРНИП: 326237500204017</div>
+                        <div>Адрес: г. Краснодар, ул. Красная, 70</div>
+                        <div>E-mail: <a href="mailto:schitaysmety@mail.ru" style="color: var(--accent);">schitaysmety@mail.ru</a></div>
+                    </div>
+                </div>
+
+                <div class="form-divider"><span>Документы</span></div>
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-outline-secondary about-legal-btn"
+                            data-legal-doc="privacy.html"
+                            data-legal-title="Политика обработки персональных данных">
+                        <span>Политика обработки персональных данных</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary about-legal-btn"
+                            data-legal-doc="consent.html"
+                            data-legal-title="Согласие на обработку персональных данных">
+                        <span>Согласие на обработку персональных данных</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary about-legal-btn"
+                            data-legal-doc="terms.html"
+                            data-legal-title="Пользовательское соглашение (Оферта)">
+                        <span>Пользовательское соглашение (Оферта)</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-brand" data-bs-dismiss="modal">Закрыть</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="legalDocModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="legalDocTitle">Документ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-2">
+                <iframe id="legalDocFrame" src="about:blank" title="Юридический документ"></iframe>
+            </div>
+            <div class="modal-footer justify-content-between flex-wrap gap-2">
+                <a id="legalDocOpenNew" href="#" target="_blank" class="btn btn-sm btn-link text-secondary p-0">Открыть в новой вкладке</a>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-secondary" id="legalDocBackBtn">Назад</button>
+                    <button type="button" class="btn btn-brand" data-bs-dismiss="modal">Закрыть</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <div class="modal fade" id="pricingModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-fullscreen-sm-down">
@@ -909,13 +991,13 @@
                     <div class="form-check mb-2">
                         <input class="form-check-input" type="checkbox" id="consentPdCheckbox">
                         <label class="form-check-label small" for="consentPdCheckbox">
-                            Я даю <a href="consent.html" target="_blank" style="color: var(--accent);">согласие на обработку персональных данных</a>
+                            Я даю <a href="consent.html" data-legal-doc="consent.html" data-legal-title="Согласие на обработку персональных данных" style="color: var(--accent);">согласие на обработку персональных данных</a>
                         </label>
                     </div>
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" id="consentTermsCheckbox">
                         <label class="form-check-label small" for="consentTermsCheckbox">
-                            Я принимаю <a href="terms.html" target="_blank" style="color: var(--accent);">Пользовательское соглашение (оферту)</a> и ознакомлен(а) с <a href="privacy.html" target="_blank" style="color: var(--accent);">Политикой ПД</a>
+                            Я принимаю <a href="terms.html" data-legal-doc="terms.html" data-legal-title="Пользовательское соглашение (Оферта)" style="color: var(--accent);">Пользовательское соглашение (оферту)</a> и ознакомлен(а) с <a href="privacy.html" data-legal-doc="privacy.html" data-legal-title="Политика обработки персональных данных" style="color: var(--accent);">Политикой ПД</a>
                         </label>
                     </div>
                 </div>
@@ -1564,6 +1646,71 @@ document.getElementById('btnPricingMobile').addEventListener('click', () => {
     const oc = bootstrap.Offcanvas.getInstance(document.getElementById('mobileSidebar'));
     if (oc) oc.hide();
     setTimeout(openPricingModal, 250);
+});
+
+function openAboutModal() {
+    const oc = bootstrap.Offcanvas.getInstance(document.getElementById('mobileSidebar'));
+    if (oc) oc.hide();
+    setTimeout(() => showModal(document.getElementById('aboutModal')), 250);
+}
+
+document.getElementById('btnAboutMobile').addEventListener('click', openAboutModal);
+document.getElementById('btnAboutDesktop').addEventListener('click', openAboutModal);
+
+let _legalReturnModalId = null;
+
+async function openLegalDoc(file, title, returnModalId = null) {
+    _legalReturnModalId = returnModalId;
+    if (returnModalId) {
+        await closeModalAndWait(returnModalId);
+        forceCloseAllModals();
+    } else if (document.querySelector('.modal.show')) {
+        const activeId = document.querySelector('.modal.show').id;
+        _legalReturnModalId = activeId;
+        await closeModalAndWait(activeId);
+        forceCloseAllModals();
+    }
+
+    document.getElementById('legalDocTitle').textContent = title || 'Документ';
+    const frame = document.getElementById('legalDocFrame');
+    frame.onload = () => {
+        try {
+            const doc = frame.contentDocument || frame.contentWindow.document;
+            if (doc) {
+                doc.querySelectorAll('.back-link').forEach(el => { el.style.display = 'none'; });
+            }
+        } catch (e) {}
+    };
+    frame.src = file + '?v=' + Date.now();
+    document.getElementById('legalDocOpenNew').href = file;
+    showModal(document.getElementById('legalDocModal'));
+}
+
+document.getElementById('legalDocBackBtn').addEventListener('click', async () => {
+    const target = _legalReturnModalId;
+    _legalReturnModalId = null;
+    await closeModalAndWait('legalDocModal');
+    forceCloseAllModals();
+    if (target === 'aboutModal') setTimeout(() => showModal(document.getElementById('aboutModal')), 200);
+    else if (target === 'authModal') setTimeout(() => showModal(authModalEl), 200);
+});
+
+document.getElementById('legalDocModal').addEventListener('hidden.bs.modal', () => {
+    const frame = document.getElementById('legalDocFrame');
+    if (frame) frame.src = 'about:blank';
+    _legalReturnModalId = null;
+});
+
+document.addEventListener('click', (e) => {
+    const legalTarget = e.target.closest('[data-legal-doc]');
+    if (legalTarget) {
+        if (e.ctrlKey || e.metaKey) return;
+        e.preventDefault();
+        const file = legalTarget.dataset.legalDoc;
+        const title = legalTarget.dataset.legalTitle || 'Документ';
+        const activeModal = document.querySelector('.modal.show');
+        openLegalDoc(file, title, activeModal ? activeModal.id : null);
+    }
 });
 
 function renderClientCard() {
