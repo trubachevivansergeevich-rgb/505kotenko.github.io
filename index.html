@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="ru" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
@@ -293,7 +294,7 @@
         .export-btn { min-width: 0; }
     }
 </style>
-	</head>
+</head>
 <body>
 
 <div id="splashScreen">
@@ -1025,6 +1026,18 @@
                     </div>
                     <button type="button" class="btn btn-sm btn-outline-danger flex-shrink-0" id="btnLogoutProfile"><i class="fas fa-sign-out-alt me-1"></i>Выйти</button>
                 </div>
+
+                <!-- ПАТЧ 4: кнопки управления своими данными -->
+                <div class="form-divider"><span>Ваши данные</span></div>
+                <div class="d-grid gap-2 mb-4">
+                    <button type="button" class="btn btn-outline-secondary" id="btnExportData">
+                        <i class="fas fa-download me-1"></i>Скачать мои данные (JSON)
+                    </button>
+                    <button type="button" class="btn btn-outline-danger" id="btnDeleteAccount">
+                        <i class="fas fa-user-slash me-1"></i>Удалить аккаунт и все данные
+                    </button>
+                </div>
+
                 <div class="form-divider"><span>Руководитель</span></div>
                 <div class="mb-3"><label class="form-label small">ФИО руководителя (как в PDF)</label><input class="form-control" id="profDirector" placeholder="Иванов Иван Иванович"></div>
                 <div class="row g-2 mb-3">
@@ -2140,7 +2153,9 @@ document.getElementById('clientEstimatesList').addEventListener('click', async (
     showToast('Загружена смета: «' + item.title + '»');
 });
 
+// ПАТЧ 1: добавлен гейт подписки
 document.getElementById('clientCardSaveBtn').addEventListener('click', async () => {
+    if (!requireSubscription('Сохранение клиента')) return;
     const id = document.getElementById('clientCardId').value;
     if (!id) return;
     const btn = document.getElementById('clientCardSaveBtn');
@@ -3317,6 +3332,7 @@ async function loginWithRetry(email, password) {
     throw new Error('Не удалось подключиться к серверу. Проверьте интернет.');
 }
 
+// ПАТЧ 2: серверная запись согласия
 document.getElementById('authSubmit').addEventListener('click', async () => {
     clearAuthMessages();
     const email = document.getElementById('authEmail').value.trim();
@@ -3342,11 +3358,6 @@ document.getElementById('authSubmit').addEventListener('click', async () => {
             await loginWithRetry(email, password);
         } else {
             const consentAt = new Date().toISOString();
-            try {
-                localStorage.setItem('consent_log_' + email, JSON.stringify({
-                    email, consent_pd: true, consent_terms: true, at: consentAt, version: '2026-12-14'
-                }));
-            } catch (e) {}
             const { data, error } = await Promise.race([
                 sb.auth.signUp({
                     email,
@@ -3364,6 +3375,21 @@ document.getElementById('authSubmit').addEventListener('click', async () => {
                 new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), 25000))
             ]);
             if (error) throw error;
+
+            // Серверная запись согласия (если удалось получить сессию сразу)
+            if (data.session) {
+                try {
+                    await sb.functions.invoke('log_consent', {
+                        body: {
+                            consent_pd: true,
+                            consent_terms: true,
+                            consent_version: '2026-12-14'
+                        }
+                    });
+                } catch (e) {
+                    console.warn('consent log failed:', e);
+                }
+            }
 
             if (data.session) {
                 const info = document.getElementById('authInfo');
@@ -3619,6 +3645,61 @@ document.getElementById('btnLogoutProfile').addEventListener('click', async () =
     }
 });
 
+// ПАТЧ 5: обработчики экспорта данных и удаления аккаунта
+document.getElementById('btnExportData')?.addEventListener('click', async () => {
+    if (!currentUser) { showToast('Войдите в аккаунт'); return; }
+    const btn = document.getElementById('btnExportData');
+    const original = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Готовим файл...';
+    try {
+        const { data, error } = await sb.functions.invoke('export_data');
+        if (error) throw error;
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `my_data_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Данные экспортированы');
+    } catch (e) {
+        showToast('Ошибка экспорта: ' + (e.message || e));
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = original;
+    }
+});
+
+document.getElementById('btnDeleteAccount')?.addEventListener('click', async () => {
+    if (!currentUser) { showToast('Войдите в аккаунт'); return; }
+    const ok = await askConfirm(
+        'Аккаунт и все данные (сметы, клиенты, профиль, логотип) будут удалены безвозвратно. Восстановление невозможно.',
+        'Удаление аккаунта',
+        'Да, удалить'
+    );
+    if (!ok) return;
+
+    const btn = document.getElementById('btnDeleteAccount');
+    const original = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Удаляем...';
+    try {
+        const { error } = await sb.functions.invoke('delete_account');
+        if (error) throw error;
+        try { clearUserCachesOnSwitch(); } catch (e) {}
+        await sb.auth.signOut({ scope: 'local' });
+        hideModal(document.getElementById('profileModal'));
+        showToast('Аккаунт удалён');
+    } catch (e) {
+        showToast('Ошибка удаления: ' + (e.message || e));
+        btn.disabled = false;
+        btn.innerHTML = original;
+    }
+});
+
 function updateAuthUI() {
     const loggedIn = !!currentUser;
     const btnProfile = document.getElementById('btnProfile');
@@ -3640,6 +3721,7 @@ function updateAuthUI() {
     }
 }
 
+// ПАТЧ 3: backfill согласия при первом входе (если email-confirm включён)
 sb.auth.onAuthStateChange(async (event, session) => {
     const prevUserId = currentUser?.id || null;
     const newUser = session?.user || null;
@@ -3656,6 +3738,30 @@ sb.auth.onAuthStateChange(async (event, session) => {
     if (currentUser) {
         loadSubscription().catch(console.warn);
         loadProfile().catch(console.warn);
+
+        (async () => {
+            try {
+                const meta = currentUser.user_metadata || {};
+                if (meta.consent_pd && meta.consent_terms) {
+                    const { data: existing } = await sb
+                        .from('consents')
+                        .select('id')
+                        .eq('user_id', currentUser.id)
+                        .limit(1);
+                    if (!existing || existing.length === 0) {
+                        await sb.functions.invoke('log_consent', {
+                            body: {
+                                consent_pd: true,
+                                consent_terms: true,
+                                consent_version: meta.consent_version || '2026-12-14'
+                            }
+                        });
+                    }
+                }
+            } catch (e) {
+                console.warn('consent backfill failed:', e);
+            }
+        })();
 
         const draft = loadDraft();
         if (draft) {
