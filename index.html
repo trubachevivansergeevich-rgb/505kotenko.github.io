@@ -3461,7 +3461,10 @@ function renderSubBanner() {
         const active = activeStatus && (!expires || expires > now);
         if (!active) { className = 'sub-badge expired'; text = 'Оформить подписку'; }
         else if (s.plan === 'trial' && expires) {
-            const daysLeft = Math.max(0, Math.ceil((expires - now) / (1000 * 60 * 60 * 24)));
+            const dayMs = 1000 * 60 * 60 * 24;
+            // Допуск ~1 час: сглаживает расхождение часов сервера и клиента,
+            // чтобы при «ровно 3 суток» не показывался лишний 4-й день
+            const daysLeft = Math.max(0, Math.ceil((expires - now) / dayMs - 0.04));
             className = 'sub-badge trial'; text = `Триал: ${daysLeft} дн.`;
         } else { className = 'sub-badge active'; text = 'Подписка активна'; }
     }
@@ -3705,6 +3708,15 @@ function updateAuthUI() {
     if (!loggedIn) {
         const profileModal = document.getElementById('profileModal');
         if (profileModal) hideModal(profileModal);
+
+        // Очищаем поля входа, чтобы после выхода/удаления не оставались
+        // e-mail и пароль предыдущего аккаунта
+        const authEmailEl = document.getElementById('authEmail');
+        const authPasswordEl = document.getElementById('authPassword');
+        if (authEmailEl) authEmailEl.value = '';
+        if (authPasswordEl) authPasswordEl.value = '';
+        clearAuthMessages();
+
         setTimeout(() => {
             if (!currentUser && authModalEl) showModal(authModalEl);
         }, 500);
