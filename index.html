@@ -2,7 +2,7 @@
 <html lang="ru" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -30,7 +30,22 @@
         --accent-light: #F8E5E0;
         --bg-main: #F5F7FA;
     }
-    body { font-family: var(--font-sans); background: var(--bg-main); margin: 0; }
+    html, body { overscroll-behavior: none; }
+    body {
+        font-family: var(--font-sans);
+        background: var(--bg-main);
+        margin: 0;
+        -webkit-tap-highlight-color: transparent;
+    }
+    input, textarea, select { -webkit-user-select: text; user-select: text; }
+
+    /* В приложении (WebView) убираем «эффект сайта» */
+    html.in-app body {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+        touch-action: manipulation;
+    }
 
     @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes ripple { to { transform: scale(4); opacity: 0; } }
@@ -120,7 +135,16 @@
     .estimate-table th { background: #f5f7fa; color: #4a4f5c; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; padding: 10px 12px; text-align: left; border-bottom: 1px solid #e3e6ed; }
     .estimate-table td { padding: 10px 12px; border-bottom: 1px solid #eef0f4; vertical-align: middle; }
     .estimate-table .num { text-align: right; white-space: nowrap; }
-    .estimate-table .actions { text-align: right; width: 130px; }
+    .estimate-table .actions { text-align: center; width: 90px; }
+
+    .actions-wrapper {
+        display: grid;
+        grid-template-columns: repeat(2, auto);
+        gap: 4px;
+        justify-content: center;
+        align-items: center;
+    }
+    .actions-wrapper .btn { margin: 0 !important; }
 
     .catalog-table th:nth-child(1) { width: 40%; }
     .catalog-table th:nth-child(2) { width: 20%; }
@@ -225,6 +249,13 @@
     .catalog-group .catalog-table { margin: 0; }
     .catalog-category-row { font-size: 11px; color: #9aa0ac; }
 
+    /* Пресеты фонов PDF */
+    .bg-preset { cursor: pointer; border: 2px solid transparent; border-radius: 6px; overflow: hidden; transition: border-color .15s, transform .15s; background: #fff; }
+    .bg-preset:hover { transform: translateY(-1px); }
+    .bg-preset img { width: 100%; height: 70px; object-fit: cover; display: block; background: #f5f7fa; }
+    .bg-preset.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(192,80,60,.15); }
+    .bg-preset-label { font-size: 11px; text-align: center; padding: 3px 4px; color: #6c757d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
     @media (min-width: 992px) {
         .desktop-topbar, .section-title, .estimate-wrap, .sticky-group { max-width: 100% !important; padding-left: 24px; padding-right: 24px; }
         .estimate-table th, .estimate-table td { padding: 12px 16px; }
@@ -238,7 +269,7 @@
         #itemsContainer .estimate-table th.col-qty, #itemsContainer .estimate-table td.col-qty  { width: 90px; }
         #itemsContainer .estimate-table th.col-price, #itemsContainer .estimate-table td.col-price { width: 140px; }
         #itemsContainer .estimate-table th.col-sum, #itemsContainer .estimate-table td.col-sum   { width: 150px; }
-        #itemsContainer .estimate-table th.actions, #itemsContainer .estimate-table td.actions   { width: 170px; text-align: center; }
+        #itemsContainer .estimate-table th.actions, #itemsContainer .estimate-table td.actions   { width: 110px; text-align: center; }
     }
 
     @media (max-width: 767.98px) {
@@ -261,8 +292,8 @@
         .estimate-table th.actions, .estimate-table td.actions { width: 25%; padding: 4px 0; text-align: center; }
         .estimate-table th.col-price-sum { font-size: 9px; line-height: 1.1; text-align: center; }
         .estimate-table th.col-price-sum .divider { display: block; border-top: 1px solid #ccc; margin: 2px auto; width: 80%; }
-        .actions-wrapper { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px; }
-        .actions-wrapper .btn { width: 22px; height: 22px; padding: 0; display: flex; align-items: center; justify-content: center; margin: 0 !important; font-size: 9px; }
+        .actions-wrapper { grid-template-columns: repeat(2, 22px); gap: 3px; }
+        .actions-wrapper .btn { width: 22px; height: 22px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 9px; }
         .actions-wrapper .btn i { margin: 0 !important; }
         .estimate-table td.col-price-sum div { text-align: right; }
         .estimate-table td.col-price-sum .sum-val { border-top: 1px solid #eee; margin-top: 2px; padding-top: 2px; }
@@ -302,6 +333,7 @@
         .discount-input { width: 70px; }
         .discount-type { width: 60px; }
         .export-btn { min-width: 0; }
+        .bg-preset img { height: 56px; }
     }
 </style>
 </head>
@@ -625,7 +657,8 @@
                 </div>
                 <div class="text-muted small mt-3">
                     После оплаты подписка активируется автоматически. Чек приходит на e-mail.<br>
-                    Если вы считаете, что триал недоступен по ошибке (например, из-за общего IP),
+                    Пробный период — 1 день с момента регистрации.<br>
+                    Если вы считаете, что пробный период недоступен по ошибке (например, из-за общего IP),
                     напишите на <a href="mailto:schitaysmety@mail.ru" style="color: var(--accent);">schitaysmety@mail.ru</a> — подключим вручную.
                 </div>
             </div>
@@ -883,12 +916,19 @@
                     <div class="col-3"><label class="form-label small">Ставка, %</label><input class="form-control" id="taxRate" type="number" value="6"></div>
                     <div class="col-2"><button type="button" class="btn btn-outline-success w-100" id="addTaxBtn"><i class="fas fa-check"></i></button></div>
                 </div>
+
                 <div class="form-divider mt-4"><span>Оформление PDF</span></div>
                 <div class="setting-row d-flex justify-content-between align-items-center">
                     <label class="form-label" for="pdfBgColor">Цвет фона страницы</label>
                     <input type="color" class="form-control form-control-color" id="pdfBgColor" value="#FFFFFF" style="width: 60px; padding: 2px;">
                 </div>
-                <div class="setting-row d-flex flex-column align-items-start gap-2 mt-2">
+
+                <div class="form-divider mt-3"><span>Фон-картинка</span></div>
+                <div class="small text-muted mb-2">Можно выбрать готовый фон. Если не выбран — используется цвет выше.</div>
+                <div id="pdfBgPresets" class="row g-2 mb-2"></div>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="pdfBgClear">Без фона (использовать цвет)</button>
+
+                <div class="setting-row d-flex flex-column align-items-start gap-2 mt-3">
                     <label class="form-label" for="pdfLogoSize">Размер логотипа, мм</label>
                     <input type="range" class="form-range" id="pdfLogoSize" min="30" max="120" step="5" value="60" style="width: 100%;">
                     <small class="text-muted" id="pdfLogoSizeLabel">60 мм</small>
@@ -1093,6 +1133,29 @@ const LS_CATALOG = 'estimates_catalog_v1';
 const LS_SETTINGS = 'estimates_settings_v1';
 const LS_SUBSCRIPTION = 'estimates_subscription_v1';
 
+const PDF_BG_PRESETS = [
+    { id: '1', name: 'Чертёж', url: 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/backgrounds/bg-1.jpg' },
+    { id: '2', name: 'Архитектура', url: 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/backgrounds/bg-2.jpg' },
+    { id: '3', name: 'Линии', url: 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/backgrounds/bg-3.jpg' },
+    { id: '4', name: 'Волны', url: 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/backgrounds/bg-4.jpg' },
+    { id: '5', name: 'Сеть', url: 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/backgrounds/bg-5.jpg' },
+    { id: '6', name: 'Градиент', url: 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/backgrounds/bg-6.jpg' },
+    { id: '7', name: 'Город', url: 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/backgrounds/bg-7.jpg' },
+    { id: '8', name: 'Классика', url: 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/backgrounds/bg-8.jpg' }
+];
+
+// Определяем, что сайт открыт в приложении (Flutter WebView)
+(function detectInApp() {
+    if (window.FlutterPDFBridge) {
+        document.documentElement.classList.add('in-app');
+        const vp = document.querySelector('meta[name="viewport"]');
+        if (vp) vp.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
+        document.addEventListener('gesturestart', (e) => e.preventDefault());
+        document.addEventListener('gesturechange', (e) => e.preventDefault());
+        document.addEventListener('gestureend', (e) => e.preventDefault());
+    }
+})();
+
 function loadGlobalSettings() { try { const raw = localStorage.getItem(LS_SETTINGS); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
 function saveGlobalSettings() {
     try {
@@ -1101,7 +1164,8 @@ function saveGlobalSettings() {
             pdfShowDirector: state.pdfShowDirector, pdfShowEmail: state.pdfShowEmail,
             pdfShowPhone: state.pdfShowPhone, pdfShowBlocks: state.pdfShowBlocks,
             pdfShowLogo: state.pdfShowLogo, pdfShowItemPrice: state.pdfShowItemPrice, pdfShowItemSum: state.pdfShowItemSum,
-            pdfBgColor: state.pdfBgColor, pdfLogoSize: state.pdfLogoSize, pdfFont: state.pdfFont
+            pdfBgColor: state.pdfBgColor, pdfLogoSize: state.pdfLogoSize, pdfFont: state.pdfFont,
+            pdfBgImage: state.pdfBgImage
         }));
     } catch (e) {}
 }
@@ -1120,6 +1184,7 @@ const state = {
     pdfShowDirector: true, pdfShowEmail: true, pdfShowPhone: true, pdfShowBlocks: true,
     pdfShowLogo: true, pdfShowItemPrice: true, pdfShowItemSum: true,
     pdfBgColor: '#FFFFFF', pdfLogoSize: 60, pdfFont: 'montserrat',
+    pdfBgImage: '',
     discountType: 'percent', discountValue: 0
 };
 
@@ -1702,6 +1767,18 @@ function syncDiscountUI() {
     typ.value = state.discountType || 'percent';
     val.disabled = false;
     typ.disabled = false;
+}
+
+function renderBgPresets() {
+    const wrap = document.getElementById('pdfBgPresets');
+    if (!wrap) return;
+    wrap.innerHTML = PDF_BG_PRESETS.map(p => `
+        <div class="col-6 col-md-3">
+            <div class="bg-preset ${state.pdfBgImage === p.id ? 'active' : ''}" data-bg-id="${p.id}" title="${escapeHtml(p.name)}">
+                <img src="${p.url}" alt="${escapeHtml(p.name)}" loading="lazy">
+                <div class="bg-preset-label">${escapeHtml(p.name)}</div>
+            </div>
+        </div>`).join('');
 }
 
 function openPricingModal() {
@@ -2323,13 +2400,33 @@ document.getElementById('pdfLogoSize').addEventListener('input', (e) => {
     saveDraft();
 });
 
-document.getElementById('discountValue').addEventListener('input', (e) => {
+const discountValueEl = document.getElementById('discountValue');
+discountValueEl.addEventListener('focus', () => {
+    if (discountValueEl.value === '0' || discountValueEl.value === '0.00') discountValueEl.value = '';
+});
+discountValueEl.addEventListener('blur', () => {
+    if (discountValueEl.value.trim() === '') discountValueEl.value = '0';
+});
+discountValueEl.addEventListener('input', (e) => {
     state.discountValue = parseFloat(e.target.value) || 0;
     updateTotals(); saveDraft(); markDirty();
 });
 document.getElementById('discountType').addEventListener('change', (e) => {
     state.discountType = e.target.value;
     updateTotals(); saveDraft(); markDirty();
+});
+
+document.getElementById('pdfBgPresets')?.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-bg-id]');
+    if (!el) return;
+    state.pdfBgImage = el.dataset.bgId;
+    saveDraft();
+    renderBgPresets();
+});
+document.getElementById('pdfBgClear')?.addEventListener('click', () => {
+    state.pdfBgImage = '';
+    saveDraft();
+    renderBgPresets();
 });
 
 document.getElementById('pdfFontSelect').addEventListener('change', async (e) => {
@@ -2367,6 +2464,7 @@ document.getElementById('settingsModal').addEventListener('show.bs.modal', async
     document.getElementById('pdfLogoSize').value = state.pdfLogoSize || 60;
     document.getElementById('pdfLogoSizeLabel').textContent = (state.pdfLogoSize || 60) + ' мм';
     document.getElementById('pdfFontSelect').value = state.pdfFont || 'montserrat';
+    renderBgPresets();
 
     const sel = document.getElementById('pdfFontSelect');
     const hint = document.getElementById('pdfFontHint');
@@ -2852,6 +2950,7 @@ function collectEstimateData() {
 }
 
 let logoCache = null;
+const imageCache = {};
 const fontCacheMap = {};
 const warnedFonts = new Set();
 
@@ -2918,6 +3017,24 @@ async function loadLogoAsDataURL(url) {
     } catch (e) { return null; }
 }
 
+async function loadImageAsDataURL(url) {
+    if (!url) return null;
+    if (imageCache[url]) return imageCache[url];
+    try {
+        const res = await fetch(url, { mode: 'cors' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const blob = await res.blob();
+        const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+        });
+        imageCache[url] = dataUrl;
+        return dataUrl;
+    } catch (e) { return null; }
+}
+
 async function buildPDFDoc() {
     const d = collectEstimateData();
     const { jsPDF } = window.jspdf;
@@ -2932,6 +3049,12 @@ async function buildPDFDoc() {
     if (state.pdfShowLogo !== false) {
         if (userProfile?.logo_url) logoData = await loadLogoAsDataURL(userProfile.logo_url);
         if (!logoData) logoData = await loadLogoAsDataURL(LOGO_URL);
+    }
+
+    let bgImageData = null;
+    if (state.pdfBgImage) {
+        const preset = PDF_BG_PRESETS.find(p => p.id === String(state.pdfBgImage));
+        if (preset) bgImageData = await loadImageAsDataURL(preset.url);
     }
 
     const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
@@ -2951,18 +3074,24 @@ async function buildPDFDoc() {
 
     const bgHex = state.pdfBgColor || '#FFFFFF';
     const bgRgb = hexToRgb(bgHex);
-    const isWhiteBg = bgHex.toUpperCase() === '#FFFFFF';
+    const hasBgImage = !!bgImageData;
+    const isWhiteBg = !hasBgImage && bgHex.toUpperCase() === '#FFFFFF';
 
     const luminance = (0.299 * bgRgb.r + 0.587 * bgRgb.g + 0.114 * bgRgb.b) / 255;
-    const textColor = isWhiteBg ? [0, 0, 0] : (luminance < 0.5 ? [255, 255, 255] : [20, 20, 20]);
-    const tableFill = isWhiteBg ? false : [bgRgb.r, bgRgb.g, bgRgb.b];
+    const textColor = hasBgImage ? [20, 20, 20] : (isWhiteBg ? [0, 0, 0] : (luminance < 0.5 ? [255, 255, 255] : [20, 20, 20]));
+    const tableFill = (isWhiteBg || hasBgImage) ? false : [bgRgb.r, bgRgb.g, bgRgb.b];
 
     const paintedPages = new Set();
     function paintPageBg(pageNum) {
-        if (isWhiteBg) return;
         if (paintedPages.has(pageNum)) return;
         paintedPages.add(pageNum);
         doc.setPage(pageNum);
+        if (hasBgImage) {
+            const bgFormat = bgImageData.startsWith('data:image/png') ? 'PNG' : 'JPEG';
+            doc.addImage(bgImageData, bgFormat, 0, 0, pageW, pageH, 'bgimage', 'FAST');
+            return;
+        }
+        if (isWhiteBg) return;
         doc.setFillColor(bgRgb.r, bgRgb.g, bgRgb.b);
         doc.rect(0, 0, pageW, pageH, 'F');
     }
@@ -3015,7 +3144,7 @@ async function buildPDFDoc() {
                 startY: y, body: rows, theme: 'grid',
                 styles: { font: fontName, fontSize: 9, cellPadding: 2, fillColor: tableFill, textColor: textColor },
                 columnStyles: {
-                    0: { cellWidth: 45, fontStyle: 'bold', fillColor: isWhiteBg ? [245, 247, 250] : [Math.max(0, bgRgb.r - 15), Math.max(0, bgRgb.g - 15), Math.max(0, bgRgb.b - 15)] },
+                    0: { cellWidth: 45, fontStyle: 'bold', fillColor: isWhiteBg ? [245, 247, 250] : (hasBgImage ? false : [Math.max(0, bgRgb.r - 15), Math.max(0, bgRgb.g - 15), Math.max(0, bgRgb.b - 15)]) },
                     1: { cellWidth: 'auto' }
                 },
                 margin: { left: marginX, right: marginX },
@@ -3546,7 +3675,7 @@ function renderSubBanner() {
         else if (s.plan === 'trial' && expires) {
             const dayMs = 1000 * 60 * 60 * 24;
             const daysLeft = Math.max(0, Math.ceil((expires - now) / dayMs - 0.04));
-            className = 'sub-badge trial'; text = `Триал: ${daysLeft} дн.`;
+            className = 'sub-badge trial'; text = `Пробный: ${daysLeft} дн.`;
         } else { className = 'sub-badge active'; text = 'Подписка активна'; }
     }
 
@@ -3883,6 +4012,7 @@ window.addEventListener('focus', () => { if (currentUser) loadSubscription().cat
         if (saved.pdfShowItemPrice !== undefined) state.pdfShowItemPrice = saved.pdfShowItemPrice;
         if (saved.pdfShowItemSum !== undefined) state.pdfShowItemSum = saved.pdfShowItemSum;
         if (saved.pdfBgColor) state.pdfBgColor = saved.pdfBgColor;
+        if (saved.pdfBgImage !== undefined) state.pdfBgImage = saved.pdfBgImage;
         if (saved.pdfLogoSize) state.pdfLogoSize = saved.pdfLogoSize;
         if (saved.pdfFont) state.pdfFont = saved.pdfFont;
         if (saved.taxEnabled !== undefined) state.taxEnabled = saved.taxEnabled;
