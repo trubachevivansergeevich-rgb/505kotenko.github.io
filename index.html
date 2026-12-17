@@ -1,15 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru" data-bs-theme="light">
 <head>
-	<meta property="og:type" content="website">
-	<meta property="og:site_name" content="Считаю смету">
-	<meta property="og:title" content="Считаю смету — калькулятор строительных смет">
-	<meta property="og:description" content="Создавайте сметы, ведите базу клиентов и выгружайте документы в PDF и Excel.">
-	<meta property="og:url" content="https://считаюсмету.рф/">
-	<meta property="og:image" content="https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/icon.png">
-	<meta property="og:image:width" content="1200">
-	<meta property="og:image:height" content="630">
-	<meta name="twitter:card" content="summary_large_image">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -224,6 +215,16 @@
     .about-legal-btn { display: flex; align-items: center; justify-content: space-between; text-align: left; }
     .about-legal-btn i { margin-left: 8px; }
 
+    /* Категории номенклатуры */
+    .catalog-group { margin-bottom: 12px; border: 1px solid #e3e6ed; border-radius: 8px; background: #fff; overflow: hidden; }
+    .catalog-group summary { padding: 10px 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: space-between; list-style: none; background: #f5f7fa; color: #1a1d29; }
+    .catalog-group summary::-webkit-details-marker { display: none; }
+    .catalog-group summary .cat-chevron { transition: transform 0.2s ease; color: #9aa0ac; }
+    .catalog-group[open] summary .cat-chevron { transform: rotate(90deg); }
+    .catalog-group .table-responsive { border-top: 1px solid #eef0f4; }
+    .catalog-group .catalog-table { margin: 0; }
+    .catalog-category-row { font-size: 11px; color: #9aa0ac; }
+
     @media (min-width: 992px) {
         .desktop-topbar, .section-title, .estimate-wrap, .sticky-group { max-width: 100% !important; padding-left: 24px; padding-right: 24px; }
         .estimate-table th, .estimate-table td { padding: 12px 16px; }
@@ -307,7 +308,7 @@
 <body>
 
 <div id="splashScreen">
-    <img src="https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/icon.png" alt="Считаю смету">
+    <img src="https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/icon.png?v=2" alt="Считаю смету">
     <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
         <span class="visually-hidden">Загрузка...</span>
     </div>
@@ -922,15 +923,10 @@
             <div class="modal-body">
                 <div class="d-flex gap-2 mb-3 flex-wrap align-items-center">
                     <button type="button" class="btn btn-sm btn-yellow" id="btnCatalogAdd"><i class="fas fa-plus me-1"></i>Добавить в номенклатуру</button>
-                    <div class="flex-grow-1" style="min-width:200px"><input type="search" class="form-control form-control-sm" id="catalogSearch" placeholder="Поиск по наименованию…"></div>
+                    <div class="flex-grow-1" style="min-width:200px"><input type="search" class="form-control form-control-sm" id="catalogSearch" placeholder="Поиск по наименованию, артикулу или категории…"></div>
                     <span class="text-muted small" id="catalogCount"></span>
                 </div>
-                <div class="table-responsive">
-                    <table class="estimate-table catalog-table">
-                        <thead><tr><th>НАИМ.</th><th>АРТ.</th><th>Ед.</th><th class="num">Цена</th><th class="actions"></th></tr></thead>
-                        <tbody id="catalogBody"></tbody>
-                    </table>
-                </div>
+                <div id="catalogBody"></div>
             </div>
             <div class="modal-footer"><button type="button" class="btn btn-brand" data-bs-dismiss="modal">Закрыть</button></div>
         </div>
@@ -943,6 +939,11 @@
             <div class="modal-header"><h5 class="modal-title" id="catalogItemModalTitle">Новая позиция номенклатуры</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
             <div class="modal-body">
                 <div class="mb-3"><label class="form-label small">Наименование *</label><input class="form-control" id="catName" placeholder="Наименование"><div class="invalid-feedback">Введите наименование</div></div>
+                <div class="mb-3">
+                    <label class="form-label small">Категория (необязательно)</label>
+                    <input class="form-control" id="catCategory" placeholder="Например: Окна, Отделка, Материалы" list="catCategoryList">
+                    <datalist id="catCategoryList"></datalist>
+                </div>
                 <div class="mb-3"><label class="form-label small">Артикул</label><input class="form-control" id="catSku" placeholder="Артикул"></div>
                 <div class="row g-2 mb-3">
                     <div class="col-6"><label class="form-label small">Ед. изм.</label>
@@ -991,7 +992,7 @@
     <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
         <div class="modal-content">
             <div class="modal-header justify-content-center border-0 pb-0">
-                <img src="https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/icon.png" alt="Logo" style="max-height: 80px; border-radius: 8px;">
+                <img src="https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/icon.png?v=2" alt="Logo" style="max-height: 80px; border-radius: 8px;">
             </div>
             <div class="modal-body pt-2">
                 <h5 class="modal-title text-center mb-4" id="authTitle">Вход</h5>
@@ -1084,7 +1085,7 @@
 <script>
 const SUPABASE_URL = 'https://flyiflyjtjbgxcmyunfo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_G9APCCvpCGD7gUD-5lwuPQ_9vBzNdJA';
-const LOGO_URL = 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/icon.png';
+const LOGO_URL = 'https://flyiflyjtjbgxcmyunfo.supabase.co/storage/v1/object/public/logo/icon.png?v=2';
 
 const LS_KEY = 'estimates_v1';
 const LS_DRAFT = 'estimates_draft_v1';
@@ -1106,10 +1107,10 @@ function saveGlobalSettings() {
 }
 
 const CATALOG_SEED = [
-    { name: 'Панорамное окно трапеция', sku: 'WIN-01', unit: 'шт', price: 73000 },
-    { name: 'Наружная отделка',         sku: 'EXT-02', unit: 'м²', price: 1200 },
-    { name: 'Пиломатериалы',            sku: 'LM-03',  unit: 'м²', price: 20000 },
-    { name: 'Монтажные работы',         sku: 'SRV-04', unit: 'усл', price: 210000 }
+    { name: 'Панорамное окно трапеция', sku: 'WIN-01', unit: 'шт', price: 73000, category: 'Окна' },
+    { name: 'Наружная отделка',         sku: 'EXT-02', unit: 'м²', price: 1200, category: 'Отделка' },
+    { name: 'Пиломатериалы',            sku: 'LM-03',  unit: 'м²', price: 20000, category: 'Материалы' },
+    { name: 'Монтажные работы',         sku: 'SRV-04', unit: 'усл', price: 210000, category: 'Работы' }
 ];
 
 const state = {
@@ -1302,27 +1303,90 @@ function saveCatalog(list) { try { localStorage.setItem(LS_CATALOG, JSON.stringi
 
 let catalogFilter = '';
 
+function populateCategoryDatalist() {
+    const dl = document.getElementById('catCategoryList');
+    if (!dl) return;
+    const cats = Array.from(new Set(loadCatalog().map(x => (x.category || '').trim()).filter(Boolean)));
+    dl.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
+}
+
 function renderCatalog() {
-    const body = document.getElementById('catalogBody');
+    const container = document.getElementById('catalogBody');
     const list = loadCatalog();
     const q = catalogFilter.trim().toLowerCase();
-    const filtered = q ? list.map((it, idx) => ({ it, idx })).filter(({ it }) => String(it.name || '').toLowerCase().includes(q)) : list.map((it, idx) => ({ it, idx }));
+    const filtered = list
+        .map((it, idx) => ({ it, idx }))
+        .filter(({ it }) => {
+            if (!q) return true;
+            const name = String(it.name || '').toLowerCase();
+            const sku = String(it.sku || '').toLowerCase();
+            const cat = String(it.category || '').toLowerCase();
+            return name.includes(q) || sku.includes(q) || cat.includes(q);
+        });
     document.getElementById('catalogCount').textContent = filtered.length + ' из ' + list.length;
-    if (!filtered.length) { body.innerHTML = '<tr><td colspan="5" class="saved-empty">Ничего не найдено.</td></tr>'; return; }
-    body.innerHTML = filtered.map(({ it, idx }) => `
-        <tr>
-            <td>${escapeHtml(it.name)}</td>
-            <td>${escapeHtml(it.sku || '')}</td>
-            <td>${escapeHtml(it.unit)}</td>
-            <td class="num">${fmt(it.price)}</td>
-            <td class="actions">
-                <div class="actions-vertical">
-                    <button type="button" class="btn btn-sm btn-accent" data-cat-add="${idx}" title="Добавить в смету"><i class="fas fa-plus"></i></button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" data-cat-edit="${idx}" title="Редактировать"><i class="fas fa-pen"></i></button>
-                    <button type="button" class="btn btn-sm btn-outline-danger" data-cat-del="${idx}" title="Удалить навсегда"><i class="far fa-trash"></i></button>
-                </div>
-            </td>
-        </tr>`).join('');
+    if (!filtered.length) {
+        container.innerHTML = '<div class="saved-empty">Ничего не найдено.</div>';
+        return;
+    }
+
+    const groups = new Map();
+    filtered.forEach(({ it, idx }) => {
+        const cat = (it.category || '').trim() || 'Без категории';
+        if (!groups.has(cat)) groups.set(cat, []);
+        groups.get(cat).push({ it, idx });
+    });
+
+    const catNames = Array.from(groups.keys()).sort((a, b) => {
+        if (a === 'Без категории') return 1;
+        if (b === 'Без категории') return -1;
+        return a.localeCompare(b, 'ru');
+    });
+
+    const html = catNames.map(cat => {
+        const items = groups.get(cat);
+        const rows = items.map(({ it, idx }) => `
+            <tr>
+                <td>
+                    <span class="fw-semibold">${escapeHtml(it.name)}</span>
+                    ${q ? `<small class="text-muted d-block catalog-category-row">${escapeHtml(cat)}</small>` : ''}
+                </td>
+                <td>${escapeHtml(it.sku || '')}</td>
+                <td>${escapeHtml(it.unit)}</td>
+                <td class="num">${fmt(it.price)}</td>
+                <td class="actions">
+                    <div class="actions-vertical">
+                        <button type="button" class="btn btn-sm btn-accent" data-cat-add="${idx}" title="Добавить в смету"><i class="fas fa-plus"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-cat-edit="${idx}" title="Редактировать"><i class="fas fa-pen"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-cat-del="${idx}" title="Удалить навсегда"><i class="far fa-trash"></i></button>
+                    </div>
+                </td>
+            </tr>`).join('');
+        return `
+            <div class="catalog-group">
+                <details open>
+                    <summary>
+                        <span>${escapeHtml(cat)} <span class="badge bg-light text-dark border ms-2">${items.length}</span></span>
+                        <i class="fas fa-chevron-right cat-chevron"></i>
+                    </summary>
+                    <div class="table-responsive">
+                        <table class="estimate-table catalog-table">
+                            <thead>
+                                <tr>
+                                    <th>НАИМ.</th>
+                                    <th>АРТ.</th>
+                                    <th>Ед.</th>
+                                    <th class="num">Цена</th>
+                                    <th class="actions"></th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    </div>
+                </details>
+            </div>`;
+    }).join('');
+
+    container.innerHTML = html;
 }
 
 let catalogEditingIndex = null;
@@ -1335,14 +1399,18 @@ function openCatalogItemModal(idx = null) {
     const skuEl  = document.getElementById('catSku');
     const unitEl = document.getElementById('catUnit');
     const priceEl = document.getElementById('catPrice');
+    const catEl = document.getElementById('catCategory');
     if (idx != null) {
         const it = loadCatalog()[idx];
         title.textContent = 'Редактировать позицию номенклатуры';
         nameEl.value = it.name; skuEl.value = it.sku || ''; unitEl.value = it.unit; priceEl.value = it.price;
+        catEl.value = it.category || '';
     } else {
         title.textContent = 'Новая позиция номенклатуры';
         nameEl.value = ''; skuEl.value = ''; unitEl.value = 'шт'; priceEl.value = 0;
+        catEl.value = '';
     }
+    populateCategoryDatalist();
     nameEl.classList.remove('is-invalid');
     showModal(el);
 }
@@ -1352,7 +1420,13 @@ function saveCatalogItem() {
     const name = nameEl.value.trim();
     if (!name) { nameEl.classList.add('is-invalid'); nameEl.focus(); return; }
     nameEl.classList.remove('is-invalid');
-    const item = { name, sku: document.getElementById('catSku').value.trim(), unit: document.getElementById('catUnit').value, price: parseFloat(document.getElementById('catPrice').value) || 0 };
+    const item = {
+        name,
+        sku: document.getElementById('catSku').value.trim(),
+        unit: document.getElementById('catUnit').value,
+        price: parseFloat(document.getElementById('catPrice').value) || 0,
+        category: document.getElementById('catCategory').value.trim()
+    };
     const list = loadCatalog();
     if (catalogEditingIndex != null && list[catalogEditingIndex]) { list[catalogEditingIndex] = item; showToast('Позиция номенклатуры обновлена'); }
     else { list.push(item); showToast('Позиция добавлена в номенклатуру'); }
@@ -1402,7 +1476,7 @@ function saveItemToCatalog(item) {
     const list = loadCatalog();
     const exists = list.some(x => x.name.trim().toLowerCase() === item.name.trim().toLowerCase());
     if (exists) { showToast('Такая позиция уже есть в номенклатуре'); return; }
-    list.push({ name: item.name, sku: item.sku || '', unit: item.unit || 'шт', price: Number(item.price) || 0 });
+    list.push({ name: item.name, sku: item.sku || '', unit: item.unit || 'шт', price: Number(item.price) || 0, category: '' });
     saveCatalog(list); showToast(`«${item.name}» сохранено в номенклатуру`);
 }
 
@@ -3471,8 +3545,6 @@ function renderSubBanner() {
         if (!active) { className = 'sub-badge expired'; text = 'Оформить подписку'; }
         else if (s.plan === 'trial' && expires) {
             const dayMs = 1000 * 60 * 60 * 24;
-            // Допуск ~1 час: сглаживает расхождение часов сервера и клиента,
-            // чтобы при «ровно 3 суток» не показывался лишний 4-й день
             const daysLeft = Math.max(0, Math.ceil((expires - now) / dayMs - 0.04));
             className = 'sub-badge trial'; text = `Триал: ${daysLeft} дн.`;
         } else { className = 'sub-badge active'; text = 'Подписка активна'; }
@@ -3717,15 +3789,11 @@ function updateAuthUI() {
     if (!loggedIn) {
         const profileModal = document.getElementById('profileModal');
         if (profileModal) hideModal(profileModal);
-
-        // Очищаем поля входа, чтобы после выхода/удаления не оставались
-        // e-mail и пароль предыдущего аккаунта
         const authEmailEl = document.getElementById('authEmail');
         const authPasswordEl = document.getElementById('authPassword');
         if (authEmailEl) authEmailEl.value = '';
         if (authPasswordEl) authPasswordEl.value = '';
         clearAuthMessages();
-
         setTimeout(() => {
             if (!currentUser && authModalEl) showModal(authModalEl);
         }, 500);
