@@ -3598,22 +3598,23 @@ document.getElementById('authSubmit').addEventListener('click', async () => {
             await loginWithRetry(email, password);
         } else {
             const consentAt = new Date().toISOString();
-            const { data, error } = await Promise.race([
-                sb.auth.signUp({
-                    email,
-                    password,
-                    options: {
-                        data: {
-                            consent_pd: true,
-                            consent_pd_at: consentAt,
-                            consent_terms: true,
-                            consent_terms_at: consentAt,
-                            consent_version: '2026-12-14'
-                        }
-                    }
-                }),
-                new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), 25000))
-            ]);
+			const { data, error } = await Promise.race([
+				sb.auth.signUp({
+					email,
+					password,
+					options: {
+						emailRedirectTo: 'https://xn--80akhrwcfej6azf.xn--p1ai/',
+						data: {
+							consent_pd: true,
+							consent_pd_at: consentAt,
+							consent_terms: true,
+							consent_terms_at: consentAt,
+							consent_version: '2026-12-14'
+						}
+					}
+				}),
+				new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), 25000))
+			]);
             if (error) throw error;
 
             if (data.session) {
