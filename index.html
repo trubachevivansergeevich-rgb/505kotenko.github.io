@@ -3892,15 +3892,28 @@ document.getElementById('btnExportData')?.addEventListener('click', async () => 
     try {
         const { data, error } = await sb.functions.invoke('export_data');
         if (error) throw error;
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `my_data_${new Date().toISOString().slice(0, 10)}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
+        const text = JSON.stringify(data, null, 2);
+        const fileName = `my_data_${new Date().toISOString().slice(0, 10)}.json`;
+
+        if (window.FlutterPDFBridge) {
+            const bytes = new TextEncoder().encode(text);
+            const base64String = bufToB64(bytes.buffer);
+            window.FlutterPDFBridge.postMessage(JSON.stringify({
+                base64: base64String,
+                filename: fileName,
+                type: 'json'
+            }));
+        } else {
+            const blob = new Blob([text], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }
         showToast('Данные экспортированы');
     } catch (e) {
         showToast('Ошибка экспорта: ' + (e.message || e));
