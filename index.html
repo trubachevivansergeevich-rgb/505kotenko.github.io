@@ -1115,6 +1115,30 @@
     </div>
 </div>
 
+<div class="modal fade" id="resetPasswordModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Новый пароль</h5>
+            </div>
+            <div class="modal-body">
+                <div id="resetPasswordError" class="alert alert-danger d-none py-2"></div>
+                <div id="resetPasswordInfo" class="alert alert-info d-none py-2"></div>
+                <div class="mb-3">
+                    <label class="form-label small">Новый пароль</label>
+                    <input type="password" class="form-control" id="resetNewPassword" autocomplete="new-password" placeholder="Минимум 8 символов">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small">Повторите пароль</label>
+                    <input type="password" class="form-control" id="resetNewPassword2" autocomplete="new-password" placeholder="Ещё раз">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-brand w-100 py-2" id="resetPasswordSave">Сохранить пароль</button>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="app-toast" id="appToast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1189,7 +1213,7 @@ const state = {
 };
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
 
 let currentUser = null;
@@ -3512,7 +3536,7 @@ document.getElementById('authSwitchMode').addEventListener('click', () => { setA
 document.getElementById('authForgot').addEventListener('click', async () => {
     const email = document.getElementById('authEmail').value.trim();
     if (!email) { showAuthError('Введите e-mail'); return; }
-    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname });
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: 'https://xn--80akhrwcfej6azf.xn--p1ai/' });
     if (error) { showAuthError(error.message); return; }
     const info = document.getElementById('authInfo');
     info.textContent = 'Письмо для сброса пароля отправлено на ' + email;
@@ -3940,6 +3964,9 @@ function updateAuthUI() {
 }
 
 sb.auth.onAuthStateChange(async (event, session) => {
+    if (event === 'PASSWORD_RECOVERY') {
+        showResetPasswordModal();
+    }
     const prevUserId = currentUser?.id || null;
     const newUser = session?.user || null;
     const newUserId = newUser?.id || null;
@@ -3996,6 +4023,54 @@ sb.auth.onAuthStateChange(async (event, session) => {
         subscriptionLoaded = false;
         renderSubBanner();
         clearFormForUser();
+    }
+});
+let resetPasswordMode = false;
+
+function showResetPasswordModal() {
+    resetPasswordMode = true;
+    document.getElementById('resetPasswordError').classList.add('d-none');
+    document.getElementById('resetPasswordInfo').classList.add('d-none');
+    document.getElementById('resetNewPassword').value = '';
+    document.getElementById('resetNewPassword2').value = '';
+    const el = document.getElementById('resetPasswordModal');
+    const inst = bootstrap.Modal.getOrCreateInstance(el);
+    inst.show();
+}
+
+document.getElementById('resetPasswordSave').addEventListener('click', async () => {
+    const p1 = document.getElementById('resetNewPassword').value;
+    const p2 = document.getElementById('resetNewPassword2').value;
+    const errEl = document.getElementById('resetPasswordError');
+    const infoEl = document.getElementById('resetPasswordInfo');
+    errEl.classList.add('d-none');
+    infoEl.classList.add('d-none');
+
+    if (!p1 || p1.length < 8) { errEl.textContent = 'Пароль минимум 8 символов'; errEl.classList.remove('d-none'); return; }
+    if (p1 !== p2) { errEl.textContent = 'Пароли не совпадают'; errEl.classList.remove('d-none'); return; }
+
+    const btn = document.getElementById('resetPasswordSave');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Сохраняем...';
+    try {
+        const { error } = await sb.auth.updateUser({ password: p1 });
+        if (error) throw error;
+        infoEl.textContent = 'Пароль обновлён. Войдите с новым паролем.';
+        infoEl.classList.remove('d-none');
+        setTimeout(async () => {
+            try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {}
+            const inst = bootstrap.Modal.getInstance(document.getElementById('resetPasswordModal'));
+            if (inst) inst.hide();
+            resetPasswordMode = false;
+            setAuthMode('login');
+            showModal(authModalEl);
+        }, 1500);
+    } catch (e) {
+        errEl.textContent = e.message || 'Ошибка смены пароля';
+        errEl.classList.remove('d-none');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Сохранить пароль';
     }
 });
 
