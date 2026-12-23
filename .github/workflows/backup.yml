@@ -12,7 +12,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Export tables to JSON
+      - name: Export tables and logos
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
@@ -28,28 +28,89 @@ jobs:
           const dir = `backups/${date}`;
           fs.mkdirSync(dir, { recursive: true });
 
-          const headers = {
+          const baseHeaders = {
             'apikey': key,
             'Content-Type': 'application/json'
           };
-          // sb_secret_... не JWT, Authorization с ним ломает шлюз TatNet (42501)
           if (key.startsWith('eyJ')) {
-            headers['Authorization'] = `Bearer ${key}`;
+            baseHeaders['Authorization'] = `Bearer ${key}`;
           }
 
-          (async () => {
+          async function exportTables() {
             for (const table of tables) {
-              const res = await fetch(`${url}/rest/v1/${table}?select=*`, { headers });
+              const res = await fetch(`${url}/rest/v1/${table}?select=*`, { headers: baseHeaders });
               if (!res.ok) {
-                const txt = await res.text();
-                console.error(`Error ${table}:`, res.status, txt);
+                console.error(`Error ${table}:`, res.status, await res.text());
                 process.exit(1);
               }
               const data = await res.json();
               fs.writeFileSync(path.join(dir, `${table}.json`), JSON.stringify(data, null, 2));
               console.log(`Exported ${table}: ${data.length} rows`);
             }
-          })();
+          }
+
+          async function listAll(prefix = '') {
+            let all = [];
+            let offset = 0;
+            const limit = 1000;
+            while (true) {
+              const res = await fetch(`${url}/storage/v1/object/list/logos`, {
+                method: 'POST',
+                headers: baseHeaders,
+                body: JSON.stringify({ prefix, limit, offset, sortBy: { column: 'name', order: 'asc' } })
+              });
+              if (!res.ok) {
+                console.error(`Storage list error (${prefix}):`, res.status, await res.text());
+                process.exit(1);
+              }
+              const items = await res.json();
+              if (!items.length) break;
+              all.push(...items);
+              if (items.length < limit) break;
+              offset += limit;
+            }
+            return all;
+          }
+
+          async function downloadFile(remotePath) {
+            const encoded = remotePath.split('/').map(encodeURIComponent).join('/');
+            let res = await fetch(`${url}/storage/v1/object/logos/${encoded}`, { headers: baseHeaders });
+            if (!res.ok) {
+              // fallback на публичный URL
+              res = await fetch(`${url}/storage/v1/object/public/logos/${encoded}`);
+            }
+            if (!res.ok) {
+              console.error(`Download error ${remotePath}:`, res.status);
+              return;
+            }
+            const buf = Buffer.from(await res.arrayBuffer());
+            const localPath = path.join(dir, 'logos', remotePath);
+            fs.mkdirSync(path.dirname(localPath), { recursive: true });
+            fs.writeFileSync(localPath, buf);
+            console.log(`Downloaded logos/${remotePath} (${buf.length} bytes)`);
+          }
+
+          async function exportLogos(prefix = '') {
+            const items = await listAll(prefix);
+            for (const item of items) {
+              const fullPath = prefix ? `${prefix}/${item.name}` : item.name;
+              if (item.id === null || !item.metadata) {
+                // папка — рекурсия
+                await exportLogos(fullPath);
+              } else {
+                await downloadFile(fullPath);
+              }
+            }
+          }
+
+          (async () => {
+            await exportTables();
+            await exportLogos();
+            console.log('Backup completed');
+          })().catch((e) => {
+            console.error('Fatal:', e);
+            process.exit(1);
+          });
           EOF
 
       - name: Upload backup artifact
