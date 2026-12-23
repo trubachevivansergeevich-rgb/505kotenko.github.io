@@ -1,0 +1,58 @@
+name: Daily Supabase Backup
+
+on:
+  schedule:
+    - cron: '0 2 * * *' # каждый день в 02:00 UTC
+  workflow_dispatch: # возможность запустить вручную
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install @supabase/supabase-js
+
+      - name: Export tables
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          node - <<'EOF'
+          const { createClient } = require('@supabase/supabase-js');
+          const fs = require('fs');
+          const path = require('path');
+
+          const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
+
+          const tables = ['profiles','estimates','clients','subscriptions','consents','trial_history','trial_ip_history'];
+          const date = new Date().toISOString().slice(0,10);
+          const dir = `backups/${date}`;
+          fs.mkdirSync(dir, { recursive: true });
+
+          (async () => {
+            for (const table of tables) {
+              const { data, error } = await supabase.from(table).select('*');
+              if (error) {
+                console.error(`Error exporting ${table}:`, error);
+                process.exit(1);
+              }
+              fs.writeFileSync(path.join(dir, `${table}.json`), JSON.stringify(data, null, 2));
+              console.log(`Exported ${table} (${data.length} rows)`);
+            }
+          })();
+          EOF
+
+      - name: Upload backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-backup-${{ github.run_id }}
+          path: backups/
+          retention-days: 30
