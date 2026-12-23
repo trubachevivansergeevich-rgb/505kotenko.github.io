@@ -1184,6 +1184,22 @@
         </div>
     </div>
 </div>
+<div class="modal fade" id="vpnWarningModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Включён VPN</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0">Похоже, у вас включён VPN. Для корректной работы сервиса (особенно пробного периода) рекомендуем его отключить. Если вы в корпоративной сети — просто проигнорируйте это сообщение.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-brand" data-bs-dismiss="modal">Понятно</button>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="app-toast" id="appToast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -4254,6 +4270,24 @@ function hideSplash() {
     splash.classList.add('fade-out');
     setTimeout(() => { splash.style.display = 'none'; }, 350);
 }
+async function checkVpnOnSite() {
+    try {
+        const res = await fetch('https://ipapi.co/json/', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const ipTimezone = data.timezone;
+        const org = String(data.org || '').toLowerCase();
+        const isDatacenter = /hosting|vpn|proxy|datacenter|server|cloud|digitalocean|amazon|aws|ovh|hetzner|linode|vultr|google|microsoft|azure/i.test(org);
+        const tzMismatch = ipTimezone && deviceTimezone && ipTimezone !== deviceTimezone;
+        if (isDatacenter || tzMismatch) {
+            const modalEl = document.getElementById('vpnWarningModal');
+            if (modalEl) bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        }
+    } catch (e) {
+        console.debug('VPN check failed:', e);
+    }
+}
 (async function init() {
     // Возврат с оплаты ЮKassa
     try {
@@ -4269,8 +4303,8 @@ function hideSplash() {
     try { localStorage.removeItem('estimates_draft_v1'); } catch (e) {}
 
     const splashStartedAt = Date.now();
-    const splashMinMs = 500;
-    setTimeout(hideSplash, 3500); // страховка, если init зависнет
+    const splashMinMs = 2000;
+    setTimeout(hideSplash, 6000); // страховка, если init зависнет
 
     const saved = loadGlobalSettings();
     if (saved) {
@@ -4323,7 +4357,10 @@ function hideSplash() {
         loadProfile().catch(console.warn);
         maybeHandlePaymentReturn();
     }
-
+	    // VPN-проверка только в браузере; в приложении работает нативное окно Flutter
+    if (!window.FlutterPDFBridge) {
+        setTimeout(checkVpnOnSite, 1500);
+    }
     const splashElapsed = Date.now() - splashStartedAt;
     setTimeout(hideSplash, Math.max(0, splashMinMs - splashElapsed));
 })();
