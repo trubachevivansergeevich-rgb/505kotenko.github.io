@@ -49,6 +49,12 @@
         -webkit-touch-callout: none;
         touch-action: manipulation;
     }
+	html.in-app input,
+    html.in-app textarea {
+        -webkit-user-select: text !important;
+        user-select: text !important;
+        -webkit-touch-callout: default !important;
+    }
 
     @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes ripple { to { transform: scale(4); opacity: 0; } }
@@ -1142,7 +1148,28 @@
                         <button type="button" class="btn btn-sm btn-outline-danger" id="btnRemoveLogo"><i class="far fa-trash-alt me-1"></i>Удалить</button>
                     </div>
                 </div>
-                <div class="form-divider"><span>Ваши данные</span></div>
+                                <div class="form-divider"><span>Смена пароля</span></div>
+								<div class="mb-3">
+									<label class="form-label small">Новый пароль</label>
+									<div class="position-relative">
+										<input type="password" class="form-control pe-5" id="profNewPassword" autocomplete="new-password" placeholder="Минимум 8 символов">
+										<button type="button" class="btn btn-link p-0 text-secondary position-absolute top-50 end-0 translate-middle-y me-2 password-toggle" data-target="profNewPassword" tabindex="-1" aria-label="Показать пароль">
+											<i class="far fa-eye"></i>
+										</button>
+									</div>
+								</div>
+								<div class="mb-3">
+									<label class="form-label small">Повторите новый пароль</label>
+									<div class="position-relative">
+										<input type="password" class="form-control pe-5" id="profNewPassword2" autocomplete="new-password" placeholder="Ещё раз">
+										<button type="button" class="btn btn-link p-0 text-secondary position-absolute top-50 end-0 translate-middle-y me-2 password-toggle" data-target="profNewPassword2" tabindex="-1" aria-label="Показать пароль">
+											<i class="far fa-eye"></i>
+										</button>
+									</div>
+									<div class="small text-danger mt-1 d-none" id="profNewPasswordError">Пароли не совпадают</div>
+								</div>
+								<button type="button" class="btn btn-outline-brand btn-sm mb-3" id="profChangePasswordBtn">Изменить пароль</button>
+				<div class="form-divider"><span>Ваши данные</span></div>
                 <div class="d-grid gap-2 mb-2">
                     <button type="button" class="btn btn-outline-secondary" id="btnExportData">
                         <i class="fas fa-file-export me-1"></i> Скачать мои данные (JSON)
@@ -3940,6 +3967,16 @@ function openProfileModal() {
     if (p.logo_url) { previewImg.src = p.logo_url; previewWrap.classList.remove('d-none'); }
     else previewWrap.classList.add('d-none');
     document.getElementById('profLogoFile').value = '';
+    const np1 = document.getElementById('profNewPassword');
+    const np2 = document.getElementById('profNewPassword2');
+    if (np1) { np1.value = ''; np1.type = 'password'; np1.classList.remove('is-invalid'); }
+    if (np2) { np2.value = ''; np2.type = 'password'; np2.classList.remove('is-invalid'); }
+    const pErr = document.getElementById('profNewPasswordError');
+    if (pErr) pErr.classList.add('d-none');
+    document.querySelectorAll('#profileModal .password-toggle i').forEach((i) => {
+        i.classList.remove('fa-eye-slash');
+        i.classList.add('fa-eye');
+    });
     showModal(document.getElementById('profileModal'));
 }
 
@@ -4033,6 +4070,67 @@ document.getElementById('profSaveBtn').addEventListener('click', async () => {
         errEl.textContent = msg; errEl.classList.remove('d-none'); showToast(msg);
     } finally { btn.disabled = false; btn.textContent = 'Сохранить'; }
 });
+// Смена пароля в профиле
+document.getElementById('profChangePasswordBtn')?.addEventListener('click', async () => {
+    if (!currentUser) { showToast('Войдите в аккаунт'); return; }
+    const p1 = document.getElementById('profNewPassword').value;
+    const p2 = document.getElementById('profNewPassword2').value;
+    const errEl = document.getElementById('profileError');
+    const succEl = document.getElementById('profileSuccess');
+    const pwdErr = document.getElementById('profNewPasswordError');
+    errEl.classList.add('d-none');
+    succEl.classList.add('d-none');
+    pwdErr.classList.add('d-none');
+
+    if (!p1 || p1.length < 8) {
+        errEl.textContent = 'Пароль минимум 8 символов';
+        errEl.classList.remove('d-none');
+        return;
+    }
+    if (p1 !== p2) {
+        pwdErr.classList.remove('d-none');
+        return;
+    }
+
+    const btn = document.getElementById('profChangePasswordBtn');
+    btn.disabled = true;
+    btn.textContent = 'Сохраняем...';
+    try {
+        const { error } = await sb.auth.updateUser({ password: p1 });
+        if (error) throw error;
+        succEl.textContent = 'Пароль изменён';
+        succEl.classList.remove('d-none');
+        showToast('Пароль изменён');
+        document.getElementById('profNewPassword').value = '';
+        document.getElementById('profNewPassword2').value = '';
+        document.getElementById('profNewPassword').type = 'password';
+        document.getElementById('profNewPassword2').type = 'password';
+        document.querySelectorAll('#profileModal .password-toggle i').forEach((i) => {
+            i.classList.remove('fa-eye-slash');
+            i.classList.add('fa-eye');
+        });
+    } catch (e) {
+        errEl.textContent = e.message || 'Ошибка смены пароля';
+        errEl.classList.remove('d-none');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Изменить пароль';
+    }
+});
+
+// Живая проверка совпадения новых паролей
+function updateProfPasswordConfirmState() {
+    const p1 = document.getElementById('profNewPassword')?.value || '';
+    const p2 = document.getElementById('profNewPassword2')?.value || '';
+    const input2 = document.getElementById('profNewPassword2');
+    const err = document.getElementById('profNewPasswordError');
+    if (!input2 || !err) return;
+    const mismatch = p2.length > 0 && p1 !== p2;
+    input2.classList.toggle('is-invalid', mismatch);
+    err.classList.toggle('d-none', !mismatch);
+}
+document.getElementById('profNewPassword')?.addEventListener('input', updateProfPasswordConfirmState);
+document.getElementById('profNewPassword2')?.addEventListener('input', updateProfPasswordConfirmState);
 
 document.getElementById('btnProfile').addEventListener('click', (e) => { e.preventDefault(); openProfileModal(); });
 document.getElementById('btnProfileMobile').addEventListener('click', (e) => {
