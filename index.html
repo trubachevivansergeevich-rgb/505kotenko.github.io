@@ -4145,12 +4145,22 @@ async function fillRequisitesByInn(inn, prefix) {
                 last: 'cLastName', first: 'cFirstName', middle: 'cMiddleName',
             };
 
-        const fullName = d.name?.full_with_opf || d.name?.short_with_opf || d.name?.full || d.value || '';
+        const fullNameRaw = d.name?.full_with_opf || d.name?.short_with_opf || d.name?.full || d.value || '';
+        const opfLower = String(d.opf || '').toLowerCase();
+        const innDigits = String(inn || '').replace(/\D/g, '');
+        const isIp = opfLower === 'ип' || innDigits.length === 12;
+        let displayName = fullNameRaw;
+        if (isIp) {
+            displayName = String(displayName)
+                .replace(/^\s*ИНДИВИДУАЛЬНЫЙ\s+ПРЕДПРИНИМАТЕЛЬ\s+/i, '')
+                .trim();
+            if (!/^ИП\b/i.test(displayName)) displayName = 'ИП ' + displayName;
+        }
         const addr     = d.address?.unrestricted_value || d.address?.value || '';
         const kpp      = d.kpp || '';
         const ogrn     = d.ogrn || d.ogrnip || '';
 
-        setVal(ids.name, fullName);
+        setVal(ids.name, displayName);
         setVal(ids.addr, addr);
         setVal(ids.kpp, kpp);
         setVal(ids.ogrn, ogrn);
@@ -4720,8 +4730,11 @@ async function checkVpnOnSite() {
 // чтобы клавиатура не перекрывала его. Три таймера — на разную скорость
 // появления клавиатуры (iOS 17–18 ведут себя по-разному).
 (function() {
+    // В приложении прокруткой управляет main.dart (didChangeMetrics),
+    // в Safari на iOS оставляем JS-таймеры.
+    if (window.FlutterPDFBridge) return;
     const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-    if (!isIOS && !window.FlutterPDFBridge) return;
+    if (!isIOS) return;
 
     function scrollIntoCenter(el) {
         try {
