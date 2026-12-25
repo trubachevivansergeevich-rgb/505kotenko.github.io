@@ -56,6 +56,13 @@
         -webkit-touch-callout: default !important;
     }
 
+    @media (max-width: 767.98px) {
+        input, textarea, select {
+            scroll-margin-top: 80px;
+            scroll-margin-bottom: 160px;
+        }
+    }
+
     @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes ripple { to { transform: scale(4); opacity: 0; } }
     @keyframes pop { 0% { transform: scale(0.95); opacity: 0; } 50% { transform: scale(1.02); } 100% { transform: scale(1); opacity: 1; } }
@@ -4157,9 +4164,23 @@ async function fillRequisitesByInn(inn, prefix) {
             if (em) setVal(ids.email, em, false);
         }
 
-        const mgmt = d.management?.name || '';
-        if (mgmt) {
-            const parts = mgmt.trim().split(/\s+/);
+        // ФИО руководителя/ИП:
+        // - для ООО: d.management.name
+        // - для ИП: берём из name.full_with_opf, убирая «ИНДИВИДУАЛЬНЫЙ ПРЕДПРИНИМАТЕЛЬ»
+        let mgmtName = (d.management?.name || '').trim();
+        if (!mgmtName) {
+            const opf = String(d.opf || '').toLowerCase();
+            const innDigits = String(inn || '').replace(/\D/g, '');
+            const isIp = opf === 'ип' || innDigits.length === 12;
+            if (isIp) {
+                const raw = d.name?.full_with_opf || d.name?.full || d.value || '';
+                mgmtName = String(raw)
+                    .replace(/^\s*ИНДИВИДУАЛЬНЫЙ\s+ПРЕДПРИНИМАТЕЛЬ\s+/i, '')
+                    .trim();
+            }
+        }
+        if (mgmtName) {
+            const parts = mgmtName.split(/\s+/).filter(Boolean);
             setVal(ids.last,   parts[0] || '', false);
             setVal(ids.first,  parts[1] || '', false);
             setVal(ids.middle, parts.slice(2).join(' ') || '', false);
@@ -4693,6 +4714,35 @@ async function checkVpnOnSite() {
     }
     const splashElapsed = Date.now() - splashStartedAt;
     setTimeout(hideSplash, Math.max(0, splashMinMs - splashElapsed));
+})();
+
+// iOS WebView: прокручивать поле ввода в центр видимой области при фокусе,
+// чтобы клавиатура не перекрывала его. Три таймера — на разную скорость
+// появления клавиатуры (iOS 17–18 ведут себя по-разному).
+(function() {
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (!isIOS && !window.FlutterPDFBridge) return;
+
+    function scrollIntoCenter(el) {
+        try {
+            el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        } catch (e) {
+            try { el.scrollIntoView(false); } catch (e2) {}
+        }
+    }
+
+    document.addEventListener('focusin', (e) => {
+        const el = e.target;
+        if (!el) return;
+        const tag = el.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') return;
+        const type = (el.type || '').toLowerCase();
+        if (type === 'checkbox' || type === 'radio' || type === 'file' ||
+            type === 'color' || type === 'range' || type === 'date' || type === 'hidden') return;
+        setTimeout(() => scrollIntoCenter(el), 250);
+        setTimeout(() => scrollIntoCenter(el), 600);
+        setTimeout(() => scrollIntoCenter(el), 1000);
+    });
 })();
 </script>
 </body>
