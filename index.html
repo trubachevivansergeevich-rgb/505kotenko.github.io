@@ -4123,39 +4123,46 @@ async function fillRequisitesByInn(inn, prefix) {
             el.value = value || '';
         };
 
-        const p = prefix === 'cc' ? 'cc' : '';
-        const orgNameId  = p + 'OrgName';
-        const orgAddrId  = p + 'OrgAddress';
-        const orgPhoneId = p + 'OrgPhone';
-        const orgEmailId = p + 'OrgEmail';
-        const kppId      = p + 'OrgKpp';
-        const ogrnId     = p + 'OrgOgrn';
+        // Явные id полей: в форме сметы — строчные (orgName), в карточке — ccOrgName
+        const ids = prefix === 'cc'
+            ? {
+                name: 'ccOrgName', addr: 'ccOrgAddress',
+                phone: 'ccOrgPhone', email: 'ccOrgEmail',
+                kpp: 'ccOrgKpp', ogrn: 'ccOrgOgrn',
+                last: 'ccLastName', first: 'ccFirstName', middle: 'ccMiddleName',
+            }
+            : {
+                name: 'orgName', addr: 'orgAddress',
+                phone: 'orgPhone', email: 'orgEmail',
+                kpp: 'orgKpp', ogrn: 'orgOgrn',
+                last: 'cLastName', first: 'cFirstName', middle: 'cMiddleName',
+            };
 
         const fullName = d.name?.full_with_opf || d.name?.short_with_opf || d.name?.full || d.value || '';
         const addr     = d.address?.unrestricted_value || d.address?.value || '';
         const kpp      = d.kpp || '';
         const ogrn     = d.ogrn || d.ogrnip || '';
 
-        setVal(orgNameId, fullName);
-        setVal(orgAddrId, addr);
-        setVal(kppId, kpp);
-        setVal(ogrnId, ogrn);
+        setVal(ids.name, fullName);
+        setVal(ids.addr, addr);
+        setVal(ids.kpp, kpp);
+        setVal(ids.ogrn, ogrn);
 
         if (d.phones && d.phones.length > 0) {
             const ph = d.phones.map(x => x.value).filter(Boolean)[0];
-            if (ph) setVal(orgPhoneId, ph, false);
+            if (ph) setVal(ids.phone, ph, false);
         }
         if (d.emails && d.emails.length > 0) {
             const em = d.emails.map(x => x.value).filter(Boolean)[0];
-            if (em) setVal(orgEmailId, em, false);
+            if (em) setVal(ids.email, em, false);
         }
 
         const mgmt = d.management?.name || '';
         if (mgmt) {
             const parts = mgmt.trim().split(/\s+/);
-            setVal(p + 'cLastName',   parts[0] || '', false);
-            setVal(p + 'cFirstName',  parts[1] || '', false);
-            setVal(p + 'cMiddleName', parts.slice(2).join(' ') || '', false);
+            setVal(ids.last,   parts[0] || '', false);
+            setVal(ids.first,  parts[1] || '', false);
+            setVal(ids.middle, parts.slice(2).join(' ') || '', false);
         }
 
         showToast('Реквизиты заполнены');
