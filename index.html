@@ -815,10 +815,27 @@
                     <div class="col-6"><label class="form-label small">Телефон</label><input class="form-control" id="orgPhone"></div>
                     <div class="col-6"><label class="form-label small">E-mail</label><input class="form-control" id="orgEmail"></div>
                 </div>
-                <div class="row g-2 mb-3">
-                    <div class="col-4"><label class="form-label small">ИНН</label><input class="form-control" id="orgInn" maxlength="12"></div>
-                    <div class="col-4"><label class="form-label small">КПП</label><input class="form-control" id="orgKpp" maxlength="9"></div>
-                    <div class="col-4"><label class="form-label small">ОГРН</label><input class="form-control" id="orgOgrn" maxlength="15"></div>
+				<div class="row g-2 mb-3">
+                    <div class="col-4">
+                        <label class="form-label small">ИНН</label>
+                        <div class="input-group">
+                            <input class="form-control" id="orgInn" maxlength="12" inputmode="numeric">
+                            <button class="btn btn-outline-secondary" type="button" id="btnFetchByInn" title="Заполнить по ИНН">
+                                <i class="fas fa-magic"></i>
+                            </button>
+                        </div>
+                        <div class="invalid-feedback">Неверный ИНН</div>
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small">КПП</label>
+                        <input class="form-control" id="orgKpp" maxlength="9">
+                        <div class="invalid-feedback">Неверный КПП</div>
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small">ОГРН / ОГРНИП</label>
+                        <input class="form-control" id="orgOgrn" maxlength="15" inputmode="numeric">
+                        <div class="invalid-feedback">Неверный ОГРН</div>
+                    </div>
                 </div>
                 <div class="form-divider"><span>Банк</span></div>
                 <div class="row g-2 mb-3">
@@ -891,9 +908,26 @@
                     <div class="col-6"><label class="form-label small">E-mail орг.</label><input class="form-control" id="ccOrgEmail"></div>
                 </div>
                 <div class="row g-2 mb-3">
-                    <div class="col-4"><label class="form-label small">ИНН</label><input class="form-control" id="ccOrgInn" maxlength="12"></div>
-                    <div class="col-4"><label class="form-label small">КПП</label><input class="form-control" id="ccOrgKpp" maxlength="9"></div>
-                    <div class="col-4"><label class="form-label small">ОГРН</label><input class="form-control" id="ccOrgOgrn" maxlength="15"></div>
+                    <div class="col-4">
+                        <label class="form-label small">ИНН</label>
+                        <div class="input-group">
+                            <input class="form-control" id="ccOrgInn" maxlength="12" inputmode="numeric">
+                            <button class="btn btn-outline-secondary" type="button" id="ccBtnFetchByInn" title="Заполнить по ИНН">
+                                <i class="fas fa-magic"></i>
+                            </button>
+                        </div>
+                        <div class="invalid-feedback">Неверный ИНН</div>
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small">КПП</label>
+                        <input class="form-control" id="ccOrgKpp" maxlength="9">
+                        <div class="invalid-feedback">Неверный КПП</div>
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small">ОГРН / ОГРНИП</label>
+                        <input class="form-control" id="ccOrgOgrn" maxlength="15" inputmode="numeric">
+                        <div class="invalid-feedback">Неверный ОГРН</div>
+                    </div>
                 </div>
                 <div class="form-divider"><span>Банк</span></div>
                 <div class="row g-2 mb-3">
@@ -2091,6 +2125,7 @@ function readClientForm() {
 
 document.getElementById('clientSave').addEventListener('click', async () => {
     const c = readClientForm();
+    if (!validateClientRequisites('')) return;
     const fullName = [c.lastName, c.firstName, c.middleName].filter(Boolean).join(' ');
     if (!fullName && !c.orgName) { showToast('Укажите хотя бы имя или организацию'); return; }
     const dbId = document.getElementById('editingClientDbId').value;
@@ -2156,6 +2191,7 @@ document.getElementById('clientSave').addEventListener('click', async () => {
 
 document.getElementById('btnSaveClientAsNew').addEventListener('click', async () => {
     const c = readClientForm();
+    if (!validateClientRequisites('')) return;
     const fullName = [c.lastName, c.firstName, c.middleName].filter(Boolean).join(' ');
     if (!fullName && !c.orgName) { showToast('Укажите хотя бы имя или организацию'); return; }
     c.fullName = fullName || c.orgName;
@@ -2442,6 +2478,7 @@ document.getElementById('clientCardSaveBtn').addEventListener('click', async () 
     if (!requireSubscription('Сохранение клиента')) return;
     const id = document.getElementById('clientCardId').value;
     if (!id) return;
+    if (!validateClientRequisites('cc')) return;
     const btn = document.getElementById('clientCardSaveBtn');
     const errEl = document.getElementById('clientCardError');
     const succEl = document.getElementById('clientCardSuccess');
@@ -3948,12 +3985,142 @@ function formatPhone(value) {
     return out;
 }
 
-function isValidEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email); }
-function checkFileSize(file, maxMb = 2) {
-    if (!file) return { ok: true };
-    if (file.size > maxMb * 1024 * 1024) return { ok: false, message: `Файл «${file.name}» весит ${(file.size / (1024 * 1024)).toFixed(2)} МБ — максимум ${maxMb} МБ.` };
-    return { ok: true };
+// ===== Валидация реквизитов =====
+function digitsOnly(s) { return String(s || '').replace(/\D/g, ''); }
+
+function isValidInn(value) {
+    const s = digitsOnly(value);
+    if (s.length !== 10 && s.length !== 12) return false;
+    const d = s.split('').map(Number);
+    if (s.length === 10) {
+        const k = [2, 4, 10, 3, 5, 9, 4, 6, 8];
+        let sum = 0;
+        for (let i = 0; i < 9; i++) sum += d[i] * k[i];
+        return (sum % 11) % 10 === d[9];
+    }
+    const k11 = [7, 2, 4, 10, 3, 5, 9, 4, 6, 8];
+    let s11 = 0;
+    for (let i = 0; i < 10; i++) s11 += d[i] * k11[i];
+    const c11 = (s11 % 11) % 10;
+    if (c11 !== d[10]) return false;
+    const k12 = [3, 7, 2, 4, 10, 3, 5, 9, 4, 6, 8];
+    let s12 = 0;
+    for (let i = 0; i < 11; i++) s12 += d[i] * k12[i];
+    const c12 = (s12 % 11) % 10;
+    return c12 === d[11];
 }
+
+function isValidKpp(value) {
+    const s = String(value || '').trim().toUpperCase();
+    if (s.length !== 9) return false;
+    return /^\d{4}[0-9A-Z]{2}\d{3}$/.test(s);
+}
+
+function isValidOgrn(value) {
+    const s = digitsOnly(value);
+    if (s.length !== 13) return false;
+    const num12 = BigInt(s.slice(0, 12));
+    const ctrl = Number((num12 % 11n) % 10n);
+    return ctrl === Number(s[12]);
+}
+
+function isValidOgrnip(value) {
+    const s = digitsOnly(value);
+    if (s.length !== 15) return false;
+    const num14 = BigInt(s.slice(0, 14));
+    const ctrl = Number((num14 % 13n) % 10n);
+    return ctrl === Number(s[14]);
+}
+
+function isValidOgrnOrOgrnip(value) {
+    const s = digitsOnly(value);
+    if (!s) return true;
+    if (s.length === 13) return isValidOgrn(s);
+    if (s.length === 15) return isValidOgrnip(s);
+    return false;
+}
+
+function markInvalidField(id, valid) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('is-invalid', !valid);
+}
+
+function validateClientRequisites(prefix) {
+    const innEl = document.getElementById(prefix + 'OrgInn');
+    const kppEl = document.getElementById(prefix + 'OrgKpp');
+    const ogrnEl = document.getElementById(prefix + 'OrgOgrn');
+    const inn = innEl ? innEl.value.trim() : '';
+    const kpp = kppEl ? kppEl.value.trim() : '';
+    const ogrn = ogrnEl ? ogrnEl.value.trim() : '';
+
+    markInvalidField(prefix + 'OrgInn', true);
+    markInvalidField(prefix + 'OrgKpp', true);
+    markInvalidField(prefix + 'OrgOgrn', true);
+
+    if (inn) {
+        const valid = isValidInn(inn);
+        markInvalidField(prefix + 'OrgInn', valid);
+        if (!valid) { showToast('Неверный ИНН'); return false; }
+    }
+    if (kpp) {
+        const valid = isValidKpp(kpp);
+        markInvalidField(prefix + 'OrgKpp', valid);
+        if (!valid) { showToast('Неверный КПП'); return false; }
+    }
+    if (ogrn) {
+        const valid = isValidOgrnOrOgrnip(ogrn);
+        markInvalidField(prefix + 'OrgOgrn', valid);
+        if (!valid) { showToast('Неверный ОГРН / ОГРНИП'); return false; }
+    }
+    return true;
+}
+
+// ===== DaData: автозаполнение по ИНН =====
+// Ключ получите на https://dadata.ru/profile/#info
+const DADATA_API_KEY = '7ff9bce1ad7e2e4d97b37ec41c48e0e22124b1df';
+
+async function fetchDadataByInn(inn) {
+    const res = await fetch('https://suggestions.dadata.ru/suggestions/api/4_1/rs/suggest/party', {
+        method: 'POST',
+        mode: 'cors',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': 'Token ' + DADATA_API_KEY
+        },
+        body: JSON.stringify({ query: inn, count: 1 })
+    });
+    if (!res.ok) throw new Error('DaData: HTTP ' + res.status);
+    const data = await res.json();
+    return data.suggestions && data.suggestions[0] ? data.suggestions[0].data : null;
+}
+
+async function fillRequisitesByInn(inn, prefix) {
+    if (!isValidInn(inn)) { showToast('Неверный ИНН'); return; }
+    showToast('Загружаем реквизиты…');
+    try {
+        const d = await fetchDadataByInn(inn);
+        if (!d) { showToast('По ИНН ничего не найдено'); return; }
+        document.getElementById(prefix + 'OrgName').value = d.name?.full_with_opf || d.name?.short_with_opf || d.name?.full || '';
+        document.getElementById(prefix + 'OrgAddress').value = d.address?.value || '';
+        document.getElementById(prefix + 'OrgKpp').value = d.kpp || '';
+        document.getElementById(prefix + 'OrgOgrn').value = d.ogrn || '';
+        showToast('Реквизиты заполнены');
+    } catch (e) {
+        console.error(e);
+        showToast('Ошибка загрузки реквизитов: ' + (e.message || e));
+    }
+}
+
+// Кнопки «Заполнить по ИНН»
+document.getElementById('btnFetchByInn')?.addEventListener('click', () => {
+    const inn = document.getElementById('orgInn').value.trim();
+    fillRequisitesByInn(inn, '');
+});
+document.getElementById('ccBtnFetchByInn')?.addEventListener('click', () => {
+    const inn = document.getElementById('ccOrgInn').value.trim();
+    fillRequisitesByInn(inn, 'cc');
+});
 
 function openProfileModal() {
     document.getElementById('profileError').classList.add('d-none');
