@@ -819,9 +819,9 @@
                     <div class="col-4">
                         <label class="form-label small">ИНН</label>
                         <div class="input-group">
-                            <input class="form-control" id="orgInn" maxlength="12" inputmode="numeric">
-                            <button class="btn btn-outline-secondary" type="button" id="btnFetchByInn" title="Заполнить по ИНН">
-                                <i class="fas fa-magic"></i>
+                            <input class="form-control" id="orgInn" maxlength="12" inputmode="numeric" placeholder="10 или 12 цифр">
+                            <button class="btn btn-outline-primary" type="button" id="btnFetchByInn" title="Заполнить реквизиты по ИНН">
+                                <i class="fas fa-bolt me-1"></i>Заполнить
                             </button>
                         </div>
                         <div class="invalid-feedback">Неверный ИНН</div>
@@ -911,9 +911,9 @@
                     <div class="col-4">
                         <label class="form-label small">ИНН</label>
                         <div class="input-group">
-                            <input class="form-control" id="ccOrgInn" maxlength="12" inputmode="numeric">
-                            <button class="btn btn-outline-secondary" type="button" id="ccBtnFetchByInn" title="Заполнить по ИНН">
-                                <i class="fas fa-magic"></i>
+                            <input class="form-control" id="ccOrgInn" maxlength="12" inputmode="numeric" placeholder="10 или 12 цифр">
+                            <button class="btn btn-outline-primary" type="button" id="ccBtnFetchByInn" title="Заполнить реквизиты по ИНН">
+                                <i class="fas fa-bolt me-1"></i>Заполнить
                             </button>
                         </div>
                         <div class="invalid-feedback">Неверный ИНН</div>
@@ -4097,18 +4097,44 @@ async function fetchDadataByInn(inn) {
 
 async function fillRequisitesByInn(inn, prefix) {
     if (!isValidInn(inn)) { showToast('Неверный ИНН'); return; }
+
+    const btnId = prefix === 'cc' ? 'ccBtnFetchByInn' : 'btnFetchByInn';
+    const btn = document.getElementById(btnId);
+    const original = btn ? btn.innerHTML : null;
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>...';
+    }
+
     showToast('Загружаем реквизиты…');
     try {
         const d = await fetchDadataByInn(inn);
         if (!d) { showToast('По ИНН ничего не найдено'); return; }
-        document.getElementById(prefix + 'OrgName').value = d.name?.full_with_opf || d.name?.short_with_opf || d.name?.full || '';
-        document.getElementById(prefix + 'OrgAddress').value = d.address?.value || '';
-        document.getElementById(prefix + 'OrgKpp').value = d.kpp || '';
-        document.getElementById(prefix + 'OrgOgrn').value = d.ogrn || '';
+
+        const setVal = (id, value) => {
+            const el = document.getElementById(id);
+            if (el) el.value = value || '';
+        };
+
+        const nameId = prefix === 'cc' ? 'ccOrgName' : 'orgName';
+        const addrId = prefix === 'cc' ? 'ccOrgAddress' : 'orgAddress';
+        const kppId = prefix === 'cc' ? 'ccOrgKpp' : 'orgKpp';
+        const ogrnId = prefix === 'cc' ? 'ccOrgOgrn' : 'orgOgrn';
+
+        setVal(nameId, d.name?.full_with_opf || d.name?.short_with_opf || d.name?.full);
+        setVal(addrId, d.address?.value);
+        setVal(kppId, d.kpp);
+        setVal(ogrnId, d.ogrn);
+
         showToast('Реквизиты заполнены');
     } catch (e) {
         console.error(e);
         showToast('Ошибка загрузки реквизитов: ' + (e.message || e));
+    } finally {
+        if (btn && original !== null) {
+            btn.disabled = false;
+            btn.innerHTML = original;
+        }
     }
 }
 
