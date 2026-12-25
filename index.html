@@ -692,6 +692,10 @@
                         </div>
                     </div>
                 </div>
+				<div id="pricingInAppNotice" class="alert alert-info d-none mt-3 mb-0">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Оформление и продление подписки доступно на сайте <strong>считаюсмету.рф</strong> в браузере. Здесь вы можете посмотреть текущий статус подписки.
+                </div>
                 <div class="text-muted small mt-3">
                     После оплаты подписка активируется автоматически. Чек приходит на e-mail.<br>
                     Пробный период — 1 день с момента регистрации.<br>
@@ -1264,6 +1268,20 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-brand" data-bs-dismiss="modal">Понятно</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="onboardingModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-body" id="onboardingBody" style="min-height: 320px;"></div>
+            <div class="modal-footer justify-content-between align-items-center">
+                <button type="button" class="btn btn-link text-secondary p-0" id="onboardingSkip">Пропустить</button>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-secondary d-none" id="onboardingPrev">Назад</button>
+                    <button type="button" class="btn btn-brand" id="onboardingNext">Далее</button>
+                </div>
             </div>
         </div>
     </div>
@@ -1943,6 +1961,12 @@ function renderBgPresets() {
 }
 
 function openPricingModal() {
+    const inApp = !!window.FlutterPDFBridge;
+    if (inApp) {
+        document.querySelectorAll('[data-plan]').forEach(btn => btn.classList.add('d-none'));
+        const notice = document.getElementById('pricingInAppNotice');
+        if (notice) notice.classList.remove('d-none');
+    }
     const info = document.getElementById('pricingInfo');
     if (!currentUser) {
         info.textContent = 'Войдите в аккаунт, чтобы оформить подписку.';
@@ -4649,6 +4673,118 @@ async function checkVpnOnSite() {
         console.debug('VPN check failed:', e);
     }
 }
+// ===== Онбординг =====
+const ONBOARDING_KEY = 'estimates_onboarding_v1';
+
+function isOnboardingDone() {
+    try { return localStorage.getItem(ONBOARDING_KEY) === '1'; } catch (e) { return true; }
+}
+
+function markOnboardingDone() {
+    try { localStorage.setItem(ONBOARDING_KEY, '1'); } catch (e) {}
+}
+
+const ONBOARDING_SLIDES = [
+    {
+        icon: 'fa-file-invoice-dollar',
+        color: '#C0503C',
+        title: 'Сметы за минуты',
+        text: 'Добавляйте позиции и блоки, применяйте скидки и налоги — итог считается автоматически. Сохраняйте сметы в облако и возвращайтесь к ним в любой момент.'
+    },
+    {
+        icon: 'fa-users',
+        color: '#3F4A5A',
+        title: 'Клиенты и номенклатура',
+        text: 'Ведите базу клиентов с реквизитами (ИНН, ОГРН, банк). Создавайте список часто используемых позиций и подставляйте их в смету одним нажатием.'
+    },
+    {
+        icon: 'fa-file-pdf',
+        color: '#198754',
+        title: 'PDF и Excel',
+        text: 'Экспортируйте смету в PDF с логотипом и фоном или в Excel для дальнейшей работы. Отправляйте файлы через привычное меню «Поделиться».'
+    },
+    {
+        icon: 'fa-crown',
+        color: '#f5b007',
+        title: 'Пробный период и подписка',
+        text: '1 день бесплатно сразу после подтверждения e-mail. Оплата подписки — на сайте считаюсмету.рф в браузере. В приложении доступ к уже оплаченному сервису.'
+    },
+    {
+        icon: 'fa-shield-halved',
+        color: '#6c757d',
+        title: 'Важно про VPN',
+        text: 'Если у вас включён VPN, возможны проблемы с регистрацией и пробным периодом. Для корректной работы сервиса отключите VPN. Если вы в корпоративной сети — просто проигнорируйте это сообщение.'
+    }
+];
+
+let _onboardingIndex = 0;
+
+function renderOnboardingSlide() {
+    const s = ONBOARDING_SLIDES[_onboardingIndex];
+    const body = document.getElementById('onboardingBody');
+    if (!body || !s) return;
+    body.innerHTML = `
+        <div class="text-center">
+            <div style="font-size: 56px; color: ${s.color}; margin-bottom: 16px;">
+                <i class="fas ${s.icon}"></i>
+            </div>
+            <h5 class="mb-3">${s.title}</h5>
+            <p class="text-muted mb-0" style="font-size: 14px; line-height: 1.6;">${s.text}</p>
+            <div class="mt-4">
+                ${ONBOARDING_SLIDES.map((_, i) =>
+                    `<span style="display:inline-block; width:8px; height:8px; border-radius:50%; margin:0 3px; background:${i === _onboardingIndex ? 'var(--accent)' : '#dee2e6'};"></span>`
+                ).join('')}
+            </div>
+        </div>
+    `;
+    const prev = document.getElementById('onboardingPrev');
+    const next = document.getElementById('onboardingNext');
+    prev.classList.toggle('d-none', _onboardingIndex === 0);
+    next.textContent = _onboardingIndex === ONBOARDING_SLIDES.length - 1 ? 'Понятно' : 'Далее';
+}
+
+function showOnboarding(index = 0) {
+    _onboardingIndex = index;
+    renderOnboardingSlide();
+    const el = document.getElementById('onboardingModal');
+    bootstrap.Modal.getOrCreateInstance(el).show();
+}
+
+function finishOnboarding() {
+    markOnboardingDone();
+    const el = document.getElementById('onboardingModal');
+    const inst = bootstrap.Modal.getInstance(el);
+    if (inst) inst.hide();
+    setTimeout(() => {
+        updateAuthUI();
+        if (currentUser) {
+            loadSubscription().catch(console.warn);
+            loadProfile().catch(console.warn);
+            maybeHandlePaymentReturn();
+        }
+        if (!window.FlutterPDFBridge) {
+            setTimeout(checkVpnOnSite, 1500);
+        }
+    }, 300);
+}
+
+document.getElementById('onboardingNext')?.addEventListener('click', () => {
+    if (_onboardingIndex < ONBOARDING_SLIDES.length - 1) {
+        _onboardingIndex++;
+        renderOnboardingSlide();
+    } else {
+        finishOnboarding();
+    }
+});
+
+document.getElementById('onboardingPrev')?.addEventListener('click', () => {
+    if (_onboardingIndex > 0) {
+        _onboardingIndex--;
+        renderOnboardingSlide();
+    }
+});
+
+document.getElementById('onboardingSkip')?.addEventListener('click', finishOnboarding);
 (async function init() {
     // Возврат с оплаты ЮKassa
     try {
@@ -4712,18 +4848,27 @@ async function checkVpnOnSite() {
     syncDiscountUI();
     updateAuthConsentUI();
 
-    updateAuthUI();
-    if (currentUser) {
-        loadSubscription().catch(console.warn);
-        loadProfile().catch(console.warn);
-        maybeHandlePaymentReturn();
-    }
-	    // VPN-проверка только в браузере; в приложении работает нативное окно Flutter
-    if (!window.FlutterPDFBridge) {
-        setTimeout(checkVpnOnSite, 1500);
-    }
     const splashElapsed = Date.now() - splashStartedAt;
     setTimeout(hideSplash, Math.max(0, splashMinMs - splashElapsed));
+
+    const startMainUi = () => {
+        updateAuthUI();
+        if (currentUser) {
+            loadSubscription().catch(console.warn);
+            loadProfile().catch(console.warn);
+            maybeHandlePaymentReturn();
+        }
+        // VPN-проверка только в браузере; в приложении работает нативное окно Flutter
+        if (!window.FlutterPDFBridge) {
+            setTimeout(checkVpnOnSite, 1500);
+        }
+    };
+
+    if (!isOnboardingDone()) {
+        setTimeout(() => showOnboarding(0), 400);
+    } else {
+        startMainUi();
+    }
 })();
 
 // iOS WebView: прокручивать поле ввода в центр видимой области при фокусе,
