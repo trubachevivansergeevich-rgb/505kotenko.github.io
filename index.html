@@ -372,6 +372,29 @@
         .export-btn { min-width: 0; }
         .bg-preset img { height: 56px; }
     }
+
+    /* Product tour */
+    .tour-overlay { position: fixed; inset: 0; z-index: 10500; }
+    .tour-highlight {
+        position: absolute; border-radius: 8px;
+        box-shadow: 0 0 0 9999px rgba(17,24,39,.72);
+        transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease;
+        pointer-events: none; z-index: 1;
+    }
+    .tour-tooltip {
+        position: absolute; z-index: 2; max-width: 320px;
+        background: #fff; border-radius: 10px; padding: 14px 16px;
+        box-shadow: 0 12px 40px rgba(0,0,0,.25); font-size: 13px;
+    }
+    .tour-counter { font-size: 11px; color: #9aa0ac; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+    .tour-title { font-weight: 700; font-size: 15px; color: #1a1d29; margin-bottom: 6px; }
+    .tour-text { color: #4a4f5c; line-height: 1.45; margin-bottom: 10px; }
+    .tour-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .tour-skip { background: none; border: none; padding: 0; font-size: 12px; color: #6c757d; cursor: pointer; text-decoration: underline; }
+    .tour-skip:hover { color: #4a4f5c; }
+    @media (max-width: 767.98px) {
+        .tour-tooltip { max-width: calc(100vw - 24px); }
+    }
 </style>
 </head>
 <body>
@@ -1283,6 +1306,18 @@
                     <button type="button" class="btn btn-brand" id="onboardingNext">Далее</button>
                 </div>
             </div>
+        </div>
+    </div>
+</div>
+<div id="tourOverlay" class="tour-overlay d-none">
+    <div id="tourHighlight" class="tour-highlight"></div>
+    <div id="tourTooltip" class="tour-tooltip">
+        <div class="tour-counter" id="tourCounter"></div>
+        <div class="tour-title" id="tourTitle"></div>
+        <div class="tour-text" id="tourText"></div>
+        <div class="tour-actions">
+            <button type="button" id="tourSkip" class="tour-skip">Пропустить</button>
+            <button type="button" id="tourNext" class="btn btn-brand btn-sm">Далее</button>
         </div>
     </div>
 </div>
@@ -4549,6 +4584,7 @@ sb.auth.onAuthStateChange(async (event, session) => {
 
     currentUser = newUser;
     updateAuthUI();
+    maybeStartTour();
 
     if (currentUser) {
         loadSubscription().catch(console.warn);
@@ -4686,30 +4722,6 @@ function markOnboardingDone() {
 
 const ONBOARDING_SLIDES = [
     {
-        icon: 'fa-file-invoice-dollar',
-        color: '#C0503C',
-        title: 'Сметы за минуты',
-        text: 'Добавляйте позиции и блоки, применяйте скидки и налоги — итог считается автоматически. Сохраняйте сметы в облако и возвращайтесь к ним в любой момент.'
-    },
-    {
-        icon: 'fa-users',
-        color: '#3F4A5A',
-        title: 'Клиенты и номенклатура',
-        text: 'Ведите базу клиентов с реквизитами (ИНН, ОГРН, банк). Создавайте список часто используемых позиций и подставляйте их в смету одним нажатием.'
-    },
-    {
-        icon: 'fa-file-pdf',
-        color: '#198754',
-        title: 'PDF и Excel',
-        text: 'Экспортируйте смету в PDF с логотипом и фоном или в Excel для дальнейшей работы. Отправляйте файлы через привычное меню «Поделиться».'
-    },
-    {
-        icon: 'fa-crown',
-        color: '#f5b007',
-        title: 'Пробный период и подписка',
-        text: '1 день бесплатно сразу после подтверждения e-mail. Оплата подписки — на сайте считаюсмету.рф в браузере. В приложении доступ к уже оплаченному сервису.'
-    },
-    {
         icon: 'fa-shield-halved',
         color: '#6c757d',
         title: 'Важно про VPN',
@@ -4762,10 +4774,8 @@ function finishOnboarding() {
             loadProfile().catch(console.warn);
             maybeHandlePaymentReturn();
         }
-        if (!window.FlutterPDFBridge) {
-            setTimeout(checkVpnOnSite, 1500);
-        }
-    }, 300);
+        maybeStartTour();
+    }, 500);
 }
 
 document.getElementById('onboardingNext')?.addEventListener('click', () => {
@@ -4785,6 +4795,146 @@ document.getElementById('onboardingPrev')?.addEventListener('click', () => {
 });
 
 document.getElementById('onboardingSkip')?.addEventListener('click', finishOnboarding);
+// ===== Product tour (подсветка элементов) =====
+const TOUR_KEY = 'estimates_tour_v1';
+let _tourActive = false;
+let _tourScheduled = false;
+let _tourSteps = [];
+let _tourIndex = 0;
+let _tourResizeHandler = null;
+let _tourScrollHandler = null;
+
+function isTourDone() { try { return localStorage.getItem(TOUR_KEY) === '1'; } catch (e) { return true; } }
+function markTourDone() { try { localStorage.setItem(TOUR_KEY, '1'); } catch (e) {} }
+
+function pickVisible(selectors) {
+    for (const sel of selectors) {
+        const el = document.querySelector(sel);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        const style = window.getComputedStyle(el);
+        if (rect.width > 1 && rect.height > 1 &&
+            rect.bottom > 0 && rect.right > 0 &&
+            rect.top < window.innerHeight && rect.left < window.innerWidth &&
+            style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0') {
+            return el;
+        }
+    }
+    return null;
+}
+
+const TOUR_STEPS = [
+    { sel: ['#btnAddItem'], title: 'Добавить позицию', text: 'Создайте строку сметы: наименование, количество, цена. Можно указать описание и артикул.' },
+    { sel: ['#btnAddBlock'], title: 'Добавить блок', text: 'Объединяйте позиции в блоки — например, «Черновые работы» или «Окна». Сумма по блоку считается автоматически.' },
+    { sel: ['[data-bs-target="#itemSelectModal"]'], title: 'Из номенклатуры', text: 'Сохраняйте часто используемые позиции в номенклатуру и вставляйте их в смету в один клик.' },
+    { sel: ['#itemsContainer'], title: 'Позиции сметы', text: 'Здесь отображаются все позиции и блоки. Каждую строку можно редактировать, копировать или удалить.' },
+    { sel: ['#btnSave'], title: 'Сохранить', text: 'Сохраняет смету в облако. Черновик сохраняется автоматически при вводе, даже если закрыть приложение.' },
+    { sel: ['#btnPreview'], title: 'Предпросмотр', text: 'Посмотрите, как смета будет выглядеть в PDF, перед экспортом.' },
+    { sel: ['#btnExportPdf', '#btnExportPdfMobile'], title: 'PDF', text: 'Экспорт в PDF с логотипом, фоном и выбранным шрифтом. Файл можно отправить через «Поделиться».' },
+    { sel: ['#btnExportExcel', '#btnExportExcelMobile'], title: 'Excel', text: 'Экспорт в Excel для дальнейшей работы с таблицей.' },
+    { sel: ['#btnOpenSaved', '#btnOpenSavedMobile'], title: 'Сохранённые сметы', text: 'Открывайте ранее сохранённые сметы, дублируйте их или удаляйте.' },
+    { sel: ['#btnClients', '#btnClientsMobile'], title: 'Клиенты', text: 'База клиентов с реквизитами. Подставляйте клиента в смету и сохраняйте карточки.' },
+    { sel: ['#btnPricing', '#btnPricingMobile'], title: 'Тарифы', text: 'Статус подписки и тарифы. В приложении оплата доступна на сайте, в браузере — прямо здесь.' },
+];
+
+function getAvailableTourSteps() {
+    const out = [];
+    for (const step of TOUR_STEPS) {
+        const el = pickVisible(step.sel);
+        if (el) out.push({ ...step, el });
+    }
+    return out;
+}
+
+function positionTour(step) {
+    const el = step.el;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const highlight = document.getElementById('tourHighlight');
+    const tooltip = document.getElementById('tourTooltip');
+    const pad = 6;
+    highlight.style.left = (rect.left - pad) + 'px';
+    highlight.style.top = (rect.top - pad) + 'px';
+    highlight.style.width = (rect.width + pad * 2) + 'px';
+    highlight.style.height = (rect.height + pad * 2) + 'px';
+
+    tooltip.style.visibility = 'hidden';
+    tooltip.style.display = 'block';
+    const tw = tooltip.offsetWidth;
+    const th = tooltip.offsetHeight;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const margin = 12;
+
+    let top = rect.bottom + pad + 12;
+    if (top + th + margin > vh) top = rect.top - pad - 12 - th;
+    if (top < margin) top = margin;
+    let left = rect.left + rect.width / 2 - tw / 2;
+    left = Math.max(margin, Math.min(left, vw - tw - margin));
+
+    tooltip.style.left = left + 'px';
+    tooltip.style.top = top + 'px';
+    tooltip.style.visibility = 'visible';
+}
+
+function showTourStep(skipScroll) {
+    const step = _tourSteps[_tourIndex];
+    if (!step) return endTour();
+    document.getElementById('tourCounter').textContent = `Шаг ${_tourIndex + 1} из ${_tourSteps.length}`;
+    document.getElementById('tourTitle').textContent = step.title;
+    document.getElementById('tourText').textContent = step.text;
+    const nextBtn = document.getElementById('tourNext');
+    nextBtn.textContent = _tourIndex === _tourSteps.length - 1 ? 'Готово' : 'Далее';
+
+    if (!skipScroll) {
+        try { step.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+        catch (e) { try { step.el.scrollIntoView(); } catch (e2) {} }
+    }
+    setTimeout(() => positionTour(step), skipScroll ? 0 : 350);
+}
+
+function startTour() {
+    if (_tourActive || isTourDone()) return;
+    _tourSteps = getAvailableTourSteps();
+    if (!_tourSteps.length) { markTourDone(); return; }
+    _tourActive = true;
+    _tourIndex = 0;
+    const overlay = document.getElementById('tourOverlay');
+    if (!overlay) { _tourActive = false; return; }
+    overlay.classList.remove('d-none');
+    document.getElementById('tourSkip').onclick = endTour;
+    document.getElementById('tourNext').onclick = () => {
+        if (_tourIndex < _tourSteps.length - 1) { _tourIndex++; showTourStep(); }
+        else endTour();
+    };
+
+    _tourResizeHandler = () => { if (_tourActive) { const step = _tourSteps[_tourIndex]; if (step) positionTour(step); } };
+    _tourScrollHandler = () => { if (_tourActive) { const step = _tourSteps[_tourIndex]; if (step) positionTour(step); } };
+    window.addEventListener('resize', _tourResizeHandler);
+    window.addEventListener('scroll', _tourScrollHandler, true);
+
+    showTourStep();
+}
+
+function endTour() {
+    if (!_tourActive) return;
+    _tourActive = false;
+    markTourDone();
+    const overlay = document.getElementById('tourOverlay');
+    if (overlay) overlay.classList.add('d-none');
+    if (_tourResizeHandler) { window.removeEventListener('resize', _tourResizeHandler); _tourResizeHandler = null; }
+    if (_tourScrollHandler) { window.removeEventListener('scroll', _tourScrollHandler, true); _tourScrollHandler = null; }
+}
+
+function maybeStartTour() {
+    if (_tourActive || _tourScheduled || isTourDone() || !isOnboardingDone()) return;
+    if (!currentUser) return;
+    _tourScheduled = true;
+    setTimeout(() => {
+        _tourScheduled = false;
+        if (!_tourActive && !isTourDone() && currentUser) startTour();
+    }, 600);
+}
 (async function init() {
     // Возврат с оплаты ЮKassa
     try {
@@ -4862,6 +5012,7 @@ document.getElementById('onboardingSkip')?.addEventListener('click', finishOnboa
         if (!window.FlutterPDFBridge) {
             setTimeout(checkVpnOnSite, 1500);
         }
+        maybeStartTour();
     };
 
     if (!isOnboardingDone()) {
