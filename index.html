@@ -205,10 +205,16 @@
 /* Логотип: staggered reveal */
 .splash-logo-wrap { position: relative; margin-bottom: 26px; z-index: 1; }
 .splash-logo-wrap img {
-    max-width: 190px; max-height: 190px;
-    width: auto; height: auto; object-fit: contain;
-    border-radius: 14px; display: block;
-    box-shadow: 0 12px 34px rgba(63,74,90,.16);
+    max-width: 230px;
+    max-height: 150px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.75);
+    border-radius: 18px;
+    box-shadow: 0 14px 34px rgba(63, 74, 90, 0.14);
     opacity: 0;
     animation:
         splashLogoIn .75s cubic-bezier(.2,.8,.2,1) 0.15s forwards,
@@ -542,6 +548,58 @@
     @media (max-width: 767.98px) {
         .tour-tooltip { max-width: calc(100vw - 24px); }
     }
+
+    /* Auth modal: элементы плавно всплывают снизу по очереди */
+    @keyframes authFieldIn {
+        0%   { opacity: 0; transform: translateY(14px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+    #authModal.show .modal-header,
+    #authModal.show .modal-footer,
+    #authModal.show .modal-body > * {
+        opacity: 0;
+        animation: authFieldIn 0.4s cubic-bezier(.2, .8, .2, 1) forwards;
+    }
+    #authModal.show .modal-header { animation-delay: 0.02s; }
+    #authModal.show .modal-body > :nth-child(1) { animation-delay: 0.06s; }  /* authTitle */
+    #authModal.show .modal-body > :nth-child(4) { animation-delay: 0.14s; }  /* email */
+    #authModal.show .modal-body > :nth-child(5) { animation-delay: 0.22s; }  /* password */
+    #authModal.show .modal-body > :nth-child(6) { animation-delay: 0.30s; }  /* passwordConfirm */
+    #authModal.show .modal-body > :nth-child(7) { animation-delay: 0.38s; }  /* consentBlock */
+    #authModal.show .modal-body > :nth-child(8) { animation-delay: 0.44s; }  /* links row */
+    #authModal.show .modal-footer { animation-delay: 0.50s; }
+
+    /* Алерты (authError, authInfo) появляются без анимации, чтобы ошибка была видна мгновенно */
+    #authModal.show .modal-body > #authError,
+    #authModal.show .modal-body > #authInfo {
+        opacity: 1;
+        animation: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #authModal.show .modal-header,
+        #authModal.show .modal-footer,
+        #authModal.show .modal-body > * {
+            opacity: 1 !important;
+            animation: none !important;
+            transform: none !important;
+        }
+    .tour-skip:hover { color: #4a4f5c; }
+    @media (max-width: 767.98px) {
+        .tour-tooltip { max-width: calc(100vw - 24px); }
+    }
+
+    .auth-logo {
+        max-width: 210px;
+        max-height: 96px;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        display: block;
+        margin: 0 auto;
+        padding: 4px 8px;
+        border-radius: 10px;
+    }
 </style>
 </head>
 <body>
@@ -552,7 +610,7 @@
         <span class="splash-aurora-blob b2"></span>
     </div>
     <div class="splash-logo-wrap">
-        <img src="https://928ec71e96e780eada0e9dbebb832967.supa.tatnet.cloud/storage/v1/object/public/logo/icon.png?v=3" alt="Считаю смету" fetchpriority="high">
+        <img src="https://928ec71e96e780eada0e9dbebb832967.supa.tatnet.cloud/storage/v1/object/public/logo/logo-full.png?v=1" alt="Считаю смету" fetchpriority="high">
         <span class="splash-shine" aria-hidden="true"></span>
     </div>
     <div class="splash-caption">Загружаем сервис…</div>
@@ -1287,7 +1345,7 @@
     <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
         <div class="modal-content">
             <div class="modal-header justify-content-center border-0 pb-0">
-                <img src="https://928ec71e96e780eada0e9dbebb832967.supa.tatnet.cloud/storage/v1/object/public/logo/icon.png?v=3" alt="Logo" style="max-height: 80px; border-radius: 8px;">
+                <img class="auth-logo" src="https://928ec71e96e780eada0e9dbebb832967.supa.tatnet.cloud/storage/v1/object/public/logo/logo-full.png?v=1" alt="Считаю смету">
             </div>
             <div class="modal-body pt-2">
                 <h5 class="modal-title text-center mb-4" id="authTitle">Вход</h5>
@@ -1487,7 +1545,7 @@
 <script>
 const SUPABASE_URL = 'https://928ec71e96e780eada0e9dbebb832967.supa.tatnet.cloud';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_ppqceNn1EZjE97ztmAbop017mbN7';
-const LOGO_URL = 'https://928ec71e96e780eada0e9dbebb832967.supa.tatnet.cloud/storage/v1/object/public/logo/icon.png?v=3';
+const LOGO_URL = 'https://928ec71e96e780eada0e9dbebb832967.supa.tatnet.cloud/storage/v1/object/public/logo/logo-full.png?v=1';
 
 const LS_KEY = 'estimates_v1';
 const LS_DRAFT = 'estimates_draft_v1';
