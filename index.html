@@ -4707,6 +4707,7 @@ sb.auth.onAuthStateChange(async (event, session) => {
         loadSubscription().catch(console.warn);
         loadProfile().catch(console.warn);
         maybeHandlePaymentReturn();
+        maybeShowOnboardingOrTour();
 
         (async () => {
             try {
@@ -4915,6 +4916,20 @@ document.getElementById('onboardingSkip')?.addEventListener('click', finishOnboa
 // ===== Product tour (подсветка элементов) =====
 const TOUR_KEY = 'estimates_tour_v1';
 let _tourActive = false;
+
+let _onboardingShownInSession = false;
+function maybeShowOnboardingOrTour() {
+    if (!currentUser) return;
+    if (!isOnboardingDone()) {
+        if (_onboardingShownInSession) return;
+        _onboardingShownInSession = true;
+        setTimeout(() => {
+            if (currentUser && !isOnboardingDone()) showOnboarding(0);
+        }, 500);
+    } else {
+        maybeStartTour();
+    }
+}
 let _tourScheduled = false;
 let _tourSteps = [];
 let _tourIndex = 0;
@@ -5134,14 +5149,10 @@ function maybeStartTour() {
         if (!window.FlutterPDFBridge) {
             setTimeout(checkVpnOnSite, 1500);
         }
-        maybeStartTour();
+        maybeShowOnboardingOrTour();
     };
 
-    if (!isOnboardingDone()) {
-        setTimeout(() => showOnboarding(0), 400);
-    } else {
-        startMainUi();
-    }
+    startMainUi();
 })();
 
 // iOS WebView: прокручивать поле ввода в центр видимой области при фокусе,
