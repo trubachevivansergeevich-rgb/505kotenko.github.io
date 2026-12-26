@@ -4173,6 +4173,13 @@ function formatPhone(value) {
     return out;
 }
 
+function isValidEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email); }
+function checkFileSize(file, maxMb = 2) {
+    if (!file) return { ok: true };
+    if (file.size > maxMb * 1024 * 1024) return { ok: false, message: `Файл «${file.name}» весит ${(file.size / (1024 * 1024)).toFixed(2)} МБ — максимум ${maxMb} МБ.` };
+    return { ok: true };
+}
+
 // ===== Валидация реквизитов =====
 function digitsOnly(s) { return String(s || '').replace(/\D/g, ''); }
 
@@ -4234,30 +4241,34 @@ function markInvalidField(id, valid) {
 }
 
 function validateClientRequisites(prefix) {
-    const innEl = document.getElementById(prefix + 'OrgInn');
-    const kppEl = document.getElementById(prefix + 'OrgKpp');
-    const ogrnEl = document.getElementById(prefix + 'OrgOgrn');
+    const ids = prefix === 'cc'
+        ? { inn: 'ccOrgInn', kpp: 'ccOrgKpp', ogrn: 'ccOrgOgrn' }
+        : { inn: 'orgInn', kpp: 'orgKpp', ogrn: 'orgOgrn' };
+
+    const innEl = document.getElementById(ids.inn);
+    const kppEl = document.getElementById(ids.kpp);
+    const ogrnEl = document.getElementById(ids.ogrn);
     const inn = innEl ? innEl.value.trim() : '';
     const kpp = kppEl ? kppEl.value.trim() : '';
     const ogrn = ogrnEl ? ogrnEl.value.trim() : '';
 
-    markInvalidField(prefix + 'OrgInn', true);
-    markInvalidField(prefix + 'OrgKpp', true);
-    markInvalidField(prefix + 'OrgOgrn', true);
+    markInvalidField(ids.inn, true);
+    markInvalidField(ids.kpp, true);
+    markInvalidField(ids.ogrn, true);
 
     if (inn) {
         const valid = isValidInn(inn);
-        markInvalidField(prefix + 'OrgInn', valid);
+        markInvalidField(ids.inn, valid);
         if (!valid) { showToast('Неверный ИНН'); return false; }
     }
     if (kpp) {
         const valid = isValidKpp(kpp);
-        markInvalidField(prefix + 'OrgKpp', valid);
+        markInvalidField(ids.kpp, valid);
         if (!valid) { showToast('Неверный КПП'); return false; }
     }
     if (ogrn) {
         const valid = isValidOgrnOrOgrnip(ogrn);
-        markInvalidField(prefix + 'OrgOgrn', valid);
+        markInvalidField(ids.ogrn, valid);
         if (!valid) { showToast('Неверный ОГРН / ОГРНИП'); return false; }
     }
     return true;
@@ -4354,16 +4365,11 @@ async function fillRequisitesByInn(inn, prefix) {
         // - для ООО: d.management.name
         // - для ИП: берём из name.full_with_opf, убирая «ИНДИВИДУАЛЬНЫЙ ПРЕДПРИНИМАТЕЛЬ»
         let mgmtName = (d.management?.name || '').trim();
-        if (!mgmtName) {
-            const opf = String(d.opf || '').toLowerCase();
-            const innDigits = String(inn || '').replace(/\D/g, '');
-            const isIp = opf === 'ип' || innDigits.length === 12;
-            if (isIp) {
-                const raw = d.name?.full_with_opf || d.name?.full || d.value || '';
-                mgmtName = String(raw)
-                    .replace(/^\s*ИНДИВИДУАЛЬНЫЙ\s+ПРЕДПРИНИМАТЕЛЬ\s+/i, '')
-                    .trim();
-            }
+        if (!mgmtName && isIp) {
+            const raw = d.name?.full_with_opf || d.name?.full || d.value || '';
+            mgmtName = String(raw)
+                .replace(/^\s*ИНДИВИДУАЛЬНЫЙ\s+ПРЕДПРИНИМАТЕЛЬ\s+/i, '')
+                .trim();
         }
         if (mgmtName) {
             const parts = mgmtName.split(/\s+/).filter(Boolean);
@@ -4677,6 +4683,7 @@ function updateAuthUI() {
         if (authEmailEl) authEmailEl.value = '';
         clearAuthPasswords();
         clearAuthMessages();
+        _onboardingShownInSession = false;
         setTimeout(() => {
             if (!currentUser && authModalEl) showModal(authModalEl);
         }, 500);
@@ -4701,7 +4708,6 @@ sb.auth.onAuthStateChange(async (event, session) => {
 
     currentUser = newUser;
     updateAuthUI();
-    maybeStartTour();
 
     if (currentUser) {
         loadSubscription().catch(console.warn);
@@ -4810,6 +4816,12 @@ function hideSplash() {
     setTimeout(() => { splash.style.display = 'none'; }, 350);
 }
 async function checkVpnOnSite() {
+    // не показываем поверх онбординга, активного или запланированного тура
+    const onboardingEl = document.getElementById('onboardingModal');
+    if (onboardingEl && onboardingEl.classList.contains('show')) return;
+    const tourOverlay = document.getElementById('tourOverlay');
+    if (tourOverlay && !tourOverlay.classList.contains('d-none')) return;
+    if (_tourScheduled) return;
     try {
         const res = await fetch('https://ipapi.co/json/', { cache: 'no-store' });
         if (!res.ok) return;
@@ -4893,6 +4905,10 @@ function finishOnboarding() {
             maybeHandlePaymentReturn();
         }
         maybeStartTour();
+        // Если тур уже пройден (не будет запущен) — показать VPN-предупреждение
+        if (isTourDone() && !window.FlutterPDFBridge) {
+            setTimeout(checkVpnOnSite, 500);
+        }
     }, 500);
 }
 
@@ -5061,6 +5077,10 @@ function endTour() {
     if (overlay) overlay.classList.add('d-none');
     if (_tourResizeHandler) { window.removeEventListener('resize', _tourResizeHandler); _tourResizeHandler = null; }
     if (_tourScrollHandler) { window.removeEventListener('scroll', _tourScrollHandler, true); _tourScrollHandler = null; }
+    // После тура показываем VPN-предупреждение (если браузер)
+    if (!window.FlutterPDFBridge) {
+        setTimeout(checkVpnOnSite, 500);
+    }
 }
 
 function maybeStartTour() {
