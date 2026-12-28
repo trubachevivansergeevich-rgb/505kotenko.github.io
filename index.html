@@ -1889,7 +1889,7 @@ function renderCatalog() {
             </tr>`).join('');
         return `
             <div class="catalog-group">
-                <details open>
+                <details>
                     <summary>
                         <span>${escapeHtml(cat)} <span class="badge bg-light text-dark border ms-2">${items.length}</span></span>
                         <i class="fas fa-chevron-right cat-chevron"></i>
@@ -3810,8 +3810,11 @@ async function renderPdfPages() {
     setTimeout(() => { container.scrollTop = 0; }, 50);
 }
 
+let _previewInProgress = false;
 async function openPreview() {
+    if (_previewInProgress) return;
     if (!requireSubscription('Предпросмотр PDF')) return;
+    _previewInProgress = true;
     showToast('Готовим предпросмотр…');
     try {
         await ensurePdfJs();
@@ -3857,6 +3860,8 @@ async function openPreview() {
     } catch (err) {
         console.error(err);
         showToast('Ошибка предпросмотра: ' + err.message);
+    } finally {
+        _previewInProgress = false;
     }
 }
 
@@ -3864,8 +3869,11 @@ document.getElementById('previewZoomIn').addEventListener('click', async () => {
 document.getElementById('previewZoomOut').addEventListener('click', async () => { previewScale = Math.max(previewScale - 0.25, 0.5); await renderPdfPages(); });
 document.getElementById('previewZoomFit').addEventListener('click', async () => { previewScale = 1.0; await renderPdfPages(); });
 
+let _pdfInProgress = false;
 async function downloadPDF() {
+    if (_pdfInProgress) return;
     if (!requireSubscription('Экспорт PDF')) return;
+    _pdfInProgress = true;
     showToast('Готовим PDF…');
     try {
         const { doc, fileName, fontUsed } = await buildPDFDoc();
@@ -3884,13 +3892,21 @@ async function downloadPDF() {
             }
         }
         showToast('PDF готов');
-    } catch (err) { console.error(err); showToast('Ошибка: ' + err.message); }
+    } catch (err) {
+        console.error(err);
+        showToast('Ошибка: ' + err.message);
+    } finally {
+        _pdfInProgress = false;
+    }
 }
 
+let _excelInProgress = false;
 async function exportToExcel() {
+    if (_excelInProgress) return;
     if (!requireSubscription('Экспорт в Excel')) return;
+    _excelInProgress = true;
     await ensureXlsx();
-    if (typeof XLSX === 'undefined') { showToast('Модуль Excel не загружен'); return; }
+    if (typeof XLSX === 'undefined') { _excelInProgress = false; showToast('Модуль Excel не загружен'); return; }
     try {
         const d = collectEstimateData();
         const rows = [];
@@ -3938,7 +3954,12 @@ async function exportToExcel() {
             XLSX.writeFile(wb, fileName);
         }
         showToast('Excel готов');
-    } catch (err) { console.error(err); showToast('Ошибка Excel: ' + err.message); }
+    } catch (err) {
+        console.error(err);
+        showToast('Ошибка Excel: ' + err.message);
+    } finally {
+        _excelInProgress = false;
+    }
 }
 
 document.getElementById('btnPreview').addEventListener('click', openPreview);
@@ -5345,6 +5366,22 @@ function maybeStartTour() {
         setTimeout(() => scrollIntoCenter(el), 1000);
     });
 })();
+
+// Числовые поля: при фокусе убирать «0»/«0.00», при потере фокуса возвращать «0», если пусто
+document.addEventListener('focusin', (e) => {
+    const el = e.target;
+    if (!el || el.tagName !== 'INPUT' || el.type !== 'number') return;
+    if (el.id === 'pdfLogoSize') return;
+    const v = String(el.value || '').trim();
+    if (v === '0' || v === '0.00' || v === '0.0') el.value = '';
+}, true);
+
+document.addEventListener('focusout', (e) => {
+    const el = e.target;
+    if (!el || el.tagName !== 'INPUT' || el.type !== 'number') return;
+    if (el.id === 'pdfLogoSize') return;
+    if (String(el.value || '').trim() === '') el.value = '0';
+}, true);
 </script>
 </body>
 </html>
