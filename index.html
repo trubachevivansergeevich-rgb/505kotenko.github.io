@@ -2088,7 +2088,17 @@ function allItems() {
 
 const itemModalEl  = document.getElementById('itemModal');
 const blockModalEl = document.getElementById('blockModal');
-function showModal(el) { bootstrap.Modal.getOrCreateInstance(el).show(); }
+function showModal(el) {
+    // Если нет других открытых модалок, но остался «залипший» backdrop — убираем
+    const anyOpen = document.querySelector('.modal.show');
+    if (!anyOpen) {
+        document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+        document.body.classList.remove('modal-open');
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
+    }
+    bootstrap.Modal.getOrCreateInstance(el).show();
+}
 function hideModal(el) { const i = bootstrap.Modal.getInstance(el); if (i) i.hide(); }
 
 function forceCloseAllModals() {
@@ -4580,6 +4590,13 @@ document.getElementById('ccBtnFetchByInn')?.addEventListener('click', () => {
 });
 
 function openProfileModal() {
+    // на всякий случай убираем висящие backdrop
+    if (!document.querySelector('.modal.show')) {
+        document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+        document.body.classList.remove('modal-open');
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
+    }
     document.getElementById('profileError').classList.add('d-none');
     document.getElementById('profileSuccess').classList.add('d-none');
     const p = userProfile || {};
@@ -4835,8 +4852,10 @@ document.getElementById('btnDeleteAccount')?.addEventListener('click', async () 
         if (error) throw error;
         try { localStorage.removeItem('estimates_draft_v1_' + currentUser.id); } catch (e) {}
         try { clearUserCachesOnSwitch(); } catch (e) {}
+        forceCloseAllModals();
         await sb.auth.signOut({ scope: 'local' });
         hideModal(document.getElementById('profileModal'));
+        forceCloseAllModals();
         showToast('Аккаунт удалён');
     } catch (e) {
         showToast('Ошибка удаления: ' + (e.message || e));
