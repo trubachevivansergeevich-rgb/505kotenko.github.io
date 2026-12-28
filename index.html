@@ -1782,6 +1782,24 @@ function getDraftKey() {
     return LS_DRAFT + '_' + currentUser.id;
 }
 
+// device_id: в iOS-приложении берём из window.__deviceId (Keychain), в браузере — localStorage
+function getDeviceId() {
+    if (typeof window.__deviceId === 'string' && window.__deviceId.length > 10) {
+        return window.__deviceId;
+    }
+    let id = null;
+    try { id = localStorage.getItem('estimates_device_id'); } catch (e) {}
+    if (!id) {
+        try {
+            id = (crypto.randomUUID ? crypto.randomUUID() : ('dev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10)));
+        } catch (e) {
+            id = 'dev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+        }
+        try { localStorage.setItem('estimates_device_id', id); } catch (e) {}
+    }
+    return id;
+}
+
 function saveDraft() {
     const key = getDraftKey();
     if (key) {
@@ -4196,7 +4214,8 @@ document.getElementById('authSubmit').addEventListener('click', async () => {
                         body: {
                             consent_pd: true,
                             consent_terms: true,
-                            consent_version: '2026-12-14'
+                            consent_version: '2026-12-14',
+                            device_id: getDeviceId()
                         }
                     });
                     if (logErr) console.warn('consent log failed:', logErr);
@@ -4282,7 +4301,13 @@ function renderSubBanner() {
         const expires = s.expires_at ? new Date(s.expires_at) : null;
         const activeStatus = s.status === 'active' || s.status === 'trial';
         const active = activeStatus && (!expires || expires > now);
-        if (!active) { className = 'sub-badge expired'; text = 'Оформить подписку'; }
+        if (!active) {
+            if (s.plan === 'trial' && s.status === 'trial_pending') {
+                className = 'sub-badge trial'; text = 'Подготовка триала…';
+            } else {
+                className = 'sub-badge expired'; text = 'Оформить подписку';
+            }
+        }
         else if (s.plan === 'trial' && expires) {
             const dayMs = 1000 * 60 * 60 * 24;
             const daysLeft = Math.max(0, Math.ceil((expires - now) / dayMs - 0.04));
@@ -4873,23 +4898,31 @@ sb.auth.onAuthStateChange(async (event, session) => {
             try {
                 if (window.__consentLoggingEmail === currentUser.email) return;
                 const meta = currentUser.user_metadata || {};
-                if (meta.consent_pd && meta.consent_terms) {
+                if (!meta.consent_pd || !meta.consent_terms) return;
+
+                let needLog = false;
+                if (currentSubscription && currentSubscription.status === 'trial_pending') {
+                    needLog = true;
+                } else {
                     const { data: existing } = await sb
                         .from('consents')
                         .select('id')
                         .eq('user_id', currentUser.id)
                         .limit(1);
-                    if (!existing || existing.length === 0) {
-                        const { error: logErr } = await sb.functions.invoke('log_consent', {
-                            body: {
-                                consent_pd: true,
-                                consent_terms: true,
-                                consent_version: meta.consent_version || '2026-12-14'
-                            }
-                        });
-                        if (logErr) console.warn('consent backfill failed:', logErr);
-                        await loadSubscription();
-                    }
+                    if (!existing || existing.length === 0) needLog = true;
+                }
+
+                if (needLog) {
+                    const { error: logErr } = await sb.functions.invoke('log_consent', {
+                        body: {
+                            consent_pd: true,
+                            consent_terms: true,
+                            consent_version: meta.consent_version || '2026-12-14',
+                            device_id: getDeviceId()
+                        }
+                    });
+                    if (logErr) console.warn('consent backfill failed:', logErr);
+                    await loadSubscription();
                 }
             } catch (e) {
                 console.warn('consent backfill failed:', e);
