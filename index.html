@@ -1537,8 +1537,8 @@
 </div>
 <div class="app-toast" id="appToast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 
 
 <script>
@@ -1553,10 +1553,17 @@ const LS_SETTINGS = 'estimates_settings_v1';
 const LS_SUBSCRIPTION = 'estimates_subscription_v1';
 // ===== Ленивая загрузка тяжёлых библиотек =====
 const _scriptCache = {};
+// Контрольные суммы: подменённый на CDN файл не выполнится
+const SCRIPT_SRI = {
+    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js': 'sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk',
+    'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js': 'sha384-fCAW/rDWORTbQXSiB7mOg0QtQ5c+r0f544y6XoKjuVva0nMBlCpNUjiFeG5iMdS3',
+    'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js': 'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw',
+};
 function loadScript(src) {
     if (_scriptCache[src]) return _scriptCache[src];
     _scriptCache[src] = new Promise((resolve, reject) => {
         const s = document.createElement('script');
+        if (SCRIPT_SRI[src]) { s.integrity = SCRIPT_SRI[src]; s.crossOrigin = 'anonymous'; }
         s.src = src;
         s.async = true;
         s.onload = () => resolve();
@@ -1664,8 +1671,6 @@ function markClean() {
     if (b) b.classList.add('d-none');
 }
 
-function cacheSubscription(sub) { try { localStorage.setItem(LS_SUBSCRIPTION, JSON.stringify(sub)); } catch (e) {} }
-function loadCachedSubscription() { try { const raw = localStorage.getItem(LS_SUBSCRIPTION); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
 
 function hasActiveAccess() {
     if (!currentUser) return false;
@@ -2222,7 +2227,7 @@ function renderItemRow(it, displayIndex, isBlock, blockId, itemIndex, nodeIdx) {
                 ${it.sku ? `<small class="text-muted d-block">Арт: ${escapeHtml(it.sku)}</small>` : ''}
             </td>
             <td class="col-unit d-none d-md-table-cell">${escapeHtml(it.unit)}</td>
-            <td class="col-qty num">${it.qty}</td>
+            <td class="col-qty num">${escapeHtml(it.qty)}</td>
             <td class="col-price num d-none d-md-table-cell">${fmt(it.price)}</td>
             <td class="col-sum num fw-semibold d-none d-md-table-cell">${fmt(it.qty * it.price)}</td>
             <td class="col-price-sum num d-md-none"><div class="price-val">${fmt(it.price)}</div><div class="sum-val fw-semibold">${fmt(it.qty * it.price)}</div></td>
@@ -4273,10 +4278,10 @@ async function loadSubscription() {
     if (!currentUser) { currentSubscription = null; subscriptionLoaded = true; renderSubBanner(); return; }
     try {
         const { data, error } = await sb.from('subscriptions').select('*').eq('user_id', currentUser.id).limit(1);
-        if (error) { currentSubscription = loadCachedSubscription(); }
-        else if (data && data.length > 0) { currentSubscription = data[0]; cacheSubscription(data[0]); }
+        if (error) { console.warn(error); } // оставляем то, что уже получено от сервера
+        else if (data && data.length > 0) { currentSubscription = data[0]; }
         else { currentSubscription = null; }
-    } catch (e) { currentSubscription = loadCachedSubscription(); }
+    } catch (e) { console.warn(e); }
     subscriptionLoaded = true;
     renderSubBanner();
 }
